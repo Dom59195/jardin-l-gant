@@ -25,6 +25,7 @@ export type Database = {
           prestations: string[]
           telephone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -63,6 +64,7 @@ export type Database = {
           titre: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -101,6 +103,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
