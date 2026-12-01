@@ -26,4 +26,13 @@ describe("Choix du lieu d’un projet", () => {
     fireEvent.keyDown(champ, { key: "Enter" });
     expect(champ).toHaveValue("Valenciennes (59300)");
   });
+
+  it("sélectionne Valenciennes au toucher même si le champ perd le focus avant le clic", () => {
+    render(<Formulaire />);
+    const champ = screen.getByRole("combobox");
+    fireEvent.change(champ, { target: { value: "Valenciennes  " } });
+    fireEvent.blur(champ, { relatedTarget: null });
+    fireEvent.click(screen.getByRole("option", { name: "Valenciennes 59300" }));
+    expect(champ).toHaveValue("Valenciennes (59300)");
+  });
 });
