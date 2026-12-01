@@ -8,6 +8,7 @@ import { Trash2, Plus, Upload, LogOut, CheckCircle2, Pencil, X } from "lucide-re
 
 import { AdminDevis } from "@/components/admin-devis";
 import { estVideo } from "@/lib/media";
+import { CommuneInput } from "@/components/commune-input";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -464,10 +465,7 @@ function AdminPage() {
             <details className="rounded-2xl bg-muted/40 p-4">
               <summary className="cursor-pointer text-sm font-medium">Plus de détails (facultatif)</summary>
               <div className="mt-4 space-y-4">
-                <div>
-                  <label className="text-sm font-medium">Lieu</label>
-                  <Input value={lieu} onChange={(e) => setLieu(e.target.value)} className="mt-1 rounded-xl" />
-                </div>
+                <CommuneInput value={lieu} onChange={setLieu} />
                 <div>
                   <label className="text-sm font-medium">Autre catégorie</label>
                   <Input value={type} onChange={(e) => setType(e.target.value)} className="mt-1 rounded-xl" />

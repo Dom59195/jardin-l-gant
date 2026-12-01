@@ -20,3 +20,4 @@
 - Persist quote submissions through a validated server function and an idempotent, rate-limited database operation; owner reads use browser RLS and a separate role table, never public access. Email notifications must wait for a verified sending domain.
 - Keep project reads public, enforce project writes through the protected admin role, and require both that role and matching storage owner_id for photo uploads, deletion and listing; public photo URLs remain usable without exposing the file inventory.
 - Generate the sitemap from explicit route staticData decisions using the versioned helper; exclude private routes and omit lastmod unless backed by page-specific content timestamps to prevent stale inventories and misleading dates.
+- Use the local official Nord commune dataset and browser-safe fuzzy search for admin project location suggestions; this keeps typing fast and offline while leaving manually entered locations editable.
