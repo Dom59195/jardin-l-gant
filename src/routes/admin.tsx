@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ChangeEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Trash2, Plus, Upload, LogOut, CheckCircle2, Pencil, X } from "lucide-re
 import { AdminDevis } from "@/components/admin-devis";
 import { estVideo } from "@/lib/media";
 import { CommuneInput } from "@/components/commune-input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/admin")({
   staticData: { sitemap: "exclude-subtree" },
@@ -44,6 +45,7 @@ type ProjetDB = {
 };
 
 function AdminPage() {
+  const formulaireProjet = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<boolean>(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,7 +77,7 @@ function AdminPage() {
     setPhotosUrls(p.photos && p.photos.length > 0 ? p.photos : [p.img]);
     setPhotoCouverture(p.img || null);
     setMediaActifIndex(0);
-    window.scrollTo({ top: 350, behavior: "smooth" });
+    formulaireProjet.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function annulerEdition() {
@@ -315,9 +317,17 @@ function AdminPage() {
         </div>
       )}
 
+      <Tabs defaultValue="projets" className="mt-6">
+        <TabsList aria-label="Sections de l’administration" className="h-12 w-full rounded-full sm:w-auto">
+          <TabsTrigger value="projets" className="h-10 flex-1 rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Projets</TabsTrigger>
+          <TabsTrigger value="devis" className="h-10 flex-1 rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Demandes de devis</TabsTrigger>
+        </TabsList>
+        <TabsContent value="devis">
+          <AdminDevis />
+        </TabsContent>
+        <TabsContent value="projets">
       {/* Formulaire d'ajout avec lecteur de montage */}
-      <AdminDevis />
-      <div className="mt-10 rounded-3xl border border-border bg-background p-6 md:p-8">
+      <div ref={formulaireProjet} className="mt-8 scroll-mt-24 rounded-3xl border border-border bg-background p-6 md:p-8">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl text-primary">
@@ -626,6 +636,8 @@ function AdminPage() {
           </div>
         )}
       </div>
+        </TabsContent>
+      </Tabs>
     </section>
   );
 }
