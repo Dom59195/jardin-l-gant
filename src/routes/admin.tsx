@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Trash2, Plus, Upload, LogOut, CheckCircle2, Pencil, X } from "lucide-react";
+import { Trash2, Plus, Upload, LogOut, CheckCircle2, Pencil, X, Sparkles, Loader2 } from "lucide-react";
+import { genererDescriptionProjet } from "@/lib/projet-description.functions";
 
 import { AdminDevis } from "@/components/admin-devis";
 import { estVideo } from "@/lib/media";
@@ -67,6 +68,35 @@ function AdminPage() {
   const [etapes, setEtapes] = useState<Etape[]>([{ jour: "Étape 1", texte: "" }]);
   const [photosUrls, setPhotosUrls] = useState<string[]>([]);
   const [projetEnEdition, setProjetEnEdition] = useState<ProjetDB | null>(null);
+  const [generantDescription, setGenerantDescription] = useState(false);
+
+  async function handleGenererDescription() {
+    if (!titre.trim()) {
+      alert("Veuillez d'abord renseigner le titre du projet.");
+      return;
+    }
+    setGenerantDescription(true);
+    try {
+      const res = await genererDescriptionProjet({
+        data: {
+          titre,
+          type,
+          lieu,
+          photos: photosUrls,
+        },
+      });
+      if (res.description) {
+        setDescription(res.description);
+      } else if (res.erreur) {
+        alert(res.erreur);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Erreur lors de la génération de la description.");
+    } finally {
+      setGenerantDescription(false);
+    }
+  }
 
   function chargerProjetPourEdition(p: ProjetDB) {
     setProjetEnEdition(p);
@@ -319,323 +349,368 @@ function AdminPage() {
 
       <Tabs defaultValue="projets" className="mt-6">
         <TabsList aria-label="Sections de l’administration" className="h-12 w-full rounded-full sm:w-auto">
-          <TabsTrigger value="projets" className="h-10 flex-1 rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Projets</TabsTrigger>
-          <TabsTrigger value="devis" className="h-10 flex-1 rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Demandes de devis</TabsTrigger>
+          <TabsTrigger
+            value="projets"
+            className="h-10 flex-1 rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
+            Projets
+          </TabsTrigger>
+          <TabsTrigger
+            value="devis"
+            className="h-10 flex-1 rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
+            Demandes de devis
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="devis">
           <AdminDevis />
         </TabsContent>
         <TabsContent value="projets">
-      {/* Formulaire d'ajout avec lecteur de montage */}
-      <div ref={formulaireProjet} className="mt-8 scroll-mt-24 rounded-3xl border border-border bg-background p-6 md:p-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-2xl text-primary">
-              {projetEnEdition ? `Modifier : ${projetEnEdition.titre}` : "Nouveau projet en 3 clics"}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {projetEnEdition
-                ? "Modifiez l'ordre des médias, les textes ou les catégories."
-                : "Photos, titre, catégorie… c'est tout."}
-            </p>
-          </div>
-          {projetEnEdition && (
-            <Button type="button" variant="outline" size="sm" onClick={annulerEdition} className="gap-1 rounded-full">
-              <X className="h-4 w-4" /> Annuler
-            </Button>
-          )}
-        </div>
-
-        <div className="mt-6 grid items-start gap-8 lg:grid-cols-12">
-          {/* Colonne gauche : Le formulaire et la timeline */}
-          <form onSubmit={handleCreerProjet} className="space-y-6 lg:col-span-6">
-            <div>
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium">1. Médias du montage ({photosUrls.length}) *</p>
-                <span className="text-xs text-muted-foreground">Utilisez ◀ et ▶ pour ordonner</span>
+          {/* Formulaire d'ajout avec lecteur de montage */}
+          <div
+            ref={formulaireProjet}
+            className="mt-8 scroll-mt-24 rounded-3xl border border-border bg-background p-6 md:p-8"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-2xl text-primary">
+                  {projetEnEdition ? `Modifier : ${projetEnEdition.titre}` : "Nouveau projet en 3 clics"}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {projetEnEdition
+                    ? "Modifiez l'ordre des médias, les textes ou les catégories."
+                    : "Photos, titre, catégorie… c'est tout."}
+                </p>
               </div>
-              <div className="mt-2 flex flex-wrap gap-3">
-                {photosUrls.map((url, i) => {
-                  const estCetteVideo = estVideo(url);
-                  const estActif = (photosUrls[mediaActifIndex] || photosUrls[0]) === url;
-                  const estCouverture =
-                    (photoCouverture && photoCouverture === url) ||
-                    (!photoCouverture && photosUrls.find((u) => !estVideo(u)) === url);
+              {projetEnEdition && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={annulerEdition}
+                  className="gap-1 rounded-full"
+                >
+                  <X className="h-4 w-4" /> Annuler
+                </Button>
+              )}
+            </div>
 
-                  return (
-                    <div
-                      key={url}
-                      draggable
-                      onDragStart={() => handleDragStart(i)}
-                      onDragOver={(e) => handleDragOver(e, i)}
-                      onDragEnd={handleDragEnd}
-                      onClick={() => setMediaActifIndex(i)}
-                      className={`group relative h-28 w-28 cursor-grab overflow-hidden rounded-xl border-2 transition active:cursor-grabbing ${
-                        estActif ? "border-moss ring-2 ring-moss/30 shadow-md" : "border-border hover:border-primary/50"
-                      } ${draggedIndex === i ? "opacity-50 scale-95" : ""}`}
-                      title="Glisser pour déplacer • Cliquer pour afficher"
-                    >
-                      {estCetteVideo ? (
-                        <video src={url} muted playsInline className="h-full w-full object-cover" />
-                      ) : (
-                        <img src={url} alt={`Média ${i + 1}`} className="h-full w-full object-cover" />
-                      )}
+            <div className="mt-6 grid items-start gap-8 lg:grid-cols-12">
+              {/* Colonne gauche : Le formulaire et la timeline */}
+              <form onSubmit={handleCreerProjet} className="space-y-6 lg:col-span-6">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium">1. Médias du montage ({photosUrls.length}) *</p>
+                    <span className="text-xs text-muted-foreground">Utilisez ◀ et ▶ pour ordonner</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    {photosUrls.map((url, i) => {
+                      const estCetteVideo = estVideo(url);
+                      const estActif = (photosUrls[mediaActifIndex] || photosUrls[0]) === url;
+                      const estCouverture =
+                        (photoCouverture && photoCouverture === url) ||
+                        (!photoCouverture && photosUrls.find((u) => !estVideo(u)) === url);
 
-                      {/* Badge position */}
-                      <span className="absolute top-1 left-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
-                        #{i + 1}
-                      </span>
+                      return (
+                        <div
+                          key={url}
+                          draggable
+                          onDragStart={() => handleDragStart(i)}
+                          onDragOver={(e) => handleDragOver(e, i)}
+                          onDragEnd={handleDragEnd}
+                          onClick={() => setMediaActifIndex(i)}
+                          className={`group relative h-28 w-28 cursor-grab overflow-hidden rounded-xl border-2 transition active:cursor-grabbing ${
+                            estActif
+                              ? "border-moss ring-2 ring-moss/30 shadow-md"
+                              : "border-border hover:border-primary/50"
+                          } ${draggedIndex === i ? "opacity-50 scale-95" : ""}`}
+                          title="Glisser pour déplacer • Cliquer pour afficher"
+                        >
+                          {estCetteVideo ? (
+                            <video src={url} muted playsInline className="h-full w-full object-cover" />
+                          ) : (
+                            <img src={url} alt={`Média ${i + 1}`} className="h-full w-full object-cover" />
+                          )}
 
-                      {/* Bouton retirer */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPhotosUrls((p) => p.filter((_, idx) => idx !== i));
-                          if (photoCouverture === url) setPhotoCouverture(null);
-                          if (mediaActifIndex >= i && mediaActifIndex > 0) {
-                            setMediaActifIndex(mediaActifIndex - 1);
-                          }
-                        }}
-                        className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-xs text-white hover:bg-destructive"
-                        aria-label="Retirer"
-                      >
-                        ✕
-                      </button>
+                          {/* Badge position */}
+                          <span className="absolute top-1 left-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white shadow">
+                            #{i + 1}
+                          </span>
 
-                      {/* Bouton ou Badge Couverture */}
-                      {!estCetteVideo && (
-                        <div className="absolute inset-x-1 bottom-1">
+                          {/* Bouton retirer */}
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              setPhotoCouverture(url);
+                              setPhotosUrls((p) => p.filter((_, idx) => idx !== i));
+                              if (photoCouverture === url) setPhotoCouverture(null);
+                              if (mediaActifIndex >= i && mediaActifIndex > 0) {
+                                setMediaActifIndex(mediaActifIndex - 1);
+                              }
                             }}
-                            className={`w-full rounded px-1 py-0.5 text-[10px] font-semibold transition ${
-                              estCouverture
-                                ? "bg-amber-500 text-black shadow"
-                                : "bg-black/75 text-white/90 opacity-75 hover:opacity-100 hover:bg-black"
-                            }`}
+                            className="absolute right-1 top-1 rounded-full bg-black/80 px-1.5 text-xs text-white hover:bg-destructive"
+                            aria-label="Retirer"
                           >
-                            {estCouverture ? "⭐ Couverture" : "Mettre en couv."}
+                            ✕
                           </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
 
-                <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 transition hover:bg-muted">
-                  <Upload className="h-5 w-5 text-muted-foreground" />
-                  <span className="mt-1 text-xs text-muted-foreground">{uploading ? "Envoi…" : "Ajouter"}</span>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*,video/*"
-                    onChange={handleUploadPhoto}
-                    className="hidden"
-                    disabled={uploading}
+                          {/* Bouton ou Badge Couverture */}
+                          {!estCetteVideo && (
+                            <div className="absolute inset-x-1 bottom-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPhotoCouverture(url);
+                                }}
+                                className={`w-full rounded px-1 py-0.5 text-[10px] font-semibold transition ${
+                                  estCouverture
+                                    ? "bg-amber-500 text-black shadow"
+                                    : "bg-black/75 text-white/90 opacity-75 hover:opacity-100 hover:bg-black"
+                                }`}
+                              >
+                                {estCouverture ? "⭐ Couverture" : "Mettre en couv."}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 transition hover:bg-muted">
+                      <Upload className="h-5 w-5 text-muted-foreground" />
+                      <span className="mt-1 text-xs text-muted-foreground">{uploading ? "Envoi…" : "Ajouter"}</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*,video/*"
+                        onChange={handleUploadPhoto}
+                        className="hidden"
+                        disabled={uploading}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">2. Titre *</label>
+                  <Input
+                    placeholder="ex : Taille de haies"
+                    value={titre}
+                    onChange={(e) => setTitre(e.target.value)}
+                    className="mt-1 rounded-xl"
+                    required
                   />
-                </label>
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium">3. Catégorie</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {["Taille de haie", "Débroussaillage", "Tonte", "Aménagement", "Entretien"].map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setType(cat)}
+                        className={`rounded-full px-4 py-2 text-sm transition ${
+                          type === cat
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <details className="rounded-2xl bg-muted/40 p-4">
+                  <summary className="cursor-pointer text-sm font-medium">Plus de détails (facultatif)</summary>
+                  <div className="mt-4 space-y-4">
+                    <CommuneInput value={lieu} onChange={setLieu} />
+                    <div>
+                      <label className="text-sm font-medium">Autre catégorie</label>
+                      <Input value={type} onChange={(e) => setType(e.target.value)} className="mt-1 rounded-xl" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-sm font-medium">Description</label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleGenererDescription}
+                          disabled={generantDescription || !titre.trim()}
+                          className="h-7 text-xs rounded-full gap-1.5 border-primary/30 text-primary hover:bg-primary/10"
+                        >
+                          {generantDescription ? (
+                            <>
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                              Génération en cours…
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="w-3 h-3" />
+                              Générer avec l'IA
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                      <Textarea
+                        placeholder="Quelques mots sur le chantier ou cliquez sur « Générer avec l'IA »…"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        className="rounded-xl"
+                        rows={3}
+                      />
+                    </div>
+                  </div>
+                </details>
+
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    type="submit"
+                    disabled={submitting || uploading}
+                    className="w-full rounded-full bg-primary px-8 text-primary-foreground sm:w-auto"
+                  >
+                    {submitting ? "Enregistrement…" : projetEnEdition ? "Enregistrer les modifications" : "Publier"}
+                  </Button>
+                  {projetEnEdition && (
+                    <Button type="button" variant="outline" onClick={annulerEdition} className="rounded-full">
+                      Annuler la modification
+                    </Button>
+                  )}
+                </div>
+              </form>
+
+              {/* Colonne droite : Lecteur / Moniteur de montage */}
+              <div className="lg:col-span-6">
+                <div className="sticky top-6 rounded-3xl border border-border bg-black/95 p-4 text-white shadow-xl sm:p-5">
+                  <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                      <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+                        Moniteur de lecture
+                      </span>
+                    </div>
+                    {photosUrls.length > 0 && (
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white/90">
+                        Média {Math.min(mediaActifIndex + 1, photosUrls.length)} / {photosUrls.length}
+                        {estVideo(mediaActif) ? " • Vidéo" : " • Photo"}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Écran du lecteur avec contrôles */}
+                  <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black flex items-center justify-center">
+                    {photosUrls.length > 0 && mediaActif ? (
+                      estVideo(mediaActif) ? (
+                        <video
+                          key={mediaActif}
+                          src={mediaActif}
+                          controls
+                          muted
+                          autoPlay
+                          playsInline
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <img
+                          key={mediaActif}
+                          src={mediaActif}
+                          alt="Aperçu moniteur"
+                          className="h-full w-full object-contain"
+                        />
+                      )
+                    ) : (
+                      <div className="flex flex-col items-center justify-center p-6 text-center text-white/40">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5 text-2xl">
+                          🎬
+                        </div>
+                        <p className="mt-3 text-sm font-medium text-white/60">Écran en attente</p>
+                        <p className="mt-1 text-xs text-white/40">
+                          Ajoutez des vidéos ou des photos à gauche pour les lire ici
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Barre de zapping */}
+                  {photosUrls.length > 1 && (
+                    <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={mediaActifIndex === 0}
+                        onClick={() => setMediaActifIndex((i) => Math.max(0, i - 1))}
+                        className="text-white hover:bg-white/10 hover:text-white disabled:opacity-30"
+                      >
+                        ◀ Précédent
+                      </Button>
+                      <span className="text-xs text-white/50">Cliquez sur une vignette pour la charger</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={mediaActifIndex >= photosUrls.length - 1}
+                        onClick={() => setMediaActifIndex((i) => Math.min(photosUrls.length - 1, i + 1))}
+                        className="text-white hover:bg-white/10 hover:text-white disabled:opacity-30"
+                      >
+                        Suivant ▶
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
+          </div>
 
-            <div>
-              <label className="text-sm font-medium">2. Titre *</label>
-              <Input
-                placeholder="ex : Taille de haies"
-                value={titre}
-                onChange={(e) => setTitre(e.target.value)}
-                className="mt-1 rounded-xl"
-                required
-              />
-            </div>
-
-            <div>
-              <p className="text-sm font-medium">3. Catégorie</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {["Taille de haie", "Débroussaillage", "Tonte", "Aménagement", "Entretien"].map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setType(cat)}
-                    className={`rounded-full px-4 py-2 text-sm transition ${
-                      type === cat
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover:bg-muted/80"
-                    }`}
+          {/* Liste des chantiers existants */}
+          <div className="mt-12">
+            <h2 className="font-display text-2xl text-primary">Projets en ligne ({projets.length})</h2>
+            {chargement ? (
+              <p className="mt-4 text-muted-foreground">Chargement...</p>
+            ) : projets.length === 0 ? (
+              <p className="mt-4 text-muted-foreground">Aucun projet en ligne pour le moment.</p>
+            ) : (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {projets.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-background p-4"
                   >
-                    {cat}
-                  </button>
+                    <img src={p.img} alt={p.titre} className="h-16 w-16 rounded-xl object-cover" />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="truncate font-semibold text-primary">{p.titre}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {p.lieu} · {p.photos.length} média(s)
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => chargerProjetPourEdition(p)}
+                        className="text-primary hover:bg-primary/10"
+                        title="Modifier ce projet"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleSupprimerProjet(p.id)}
+                        className="text-destructive hover:bg-destructive/10"
+                        title="Supprimer ce projet"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
                 ))}
               </div>
-            </div>
-
-            <details className="rounded-2xl bg-muted/40 p-4">
-              <summary className="cursor-pointer text-sm font-medium">Plus de détails (facultatif)</summary>
-              <div className="mt-4 space-y-4">
-                <CommuneInput value={lieu} onChange={setLieu} />
-                <div>
-                  <label className="text-sm font-medium">Autre catégorie</label>
-                  <Input value={type} onChange={(e) => setType(e.target.value)} className="mt-1 rounded-xl" />
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Description</label>
-                  <Textarea
-                    placeholder="Quelques mots sur le chantier…"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="mt-1 rounded-xl"
-                    rows={3}
-                  />
-                </div>
-              </div>
-            </details>
-
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="submit"
-                disabled={submitting || uploading}
-                className="w-full rounded-full bg-primary px-8 text-primary-foreground sm:w-auto"
-              >
-                {submitting ? "Enregistrement…" : projetEnEdition ? "Enregistrer les modifications" : "Publier"}
-              </Button>
-              {projetEnEdition && (
-                <Button type="button" variant="outline" onClick={annulerEdition} className="rounded-full">
-                  Annuler la modification
-                </Button>
-              )}
-            </div>
-          </form>
-
-          {/* Colonne droite : Lecteur / Moniteur de montage */}
-          <div className="lg:col-span-6">
-            <div className="sticky top-6 rounded-3xl border border-border bg-black/95 p-4 text-white shadow-xl sm:p-5">
-              <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
-                    Moniteur de lecture
-                  </span>
-                </div>
-                {photosUrls.length > 0 && (
-                  <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white/90">
-                    Média {Math.min(mediaActifIndex + 1, photosUrls.length)} / {photosUrls.length}
-                    {estVideo(mediaActif) ? " • Vidéo" : " • Photo"}
-                  </span>
-                )}
-              </div>
-
-              {/* Écran du lecteur avec contrôles */}
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black flex items-center justify-center">
-                {photosUrls.length > 0 && mediaActif ? (
-                  estVideo(mediaActif) ? (
-                    <video
-                      key={mediaActif}
-                      src={mediaActif}
-                      controls
-                      muted
-                      autoPlay
-                      playsInline
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <img
-                      key={mediaActif}
-                      src={mediaActif}
-                      alt="Aperçu moniteur"
-                      className="h-full w-full object-contain"
-                    />
-                  )
-                ) : (
-                  <div className="flex flex-col items-center justify-center p-6 text-center text-white/40">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5 text-2xl">🎬</div>
-                    <p className="mt-3 text-sm font-medium text-white/60">Écran en attente</p>
-                    <p className="mt-1 text-xs text-white/40">
-                      Ajoutez des vidéos ou des photos à gauche pour les lire ici
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Barre de zapping */}
-              {photosUrls.length > 1 && (
-                <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={mediaActifIndex === 0}
-                    onClick={() => setMediaActifIndex((i) => Math.max(0, i - 1))}
-                    className="text-white hover:bg-white/10 hover:text-white disabled:opacity-30"
-                  >
-                    ◀ Précédent
-                  </Button>
-                  <span className="text-xs text-white/50">Cliquez sur une vignette pour la charger</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={mediaActifIndex >= photosUrls.length - 1}
-                    onClick={() => setMediaActifIndex((i) => Math.min(photosUrls.length - 1, i + 1))}
-                    className="text-white hover:bg-white/10 hover:text-white disabled:opacity-30"
-                  >
-                    Suivant ▶
-                  </Button>
-                </div>
-              )}
-            </div>
+            )}
           </div>
-        </div>
-      </div>
-
-      {/* Liste des chantiers existants */}
-      <div className="mt-12">
-        <h2 className="font-display text-2xl text-primary">Projets en ligne ({projets.length})</h2>
-        {chargement ? (
-          <p className="mt-4 text-muted-foreground">Chargement...</p>
-        ) : projets.length === 0 ? (
-          <p className="mt-4 text-muted-foreground">Aucun projet en ligne pour le moment.</p>
-        ) : (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {projets.map((p) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-background p-4"
-              >
-                <img src={p.img} alt={p.titre} className="h-16 w-16 rounded-xl object-cover" />
-                <div className="flex-1 min-w-0">
-                  <h3 className="truncate font-semibold text-primary">{p.titre}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {p.lieu} · {p.photos.length} média(s)
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => chargerProjetPourEdition(p)}
-                    className="text-primary hover:bg-primary/10"
-                    title="Modifier ce projet"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleSupprimerProjet(p.id)}
-                    className="text-destructive hover:bg-destructive/10"
-                    title="Supprimer ce projet"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
         </TabsContent>
       </Tabs>
     </section>
