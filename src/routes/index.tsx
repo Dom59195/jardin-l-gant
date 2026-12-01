@@ -96,19 +96,19 @@ const etapes = [
 const faq = [
   {
     q: "À quelle période planter des arbustes ?",
-    r: "L'automne (octobre – novembre) est la meilleure période : le sol est encore tiède et la pluie aide à l'enracinement. La plantation au printemps est aussi possible, en évitant les périodes de gel et de forte chaleur.",
+    r: "L’automne, de septembre à novembre, est généralement la période idéale pour planter les arbustes. Le sol est encore suffisamment chaud et les pluies favorisent leur enracinement avant l’hiver. Une plantation au printemps reste possible, en évitant les périodes de gel et de fortes chaleurs.",
   },
   {
     q: "Quand tailler ses arbustes ?",
-    r: "Les arbustes qui fleurissent au printemps se taillent juste après la floraison ; ceux qui fleurissent en été se taillent à la fin de l'hiver. On commence toujours par retirer le bois mort, en coupant juste au-dessus d'un bourgeon.",
+    r: "La période de taille dépend de la variété de l’arbuste et de sa floraison. En règle générale, les arbustes qui fleurissent au printemps se taillent juste après leur floraison, tandis que ceux qui fleurissent en été se taillent généralement à la fin de l’hiver. Il est également conseillé de supprimer régulièrement les branches mortes ou abîmées.",
   },
   {
     q: "Comment entretenir ma pelouse ?",
-    r: "Tondez régulièrement sans jamais couper plus d'un tiers de la hauteur, et gardez le gazon assez haut (7 à 8 cm) en période sèche. Une scarification au printemps et un apport d'engrais à l'automne suffisent à garder une pelouse dense et verte.",
+    r: "Pour conserver une pelouse dense et en bonne santé, privilégiez une tonte régulière sans couper plus d’un tiers de la hauteur de l’herbe. En période chaude et sèche, augmentez la hauteur de coupe pour protéger le gazon. Une scarification peut être réalisée au printemps ou à l’automne si la pelouse présente de la mousse ou un feutrage important.",
   },
   {
     q: "Quand et comment arroser le jardin ?",
-    r: "Arrosez tôt le matin ou le soir, peu souvent mais en profondeur : les racines descendent et les plantes résistent mieux à la sécheresse. Un paillage au pied des plantations limite l'évaporation et l'arrosage.",
+    r: "Privilégiez un arrosage tôt le matin ou en soirée, lorsque les températures sont plus fraîches. Il est préférable d’arroser moins souvent, mais suffisamment pour humidifier la terre en profondeur. Pensez également au paillage au pied des plantations pour conserver l’humidité du sol et limiter les besoins en eau.",
   },
 ];
 
