@@ -20,10 +20,17 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import hero from "@/assets/hero-jardin.jpg";
-import p1 from "@/assets/projet-1.jpg";
-import p2 from "@/assets/projet-2.jpg";
-import p3 from "@/assets/projet-3.jpg";
+import accueil480 from "@/assets/accueil-480.webp.asset.json";
+import accueil960 from "@/assets/accueil-960.webp.asset.json";
+import accueil1548 from "@/assets/accueil-1548.webp.asset.json";
+import accueilPartage from "@/assets/accueil-partage.webp.asset.json";
+import entretien640 from "@/assets/entretien-640.webp.asset.json";
+import entretien1280 from "@/assets/entretien-1280.webp.asset.json";
+import haies640 from "@/assets/haies-640.webp.asset.json";
+import haies1024 from "@/assets/haies-1024.webp.asset.json";
+import jardin640 from "@/assets/contact-jardin-640.webp.asset.json";
+import jardin1024 from "@/assets/contact-jardin-1024.webp.asset.json";
+import { SITE_ORIGIN, servicesSchema } from "@/lib/seo";
 import { avisGoogle } from "@/lib/avis";
 import { getAvisGoogle, type AvisData } from "@/lib/avis.functions";
 
@@ -57,16 +64,26 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       {
         property: "og:image",
-        content: "https://images.unsplash.com/photo-1741308234369-8bdfb0520bdf?w=1200&h=630&fit=crop&auto=format&q=80",
+        content: new URL(accueilPartage.url, SITE_ORIGIN).href,
       },
       {
         name: "twitter:image",
-        content: "https://images.unsplash.com/photo-1741308234369-8bdfb0520bdf?w=1200&h=630&fit=crop&auto=format&q=80",
+        content: new URL(accueilPartage.url, SITE_ORIGIN).href,
       },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Jardin paysager avec pelouse et plantations" },
+      { property: "og:locale", content: "fr_FR" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://blondeljardin.com/" }],
+    links: [
+      { rel: "canonical", href: "https://blondeljardin.com/" },
+      { rel: "preload", as: "image", href: accueil960.url,
+        imageSrcSet: `${accueil480.url} 480w, ${accueil960.url} 960w, ${accueil1548.url} 1548w`,
+        imageSizes: "(min-width: 1280px) 616px, (min-width: 768px) calc((100vw - 80px) / 2), calc(100vw - 48px)" },
+    ],
     scripts: [
+      { type: "application/ld+json", children: JSON.stringify(servicesSchema) },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -288,10 +305,15 @@ function Index() {
 
         <div className="relative md:col-span-6">
           <img
-            src="https://images.unsplash.com/photo-1741308234369-8bdfb0520bdf?q=80&w=1548&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
-            alt="Jardin entretenu par Blondel Jardin"
-            width={1920}
-            height={1088}
+            src={new URL(accueil960.url, SITE_ORIGIN).href}
+            srcSet={`${accueil480.url} 480w, ${accueil960.url} 960w, ${accueil1548.url} 1548w`}
+            sizes="(min-width: 1280px) 616px, (min-width: 768px) calc((100vw - 80px) / 2), calc(100vw - 48px)"
+            alt="Jardin paysager avec pelouse et plantations"
+            width={1548}
+            height={1161}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="h-[460px] max-sm:h-[360px] w-full rounded-3xl object-cover md:h-[620px]"
           />
           <div className="absolute -bottom-6 left-6 rounded-2xl bg-card p-5 shadow-xl md:left-10">
@@ -351,9 +373,14 @@ function Index() {
           <div className="relative overflow-hidden rounded-3xl p-8 max-sm:col-span-2 max-sm:p-6 text-primary-foreground md:row-span-2 lg:col-span-2">
             {/* Photo en arrière-plan complet */}
             <img
-              src="https://images.unsplash.com/photo-1689954088471-1760a666774d?q=80&w=2044&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+              src={entretien1280.url}
+              srcSet={`${entretien640.url} 640w, ${entretien1280.url} 1280w`}
+              sizes="(min-width: 1024px) 600px, (min-width: 768px) calc((100vw - 64px) / 2), calc(100vw - 48px)"
+              width={2044}
+              height={1160}
               alt="Entretien de jardin"
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
 
@@ -389,9 +416,14 @@ function Index() {
             className="group relative overflow-hidden rounded-3xl max-sm:col-span-2 max-sm:h-56 lg:col-span-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <img
-              src={p2}
+              src={haies1024.url}
+              srcSet={`${haies640.url} 640w, ${haies1024.url} 1024w`}
+              sizes="(min-width: 1024px) 600px, (min-width: 768px) calc((100vw - 64px) / 2), calc(100vw - 48px)"
+              width={1024}
+              height={1024}
               alt="Taille de haies"
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
             />
             <div className="hero-overlay absolute inset-0" />
@@ -479,7 +511,7 @@ function Index() {
       <section className="px-6 pb-24 max-sm:px-4 max-sm:pb-16">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 max-sm:gap-4 lg:grid-cols-2">
           <div className="relative overflow-hidden rounded-[2rem]">
-            <img src={p3} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={jardin1024.url} srcSet={`${jardin640.url} 640w, ${jardin1024.url} 1024w`} sizes="(min-width: 1024px) 600px, calc(100vw - 48px)" width={1024} height={1024} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="hero-overlay absolute inset-0" />
             <div className="relative flex flex-col items-start gap-8 px-8 py-20 max-sm:px-6 max-sm:py-14 text-primary-foreground md:px-16 md:py-24">
               <h2 className="max-w-2xl font-display text-4xl leading-tight md:text-5xl">

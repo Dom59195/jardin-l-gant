@@ -26,3 +26,6 @@
 - [x] Ajouter l’assistant jardinage discret sur les pages publiques, avec une seule discussion conservée pendant la session.
 - [x] Connecter les réponses IA en continu, protéger les requêtes et documenter la confidentialité.
 - [x] Vérifier les échanges, les erreurs et l’affichage sur téléphone, tablette et ordinateur.
+- [x] Auditer les pages publiques, leurs balises, les photos, le sitemap et les performances mobiles sans changer le design.
+- [x] Corriger les métadonnées et données structurées réelles, optimiser les photos et préserver les protections existantes.
+- [x] Vérifier le HTML sans JavaScript, les interactions et les performances ; fournir le rapport des changements et limites.

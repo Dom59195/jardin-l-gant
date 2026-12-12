@@ -7,6 +7,7 @@ import { projetsQuery } from "@/lib/projets-query";
 
 import { LightboxProjets } from "@/components/lightbox-projets";
 import { Button } from "@/components/ui/button";
+import { breadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/projets")({
   staticData: { sitemap: true },
@@ -20,13 +21,14 @@ export const Route = createFileRoute("/projets")({
 
   head: () => ({
     meta: [
-      { title: "Nos projets — Blondel Jardin" },
+      { title: "Réalisations de jardins à Valenciennes | Blondel Jardin" },
       {
         name: "description",
         content:
           "Découvrez les prestations de Blondel Jardin à Hérin et dans le Valenciennois : taille de haies, tonte et entretien de massifs.",
       },
-      { property: "og:title", content: "Nos projets — Blondel Jardin" },
+      { property: "og:title", content: "Réalisations de jardins à Valenciennes | Blondel Jardin" },
+      { property: "og:url", content: "https://blondeljardin.com/projets" },
       {
         property: "og:description",
         content:
@@ -35,6 +37,8 @@ export const Route = createFileRoute("/projets")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://blondeljardin.com/projets" }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(breadcrumbSchema("/projets", "Projets")) }],
   }),
   component: Projets,
 });

@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { Instagram, Menu, X, Phone } from "lucide-react";
-import logo from "@/assets/logo-blondel-jardin-detoure.png.asset.json";
+import logoMenu from "@/assets/logo-menu-160.webp.asset.json";
+import logoFooter from "@/assets/logo-blondel-192.webp.asset.json";
 
 const nav = [
   { to: "/", label: "Accueil" },
@@ -32,10 +33,11 @@ export function SiteHeader() {
           aria-label="Blondel Jardin — revenir en haut de la page"
         >
           <img
-            src="/__l5e/assets-v1/5263f03d-9518-4839-a300-4394f06e318d/icone-herbes-carre-arrondi-detouree.png"
+            src={logoMenu.url}
             alt="Blondel Jardin"
-            width={64}
-            height={64}
+            width={160}
+            height={160}
+            decoding="async"
             className="h-20 w-20 shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
@@ -92,10 +94,12 @@ export function SiteFooter() {
       <div className="relative px-6 pb-12 pt-12 text-center sm:hidden">
         <Link to="/" className="inline-flex justify-center" aria-label="Blondel Jardin — Accueil">
           <img
-            src="/__l5e/assets-v1/fa269db7-45e7-4a2a-a6fa-7259a1be5936/logo-blondel-jardin-detoure.png"
+            src={logoFooter.url}
             alt="Blondel Jardin"
             width={96}
             height={96}
+            loading="lazy"
+            decoding="async"
             className="h-24 w-24 brightness-0 invert opacity-90 transition-transform duration-300 hover:scale-105"
           />
         </Link>

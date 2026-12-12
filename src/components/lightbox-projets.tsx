@@ -139,7 +139,10 @@ export function LightboxProjets({ projet, onClose }: Props) {
               ) : (
                 <img
                   src={photos[index]}
-                  alt={projet.titre}
+                  alt={`${projet.titre} — photo ${index + 1} à ${projet.lieu}`}
+                  width={1200}
+                  height={900}
+                  decoding="async"
                   className="aspect-[4/3] max-h-[62dvh] w-full bg-forest object-contain sm:aspect-[3/2] lg:aspect-[4/3]"
                 />
               )}
@@ -149,6 +152,9 @@ export function LightboxProjets({ projet, onClose }: Props) {
                 <img
                   src="/__l5e/assets-v1/fa269db7-45e7-4a2a-a6fa-7259a1be5936/logo-blondel-jardin-detoure.png"
                   alt="Blondel Jardin"
+                  width={400}
+                  height={400}
+                  decoding="async"
                   className="h-14 w-14 object-contain brightness-0 invert opacity-95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:h-18 sm:w-18"
                 />
               </div>
@@ -218,7 +224,7 @@ export function LightboxProjets({ projet, onClose }: Props) {
                         className="pointer-events-none aspect-[4/3] w-full object-cover"
                       />
                     ) : (
-                      <img src={photo} alt="" className="aspect-[4/3] w-full object-cover" />
+                      <img src={photo} alt="" width={240} height={180} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
                     )}
                   </Button>
                 ))}

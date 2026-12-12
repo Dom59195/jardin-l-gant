@@ -18,6 +18,7 @@ import { SiteHeader, SiteFooter } from "../components/site-layout";
 import { CallBar } from "../components/call-bar";
 import { CookieConsent } from "../components/cookie-consent";
 import { GardenAssistant } from "../components/garden-assistant";
+import { businessSchema } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -92,8 +93,10 @@ export const Route =
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "Blondel Jardin" },
-        { name: "description", content: "Jardinier paysagiste" },
+        { title: "Blondel Jardin — Jardinier paysagiste à Hérin" },
+        { name: "description", content: businessSchema.description },
+        { property: "og:title", content: "Blondel Jardin — Jardinier paysagiste à Hérin" },
+        { property: "og:description", content: businessSchema.description },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Blondel Jardin" },
         { name: "application-name", content: "Blondel Jardin" },
@@ -121,6 +124,7 @@ export const Route =
           href: "/favicon.png?v=20261116",
         },
       ],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(businessSchema) }],
     }),
     shellComponent: RootShell,
     component: RootComponent,

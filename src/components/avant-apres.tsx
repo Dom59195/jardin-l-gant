@@ -3,6 +3,8 @@ import { ChevronsLeftRight } from "lucide-react";
 
 import avantAsset from "@/assets/jardin-avant.png.asset.json";
 import apresAsset from "@/assets/jardin-apres.png.asset.json";
+import avant640 from "@/assets/jardin-avant-640.webp.asset.json";
+import apres640 from "@/assets/jardin-apres-640.webp.asset.json";
 
 const avant = avantAsset.url;
 const apres = apresAsset.url;
@@ -100,6 +102,10 @@ export function AvantApres() {
         <div className="absolute inset-0">
           <img
             src={apres}
+            srcSet={`${apres640.url} 640w, ${apres} 1086w`}
+            sizes="(min-width: 720px) 672px, calc(100vw - 32px)"
+            width={1086}
+            height={1448}
             alt="Jardin après l'intervention"
             loading="lazy"
             decoding="async"
@@ -116,6 +122,10 @@ export function AvantApres() {
           <div ref={avantImage} className="absolute inset-0 [transform:translate3d(50%,0,0)] will-change-transform">
           <img
             src={avant}
+            srcSet={`${avant640.url} 640w, ${avant} 949w`}
+            sizes="(min-width: 720px) 672px, calc(100vw - 32px)"
+            width={949}
+            height={1658}
             alt="Jardin avant l'intervention"
             loading="lazy"
             decoding="async"

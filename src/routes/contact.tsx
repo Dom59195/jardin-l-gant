@@ -19,24 +19,28 @@ import {
 } from "lucide-react";
 import { envoyerDevis } from "@/lib/devis.functions";
 import { trackMetaLead } from "@/components/meta-pixel";
+import { breadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Demandez votre devis gratuit — Blondel Jardin" },
+      { title: "Contact et devis jardin à Valenciennes | Blondel Jardin" },
       {
         name: "description",
-        content: "Décrivez votre projet de jardin et recevez un devis personnalisé.",
+        content: "Contactez Blondel Jardin pour un devis gratuit : entretien, tonte, taille de haies et aménagement à Hérin et dans le Valenciennois.",
       },
-      { property: "og:title", content: "Demandez votre devis gratuit — Blondel Jardin" },
+      { property: "og:title", content: "Contact et devis jardin à Valenciennes | Blondel Jardin" },
+      { property: "og:url", content: "https://blondeljardin.com/contact" },
       {
         property: "og:description",
-        content: "Décrivez votre projet de jardin et recevez un devis personnalisé.",
+        content: "Contactez Blondel Jardin pour un devis gratuit : entretien, tonte, taille de haies et aménagement à Hérin et dans le Valenciennois.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://blondeljardin.com/contact" }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(breadcrumbSchema("/contact", "Contact")) }],
   }),
   component: ContactDevisTunnel,
 });
