@@ -72,7 +72,8 @@ export function CookieConsent() {
     setCustomizing(false);
   }
 
-  function reopenPreferences() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  function _reopenPreferences() {
     const stored = localStorage.getItem(STORAGE_KEY);
 
     if (stored) {
@@ -199,13 +200,6 @@ export function CookieConsent() {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={reopenPreferences}
-        className="fixed bottom-3 left-3 z-[9998] text-[10px] text-[#20543b] hover:underline"
-      >
-        Préférences cookies
-      </button>
     </>
   );
 }
