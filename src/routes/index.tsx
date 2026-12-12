@@ -249,7 +249,7 @@ function Index() {
             mains.
           </h1>
           <p className="mt-8 max-sm:mt-6 max-sm:text-base max-w-md text-lg leading-relaxed text-muted-foreground">
-            Entretien, taille et aménagement pour les particuliers du Valenciennois. Un travail propre, ponctuel et
+            Entretien, taille et aménagement pour les particuliers et les professionnels du secteur valenciennois. Un travail propre, ponctuel et
             passionné.
           </p>
           <div className="mt-10 max-sm:mt-8 max-sm:grid max-sm:grid-cols-1 flex flex-wrap items-center gap-3">
