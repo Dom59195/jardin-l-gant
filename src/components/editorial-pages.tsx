@@ -44,7 +44,31 @@ function Photo({ image }: { image: EditorialImage }) {
         decoding="async"
         className="h-72 w-full rounded-3xl object-cover sm:h-96 lg:h-[440px]"
       />
-      <figcaption className="mt-3 text-xs text-muted-foreground">{image.caption}</figcaption>
+      <figcaption className="mt-3 text-xs leading-5 text-muted-foreground">
+        {image.caption}
+        {image.credit && (
+          <>
+            {" · "}
+            <a
+              href={image.credit.url}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              {image.credit.label}
+            </a>
+            {" · "}
+            <a
+              href={image.credit.licenseUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              {image.credit.licenseLabel}
+            </a>
+          </>
+        )}
+      </figcaption>
     </figure>
   );
 }

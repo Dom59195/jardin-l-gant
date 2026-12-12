@@ -10,6 +10,15 @@ import debShare from "@/assets/chantier-debroussaillage-partage.webp.asset.json"
 import massifs640 from "@/assets/chantier-massifs-640.webp.asset.json";
 import massifsLarge from "@/assets/chantier-massifs-1280.webp.asset.json";
 import massifsShare from "@/assets/chantier-massifs-partage.webp.asset.json";
+import laurier640 from "@/assets/conseil-laurier-cerise-640.webp.asset.json";
+import laurierLarge from "@/assets/conseil-laurier-cerise-1280.webp.asset.json";
+import laurierShare from "@/assets/conseil-laurier-cerise-partage.webp.asset.json";
+import scarification640 from "@/assets/conseil-scarification-640.webp.asset.json";
+import scarificationLarge from "@/assets/conseil-scarification-1198.webp.asset.json";
+import scarificationShare from "@/assets/conseil-scarification-partage.webp.asset.json";
+import conseilTonte640 from "@/assets/conseil-tonte-640.webp.asset.json";
+import conseilTonteLarge from "@/assets/conseil-tonte-1280.webp.asset.json";
+import conseilTonteShare from "@/assets/conseil-tonte-partage.webp.asset.json";
 
 export type ServiceSlug =
   "tonte-pelouse" | "taille-haies" | "debroussaillage" | "entretien-jardin" | "plantation";
@@ -31,6 +40,12 @@ export type EditorialImage = {
   share: string;
   alt: string;
   caption: string;
+  credit?: {
+    label: string;
+    url: string;
+    licenseLabel: string;
+    licenseUrl: string;
+  };
 };
 export type Question = { question: string; answer: string };
 export type Section = { title: string; text: string };
@@ -74,6 +89,54 @@ export const images = {
     share: massifsShare.url,
     alt: "Aménagement de jardin réalisé par Blondel Jardin à Prouvy",
     caption: "Aménagement de jardin · Prouvy",
+  },
+  laurierCerise: {
+    small: laurier640.url,
+    large: laurierLarge.url,
+    largeWidth: 1280,
+    width: 1920,
+    height: 1280,
+    share: laurierShare.url,
+    alt: "Feuilles de laurier-cerise (Prunus laurocerasus)",
+    caption: "Laurier-cerise · photo d’illustration recadrée",
+    credit: {
+      label: "Chris Light / Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Prunus_laurocerasus_7532.jpg",
+      licenseLabel: "CC BY-SA 4.0",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    },
+  },
+  scarification: {
+    small: scarification640.url,
+    large: scarificationLarge.url,
+    largeWidth: 1198,
+    width: 1198,
+    height: 799,
+    share: scarificationShare.url,
+    alt: "Scarificateur à dents attelé à un tracteur de pelouse",
+    caption: "Scarification du gazon · photo d’illustration recadrée",
+    credit: {
+      label: "Agri-Fab / Wikimedia Commons",
+      url: "https://commons.wikimedia.org/wiki/File:Dethatcher2.jpg",
+      licenseLabel: "CC0",
+      licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+    },
+  },
+  conseilTonte: {
+    small: conseilTonte640.url,
+    large: conseilTonteLarge.url,
+    largeWidth: 1280,
+    width: 1920,
+    height: 1280,
+    share: conseilTonteShare.url,
+    alt: "Tonte d’une pelouse dans un jardin arboré",
+    caption: "Tonte de pelouse · photo d’illustration recadrée",
+    credit: {
+      label: "Vaan Photography / Pexels",
+      url: "https://www.pexels.com/photo/a-man-mowing-the-green-lawn-12087398/",
+      licenseLabel: "Licence Pexels",
+      licenseUrl: "https://www.pexels.com/license/",
+    },
   },
 } satisfies Record<string, EditorialImage>;
 
@@ -432,7 +495,7 @@ export const articles: Record<ArticleSlug, ArticleContent> = {
       "Laurier-cerise ou laurier-sauce : identifiez votre haie avant de tailler. Période, nidification, gel et coupe forte : les repères de Blondel Jardin.",
     intro:
       "Pour une taille d’entretien de laurier-cerise, la fin d’été ou le début d’automne peut convenir, après la période de nidification et avant les gels. Mais « laurier » désigne plusieurs plantes : identifiez d’abord l’espèce et distinguez une remise en forme d’un rabattement.",
-    image: images.haies,
+    image: images.laurierCerise,
     service: "taille-haies",
     sections: [
       {
@@ -477,7 +540,7 @@ export const articles: Record<ArticleSlug, ArticleContent> = {
       "Scarifiez lorsque le gazon pousse et peut récupérer, pas sur un sol gelé ou détrempé. Mousse, feutre et suivi : les conseils pour une pelouse dans le Nord.",
     intro:
       "Scarifiez lorsque le gazon est en croissance et que le sol est suffisamment ressuyé. Le début d’automne est souvent favorable ; une intervention légère au printemps peut aussi être envisagée si la pelouse peut récupérer. Le besoin réel compte plus qu’une date sur le calendrier.",
-    image: images.tonte,
+    image: images.scarification,
     service: "entretien-jardin",
     sections: [
       {
@@ -521,7 +584,7 @@ export const articles: Record<ArticleSlug, ArticleContent> = {
       "Dans le Nord, reprenez la tonte lorsque l’herbe pousse sur un sol ressuyé. Hauteur de coupe et précautions pour bien démarrer la saison.",
     intro:
       "La première tonte se fait lorsque la pelouse recommence à pousser, que l’herbe est sèche et que le sol supporte le passage de la tondeuse. Dans le Nord, elle se situe souvent au printemps, mais un hiver doux ou humide peut décaler ce repère.",
-    image: images.tonte,
+    image: images.conseilTonte,
     service: "tonte-pelouse",
     sections: [
       {

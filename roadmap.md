@@ -34,3 +34,5 @@
 - [x] Créer la rubrique Conseils et trois articles horticoles sourcés, puis relier les nouvelles pages au site existant.
 - [x] Vérifier routes, balises, sitemap, photos et parcours mobile ; fournir un rapport sans publication automatique.
 - [x] Intégrer les questions réelles sur repos végétatif, identification/entretien, taille forte, végétaux morts, mousse et mauvaises herbes, sans promettre de suppression définitive.
+- [x] Remplacer les photos génériques des conseils par des images libres correspondant exactement au laurier-cerise, à la scarification et à la tonte.
+- [x] Ajouter les crédits et licences des images, optimiser leurs tailles et vérifier leur affichage sur mobile et ordinateur.

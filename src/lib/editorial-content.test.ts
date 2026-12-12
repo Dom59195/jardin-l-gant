@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localPages, matchesCommune, matchesService } from "./editorial-content";
+import { articles, images, localPages, matchesCommune, matchesService } from "./editorial-content";
 import { articleHead, serviceHead } from "./editorial-seo";
 
 describe("Pages commerciales et réalisations réelles", () => {
@@ -43,5 +43,17 @@ describe("Pages commerciales et réalisations réelles", () => {
     });
     expect(article).not.toHaveProperty("datePublished");
     expect(article).not.toHaveProperty("dateModified");
+  });
+  it("illustre chaque conseil avec son vrai sujet et une licence vérifiable", () => {
+    expect(articles["quand-tailler-haie-laurier"].image).toBe(images.laurierCerise);
+    expect(articles["quand-tailler-haie-laurier"].image.alt).toContain("Prunus laurocerasus");
+    expect(articles["quand-scarifier-pelouse"].image).toBe(images.scarification);
+    expect(articles["quand-scarifier-pelouse"].image.alt).toContain("Scarificateur");
+    expect(articles["premiere-tonte-annee"].image).toBe(images.conseilTonte);
+    expect(articles["premiere-tonte-annee"].image).not.toBe(images.tonte);
+    for (const article of Object.values(articles)) {
+      expect(article.image.credit?.url).toMatch(/^https:\/\//);
+      expect(article.image.credit?.licenseUrl).toMatch(/^https:\/\//);
+    }
   });
 });
