@@ -56,4 +56,19 @@ describe("Pages commerciales et réalisations réelles", () => {
       expect(article.image.credit?.licenseUrl).toMatch(/^https:\/\//);
     }
   });
+  it("ne cite que des sources rédigées en français sur des sites français", () => {
+    const editeursFrancais = new Set([
+      "www.lpo.fr",
+      "www.rustica.fr",
+      "www.gerbeaud.com",
+      "www.jardinsdefrance.org",
+    ]);
+    for (const article of Object.values(articles)) {
+      expect(article.sources.length).toBeGreaterThan(0);
+      for (const source of article.sources) {
+        expect(editeursFrancais.has(new URL(source.url).hostname)).toBe(true);
+        expect(source.label).not.toContain("RHS");
+      }
+    }
+  });
 });

@@ -524,12 +524,12 @@ export const articles: Record<ArticleSlug, ArticleContent> = {
     sources: [
       lpo,
       {
-        label: "RHS — Taille des haies",
-        url: "https://www.rhs.org.uk/plants/types/hedges/pruning-hedges",
+        label: "Rustica — Tailler le laurier-cerise",
+        url: "https://www.rustica.fr/arbustes/tailler-laurier-cerise,7144.html",
       },
       {
-        label: "RHS — Taille des arbustes persistants",
-        url: "https://www.rhs.org.uk/plants/types/shrubs/evergreen-pruning-guide",
+        label: "Gerbeaud — Laurier-cerise : plantation et entretien",
+        url: "https://www.gerbeaud.com/jardin/fiches/laurier-cerise.php",
       },
     ],
   },
@@ -568,12 +568,12 @@ export const articles: Record<ArticleSlug, ArticleContent> = {
     ],
     sources: [
       {
-        label: "RHS — Entretien de la pelouse en automne",
-        url: "https://www.rhs.org.uk/lawns/autumn-care",
+        label: "Gerbeaud — Scarifier la pelouse : pourquoi, quand et comment",
+        url: "https://www.gerbeaud.com/jardin/fiches/quand-comment-pourquoi-scarifier-la-pelouse,2495.html",
       },
       {
-        label: "RHS — La mousse dans les pelouses",
-        url: "https://www.rhs.org.uk/advice/profile?pID=422",
+        label: "Jardins de France — Entretenir son gazon",
+        url: "https://www.jardinsdefrance.org/entretenir-son-gazon-des-regles-de-bon-sens/",
       },
     ],
   },
@@ -612,13 +612,16 @@ export const articles: Record<ArticleSlug, ArticleContent> = {
     ],
     sources: [
       {
-        label: "RHS — Comment tondre une pelouse",
-        url: "https://www.rhs.org.uk/lawns/how-to-mow-a-lawn",
+        label: "Rustica — Quand tondre sa pelouse au printemps",
+        url: "https://www.rustica.fr/actu-rustica/faut-il-tondre-sa-pelouse-premiers-beaux-jours,20698.html",
       },
-      { label: "RHS — Guide de tonte", url: "https://www.rhs.org.uk/lawns/mowing" },
       {
-        label: "RHS — Entretien de la pelouse en mars",
-        url: "https://www.rhs.org.uk/advice/in-month/march/lawns",
+        label: "Jardins de France — La hauteur et la fréquence de tonte",
+        url: "https://www.jardinsdefrance.org/une-belle-pelouse-ca-se-soigne/",
+      },
+      {
+        label: "Rustica — Tondre sans retirer plus d’un tiers de l’herbe",
+        url: "https://www.rustica.fr/pelouse/tondre-mulcher-pelouse,11527.html",
       },
     ],
   },
