@@ -1,17 +1,22 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useQueryClient, useQueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import type { Projet } from "@/lib/projets";
+import { projetsQuery } from "@/lib/projets-query";
 
 import { LightboxProjets } from "@/components/lightbox-projets";
 import { Button } from "@/components/ui/button";
-import { categorieTaille, filtrerProjets } from "@/lib/projets-categories";
 
 export const Route = createFileRoute("/projets")({
   staticData: { sitemap: true },
   validateSearch: z.object({ categorie: z.string().optional().catch(undefined) }),
+  loader: async ({ context }) => { await context.queryClient.ensureQueryData(projetsQuery); },
+  pendingMs: 120,
+  pendingMinMs: 100,
+  pendingComponent: ChargementProjets,
+  errorComponent: ErreurProjets,
+  notFoundComponent: () => <section className="mx-auto max-w-7xl px-6 py-24"><TitreProjets /><p className="mt-8 text-muted-foreground">Aucun projet trouvé.</p></section>,
 
   head: () => ({
     meta: [
@@ -36,8 +41,7 @@ export const Route = createFileRoute("/projets")({
 
 function Projets() {
   const { categorie } = Route.useSearch();
-  const [listeProjets, setListeProjets] = useState<Projet[]>([]);
-  const [chargement, setChargement] = useState(true);
+  const { data: listeProjets } = useSuspenseQuery(projetsQuery);
   const [ouvert, setOuvert] = useState<number | null>(null);
   const declencheur = useRef<HTMLButtonElement | null>(null);
 
@@ -50,21 +54,6 @@ function Projets() {
     setOuvert(null);
   }, [categorie]);
 
-  useEffect(() => {
-    (supabase as any)
-      .from("projets")
-      .select("*")
-      .order("ordre", { ascending: true })
-      .then(({ data }: { data: unknown }) => {
-        if (Array.isArray(data)) {
-          setListeProjets(data as unknown as Projet[]);
-        }
-      })
-      .finally(() => {
-        setChargement(false);
-      });
-  }, []);
-
   // Le focus revient sur la carte d'où la fenêtre a été ouverte
   useEffect(() => {
     if (ouvert === null) declencheur.current?.focus({ preventScroll: true });
@@ -72,14 +61,7 @@ function Projets() {
 
   return (
     <section className="mx-auto max-w-7xl px-6 py-24">
-      <p className="eyebrow text-moss">Portfolio</p>
-      <h1 className="mt-3 font-display text-5xl text-primary md:text-6xl">
-        Nos <em className="text-moss">projets</em>
-      </h1>
-      <p className="mt-4 max-w-xl text-muted-foreground">
-        Taille de haies et d’arbustes, tonte de pelouse, plantation et entretien de massifs : les prestations de Blondel
-        Jardin à Hérin et dans le Valenciennois.
-      </p>
+      <TitreProjets />
 
       <nav aria-label="Catégories de projets" className="mt-8 flex flex-wrap gap-3">
         <Button asChild variant={!categorie ? "default" : "outline"} className="rounded-full">
@@ -98,7 +80,7 @@ function Projets() {
 
       <div className="mt-12 grid gap-10 md:grid-cols-2">
         {projetsAffiches.map((p, i) => (
-          <article key={p.titre}>
+          <article key={p.id}>
             <button
               type="button"
               onClick={(e) => {
@@ -112,7 +94,11 @@ function Projets() {
                 <img
                   src={p.img}
                   alt={`${p.titre} — ${p.type} à ${p.lieu}`}
-                  loading="lazy"
+                  loading={i < 2 ? "eager" : "lazy"}
+                  fetchPriority={i < 2 ? "high" : "auto"}
+                  decoding="async"
+                  width={1200}
+                  height={900}
                   className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <span
@@ -131,7 +117,7 @@ function Projets() {
         ))}
       </div>
 
-      {!chargement && projetsAffiches.length === 0 && (
+      {projetsAffiches.length === 0 && (
         <p className="mt-8 text-muted-foreground">Aucun projet dans cette catégorie pour le moment.</p>
       )}
 
@@ -140,4 +126,42 @@ function Projets() {
       )}
     </section>
   );
+}
+
+function TitreProjets() {
+  return <>
+    <p className="eyebrow text-moss">Portfolio</p>
+    <h1 className="mt-3 font-display text-5xl text-primary md:text-6xl">Nos <em className="text-moss">projets</em></h1>
+    <p className="mt-4 max-w-xl text-muted-foreground">
+      Taille de haies et d’arbustes, tonte de pelouse, plantation et entretien de massifs : les prestations de Blondel
+      Jardin à Hérin et dans le Valenciennois.
+    </p>
+  </>;
+}
+
+function ChargementProjets() {
+  return <section aria-busy="true" aria-label="Chargement des projets" className="mx-auto max-w-7xl px-6 py-24">
+    <TitreProjets />
+    <div aria-hidden="true" className="mt-8 h-10 w-44 rounded-full bg-muted motion-safe:animate-pulse" />
+    <div aria-hidden="true" className="mt-12 grid gap-10 md:grid-cols-2">
+      {[0, 1, 2, 3].map((i) => <div key={i} className="motion-safe:animate-pulse">
+        <div className="aspect-[4/3] rounded-md bg-muted" />
+        <div className="mt-5 h-8 w-2/3 rounded-md bg-muted" />
+      </div>)}
+    </div>
+  </section>;
+}
+
+function ErreurProjets() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { reset } = useQueryErrorResetBoundary();
+  return <section className="mx-auto max-w-7xl px-6 py-24">
+    <TitreProjets />
+    <p role="alert" className="mt-8 text-muted-foreground">Les projets ne peuvent pas être chargés pour le moment.</p>
+    <Button className="mt-4 rounded-full" onClick={() => {
+      reset();
+      void queryClient.resetQueries({ queryKey: projetsQuery.queryKey }).then(() => router.invalidate());
+    }}>Réessayer</Button>
+  </section>;
 }

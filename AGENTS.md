@@ -23,3 +23,4 @@
 - Use the local official Nord commune dataset and browser-safe fuzzy search for admin project location suggestions; this keeps typing fast and offline while leaving manually entered locations editable.
 - Keep admin projects and quote requests in separate tabs, defaulting to projects; quote volume must not push project editing down the page.
 - Render the before/after reveal with opposite composited translations and one animation-frame update, cache gesture bounds, and capture touch only after horizontal intent; this avoids repainting images and preserves native vertical scrolling without moving the slider.
+- Load public projects through one session-free, validated Query shared by route loading and menu preloading, with a short cache and eager first covers; this removes duplicate post-render reads and prevents blank navigation while retaining public RLS.

@@ -44,6 +44,7 @@ export function SiteHeader() {
             <Link
               key={n.to}
               to={n.to}
+              preload={n.to === "/projets" ? "viewport" : false}
               activeOptions={{ exact: true }}
               className="eyebrow text-muted-foreground transition-colors hover:text-primary"
               activeProps={{ className: "text-primary" }}
@@ -70,6 +71,7 @@ export function SiteHeader() {
             <Link
               key={n.to}
               to={n.to}
+              preload={n.to === "/projets" ? "viewport" : false}
               onClick={() => setOpen(false)}
               className="font-display text-2xl text-primary"
             >
