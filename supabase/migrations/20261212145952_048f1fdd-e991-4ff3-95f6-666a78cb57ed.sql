@@ -1,0 +1,1 @@
+CREATE POLICY "No direct access to assistant usage" ON public.assistant_usage AS RESTRICTIVE FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);

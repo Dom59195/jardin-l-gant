@@ -17,6 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader, SiteFooter } from "../components/site-layout";
 import { CallBar } from "../components/call-bar";
 import { CookieConsent } from "../components/cookie-consent";
+import { GardenAssistant } from "../components/garden-assistant";
 
 function NotFoundComponent() {
   return (
@@ -162,6 +163,7 @@ function RootComponent() {
         <SiteFooter />
         <CallBar />
         <CookieConsent />
+        <GardenAssistant />
         <MetaPixel />
       </div>
     </QueryClientProvider>

@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      assistant_usage: {
+        Row: {
+          bucket: string
+          created_at: string
+          expires_at: string
+          questions: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          created_at?: string
+          expires_at: string
+          questions?: number
+          updated_at?: string
+        }
+        Update: {
+          bucket?: string
+          created_at?: string
+          expires_at?: string
+          questions?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -121,6 +146,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_assistant_question: {
+        Args: { _fingerprint: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

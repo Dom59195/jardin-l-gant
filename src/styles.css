@@ -215,3 +215,41 @@ h3.font-display {
     radial-gradient(55% 70% at 12% 0%, color-mix(in oklab, var(--moss) 25%, transparent), transparent 70%),
     radial-gradient(40% 60% at 95% 100%, color-mix(in oklab, var(--moss) 14%, transparent), transparent 70%);
 }
+
+/* The assistant stays above the mobile call bar and below cookie consent. */
+.garden-assistant {
+  --assistant-keyboard: 0px;
+  --assistant-vh: 100dvh;
+  --assistant-shadow: 0 12px 38px color-mix(in oklab, var(--forest) 18%, transparent);
+}
+.assistant-launcher {
+  position: fixed;
+  z-index: 60;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  box-shadow: var(--assistant-shadow);
+  transition: transform 180ms ease;
+}
+.assistant-panel {
+  position: fixed;
+  z-index: 61;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(88px + env(safe-area-inset-bottom) + var(--assistant-keyboard));
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 24px));
+  height: min(550px, calc(var(--assistant-vh) - 112px - env(safe-area-inset-bottom)));
+  border-radius: 22px;
+  box-shadow: var(--assistant-shadow);
+  overflow: hidden;
+}
+.assistant-panel[hidden] { display: none; }
+@media (min-width: 768px) {
+  .assistant-launcher { right: 24px; bottom: 24px; width: 58px; height: 58px; }
+  .assistant-panel { right: 24px; bottom: calc(94px + var(--assistant-keyboard)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-launcher { animation: none; transition: none; }
+}

@@ -23,3 +23,6 @@
 - [x] Séparer les projets et les demandes de devis dans deux onglets admin, et cibler le formulaire au clic Modifier.
 - [x] Réduire l’INP mobile au chargement : suspendre le carrousel hors écran et différer les scripts tiers.
 - [x] Remonter le formulaire de rappel sous la photo d’accueil, avant le bloc des compteurs.
+- [x] Ajouter l’assistant jardinage discret sur les pages publiques, avec une seule discussion conservée pendant la session.
+- [x] Connecter les réponses IA en continu, protéger les requêtes et documenter la confidentialité.
+- [x] Vérifier les échanges, les erreurs et l’affichage sur téléphone, tablette et ordinateur.
