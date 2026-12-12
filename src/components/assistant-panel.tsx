@@ -42,17 +42,15 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
     transport,
     onFinish: () => {
       sending.current = false;
-      textarea.current?.focus({ preventScroll: true });
     },
     onError: () => {
       sending.current = false;
-      textarea.current?.focus({ preventScroll: true });
     },
   });
   const busy = status === "submitted" || status === "streaming";
   useEffect(() => {
-    if (open && !privacy) textarea.current?.focus({ preventScroll: true });
-  }, [open, privacy]);
+    if (open) textarea.current?.focus({ preventScroll: true });
+  }, [open]);
   useEffect(() => {
     if (!busy) sending.current = false;
   }, [busy]);
@@ -71,9 +69,6 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
     <section
       hidden={!open}
       className="assistant-panel bg-background text-foreground"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
-      }}
     >
       <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3 md:px-8">
         <img

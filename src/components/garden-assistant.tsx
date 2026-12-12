@@ -22,6 +22,7 @@ export function GardenAssistant() {
     return () => {
       element.close();
       document.body.style.overflow = overflow;
+      launcher.current?.focus({ preventScroll: true });
     };
   }, [open, visible]);
   useEffect(() => {
@@ -41,7 +42,6 @@ export function GardenAssistant() {
   }, []);
   const close = () => {
     setOpen(false);
-    launcher.current?.focus({ preventScroll: true });
   };
   if (!visible) return null;
   return (
@@ -54,6 +54,26 @@ export function GardenAssistant() {
         onCancel={(event) => {
           event.preventDefault();
           close();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+            'button, a[href], input, textarea, select, [tabindex]',
+          )).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled, [aria-disabled="true"]') && element.getClientRects().length > 0);
+          const first = controls.at(0);
+          const last = controls.at(-1);
+          if (!first || !last) {
+            event.preventDefault();
+            event.currentTarget.focus({ preventScroll: true });
+            return;
+          }
+          if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) {
+            event.preventDefault();
+            last.focus({ preventScroll: true });
+          } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === event.currentTarget)) {
+            event.preventDefault();
+            first.focus({ preventScroll: true });
+          }
         }}
       >
       {loaded && (
