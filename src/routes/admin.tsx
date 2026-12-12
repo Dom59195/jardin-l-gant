@@ -82,7 +82,6 @@ function AdminPage() {
           titre,
           type,
           lieu,
-          photos: photosUrls,
         },
       });
       if (res.description) {

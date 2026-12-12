@@ -127,7 +127,7 @@ function CarouselAvis({ items }: { items: AvisData["avis"] }) {
     AutoScroll({
       speed: 1,
       startDelay: 0,
-      playOnInit: true,
+      playOnInit: false,
       stopOnInteraction: false,
       stopOnMouseEnter: false,
       stopOnFocusIn: false,
@@ -137,59 +137,37 @@ function CarouselAvis({ items }: { items: AvisData["avis"] }) {
   useEffect(() => {
     if (!carousel) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Relance complète : le navigateur peut suspendre l'animation (onglet caché,
-    // aperçu pas encore actif) sans que le module le sache ; on la redémarre.
-    const relancer = () => {
-      if (preference.matches) {
+    let visible = false;
+
+    // L'animation ne doit jamais occuper le fil principal pendant le chargement
+    // ou lorsque les avis sont hors écran : elle reprend dès que la section apparaît.
+    const synchroniser = () => {
+      if (visible && !document.hidden && !preference.matches) {
+        if (!autoScroll.isPlaying()) autoScroll.play(0);
+      } else {
         autoScroll.stop();
-        return;
       }
-      autoScroll.stop();
-      autoScroll.play(0);
     };
-    relancer();
 
-    // Surveillance : si le carrousel ne bouge plus, on le relance automatiquement.
-    let derniere = carousel.internalEngine().location.get();
-    let appui = false;
-    const enAppui = () => {
-      appui = true;
-    };
-    const relache = () => {
-      appui = false;
-    };
-    carousel.on("pointerDown", enAppui).on("pointerUp", relache);
-    const surveillance = window.setInterval(() => {
-      if (preference.matches || document.hidden || appui) return;
-      const actuelle = carousel.internalEngine().location.get();
-      if (Math.abs(actuelle - derniere) < 0.5) {
-        if (carousel.scrollSnapList().length <= 1) carousel.reInit();
-        relancer();
-      }
-      derniere = actuelle;
-    }, 800);
-
-    // Relance dès que la section des avis apparaît à l'écran.
-    const observateur = new IntersectionObserver((entrees) => {
-      if (entrees.some((e) => e.isIntersecting)) relancer();
-    });
+    autoScroll.stop();
+    const observateur = new IntersectionObserver(
+      ([entree]) => {
+        visible = Boolean(entree?.isIntersecting);
+        synchroniser();
+      },
+      { rootMargin: "100px 0px" },
+    );
     observateur.observe(carousel.rootNode());
 
-    const visible = () => {
-      if (!document.hidden) relancer();
-    };
-    document.addEventListener("visibilitychange", visible);
-    window.addEventListener("focus", visible);
-    window.addEventListener("pageshow", visible);
-    preference.addEventListener("change", relancer);
+    document.addEventListener("visibilitychange", synchroniser);
+    window.addEventListener("pageshow", synchroniser);
+    preference.addEventListener("change", synchroniser);
     return () => {
-      window.clearInterval(surveillance);
-      carousel.off("pointerDown", enAppui).off("pointerUp", relache);
+      autoScroll.stop();
       observateur.disconnect();
-      document.removeEventListener("visibilitychange", visible);
-      window.removeEventListener("focus", visible);
-      window.removeEventListener("pageshow", visible);
-      preference.removeEventListener("change", relancer);
+      document.removeEventListener("visibilitychange", synchroniser);
+      window.removeEventListener("pageshow", synchroniser);
+      preference.removeEventListener("change", synchroniser);
     };
   }, [carousel, autoScroll]);
 

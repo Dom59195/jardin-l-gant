@@ -6,10 +6,19 @@ import { Input } from "@/components/ui/input";
 import { exempleCreditImmediate } from "@/lib/credit-impot";
 import { LogosServicesPersonne } from "@/components/logos-services-personne";
 
-const euros = (montant: number) => new Intl.NumberFormat("fr-FR", {
-  style: "currency", currency: "EUR", maximumFractionDigits: 2,
-  minimumFractionDigits: Number.isInteger(montant) ? 0 : 2,
-}).format(montant);
+const formatteurEntiers = new Intl.NumberFormat("fr-FR", {
+  style: "currency",
+  currency: "EUR",
+  maximumFractionDigits: 0,
+});
+const formatteurDecimales = new Intl.NumberFormat("fr-FR", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const euros = (montant: number) =>
+  (Number.isInteger(montant) ? formatteurEntiers : formatteurDecimales).format(montant);
 
 export function CreditImpot() {
   const [montant, setMontant] = useState("100");

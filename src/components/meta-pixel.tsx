@@ -102,8 +102,24 @@ export function MetaPixel() {
   useEffect(() => {
     if (!allowed) return;
 
-    loadMetaPixel();
-    window.fbq?.("track", "PageView");
+    const envoyerPageVue = () => {
+      loadMetaPixel();
+      window.fbq?.("track", "PageView");
+    };
+
+    // Le script tiers ne doit pas concurrencer l'hydratation et les premiers gestes.
+    if (window.__blondelMetaPixelInitialized) {
+      window.fbq?.("track", "PageView");
+      return;
+    }
+
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(envoyerPageVue, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+
+    const id = window.setTimeout(envoyerPageVue, 800);
+    return () => window.clearTimeout(id);
   }, [allowed, pathname]);
 
   return null;
