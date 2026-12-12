@@ -22,3 +22,4 @@
 - [x] Nom de site « Blondel Jardin » pour Google (JSON-LD WebSite, og:site_name, titre accueil).
 - [x] Séparer les projets et les demandes de devis dans deux onglets admin, et cibler le formulaire au clic Modifier.
 - [x] Réduire l’INP mobile au chargement : suspendre le carrousel hors écran et différer les scripts tiers.
+- [x] Remonter le formulaire de rappel sous la photo d’accueil, avant le bloc des compteurs.

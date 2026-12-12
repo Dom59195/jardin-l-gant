@@ -312,6 +312,16 @@ function Index() {
         </div>
       </section>
 
+      {/* RAPPEL EXPRESS */}
+      <section className="mx-auto max-w-3xl px-6 pb-16 max-sm:px-4 max-sm:pb-12">
+        <div className="rounded-[2rem] border border-border/60 bg-card px-8 py-10 max-sm:px-5 max-sm:py-8">
+          <h2 className="font-display text-2xl leading-tight text-primary md:text-3xl">Être rappelé gratuitement</h2>
+          <div className="mt-6">
+            <RappelExpress variante="surFond" />
+          </div>
+        </div>
+      </section>
+
       {/* SAVOIR-FAIRE */}
       <section className="border-y border-border/40 bg-secondary/50 py-20 max-sm:py-10">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 text-center max-sm:grid-cols-3 max-sm:gap-2 max-sm:px-4 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border/30">
@@ -486,7 +496,13 @@ function Index() {
               <h2 className="max-w-2xl font-display text-4xl leading-tight md:text-5xl">
                 Prêt à redonner vie à votre <em>jardin</em>&nbsp;?
               </h2>
-              <RappelExpress />
+            <Link
+              to="/contact"
+              className="group inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-4 text-sm font-semibold text-primary transition-transform hover:-translate-y-0.5"
+            >
+              Obtenir mon devis gratuit
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
+            </Link>
             </div>
           </div>
           <div className="overflow-hidden rounded-[2rem] max-sm:aspect-square">
