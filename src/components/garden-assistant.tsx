@@ -11,12 +11,24 @@ export function GardenAssistant() {
   const [loaded, setLoaded] = useState(false);
   const launcher = useRef<HTMLButtonElement>(null);
   const wrapper = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const visible = ["/", "/index", "/projets", "/contact"].includes(pathname);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!open || !visible || !element) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    element.showModal();
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [open, visible]);
   useEffect(() => {
     const viewport = window.visualViewport;
     const sync = () => {
       const height = viewport?.height ?? window.innerHeight;
-      const keyboard = Math.max(0, window.innerHeight - height - (viewport?.offsetTop ?? 0));
-      wrapper.current?.style.setProperty("--assistant-keyboard", `${keyboard}px`);
+      wrapper.current?.style.setProperty("--assistant-top", `${viewport?.offsetTop ?? 0}px`);
       wrapper.current?.style.setProperty("--assistant-vh", `${height}px`);
     };
     sync();
@@ -31,18 +43,28 @@ export function GardenAssistant() {
     setOpen(false);
     launcher.current?.focus({ preventScroll: true });
   };
-  if (!["/", "/index", "/projets", "/contact"].includes(pathname)) return null;
+  if (!visible) return null;
   return (
     <div ref={wrapper} className="garden-assistant">
+      <dialog
+        ref={dialog}
+        className="assistant-modal bg-background text-foreground"
+        aria-label="Assistant Blondel Jardin"
+        aria-modal="true"
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
+      >
       {loaded && (
         <Suspense
           fallback={
             open ? (
-              <div
-                className="assistant-panel flex items-center justify-center border border-border bg-background text-sm text-muted-foreground"
-                role="status"
-              >
-                Ouverture de votre conseiller…
+              <div className="assistant-panel bg-background">
+                <Button variant="ghost" size="icon-sm" className="absolute right-4 top-4" aria-label="Fermer l’assistant" onClick={close}>
+                  <X />
+                </Button>
+                <p className="m-auto text-sm text-muted-foreground" role="status">Ouverture de votre conseiller…</p>
               </div>
             ) : null
           }
@@ -50,6 +72,7 @@ export function GardenAssistant() {
           <AssistantPanel open={open} onClose={close} />
         </Suspense>
       )}
+      </dialog>
       <Button
         ref={launcher}
         size="icon"

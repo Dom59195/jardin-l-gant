@@ -70,15 +70,12 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
   return (
     <section
       hidden={!open}
-      role="dialog"
-      aria-modal="false"
-      aria-label="Assistant Blondel Jardin"
-      className="assistant-panel border border-border bg-background text-foreground"
+      className="assistant-panel bg-background text-foreground"
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
       }}
     >
-      <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3">
+      <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-3 md:px-8">
         <img
           src={logo.url}
           alt=""
@@ -119,7 +116,7 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
         </Button>
       </header>
       <Conversation className="min-h-0" aria-label="Discussion jardinage">
-        <ConversationContent className="gap-5 p-4">
+        <ConversationContent className="mx-auto w-full max-w-4xl gap-5 p-4 md:p-8">
           {messages.map((message) => (
             <Message key={message.id} from={message.role} className="max-w-full">
               <MessageContent
@@ -202,7 +199,7 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
         </ConversationContent>
         <ConversationScrollButton aria-label="Dernier message" title="Dernier message" />
       </Conversation>
-      <div className="shrink-0 border-t border-border p-3">
+      <div className="mx-auto w-full max-w-4xl shrink-0 border-t border-border p-3 md:p-6">
         <PromptInput onSubmit={({ text }) => send(text)} className="rounded-2xl">
           <PromptInputTextarea
             ref={textarea}
