@@ -29,3 +29,8 @@
 - [x] Auditer les pages publiques, leurs balises, les photos, le sitemap et les performances mobiles sans changer le design.
 - [x] Corriger les métadonnées et données structurées réelles, optimiser les photos et préserver les protections existantes.
 - [x] Vérifier le HTML sans JavaScript, les interactions et les performances ; fournir le rapport des changements et limites.
+- [x] Créer cinq pages de prestations et leur rubrique, avec contenus distincts et réalisations réellement enregistrées.
+- [x] Créer uniquement les pages locales Valenciennes, Hérin et Denain, sans établissement ni chantier inventé.
+- [x] Créer la rubrique Conseils et trois articles horticoles sourcés, puis relier les nouvelles pages au site existant.
+- [x] Vérifier routes, balises, sitemap, photos et parcours mobile ; fournir un rapport sans publication automatique.
+- [x] Intégrer les questions réelles sur repos végétatif, identification/entretien, taille forte, végétaux morts, mousse et mauvaises herbes, sans promettre de suppression définitive.

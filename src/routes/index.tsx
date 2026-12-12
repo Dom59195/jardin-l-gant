@@ -368,6 +368,7 @@ function Index() {
           <h2 className="max-w-none font-display text-4xl leading-tight text-primary sm:text-5xl lg:text-6xl">
             Des prestations <em className="text-moss">sur mesure</em>, au fil des saisons.
           </h2>
+          <Link to="/prestations" className="inline-flex items-center gap-2 text-sm font-semibold text-moss">Toutes nos prestations<ArrowUpRight className="size-4" /></Link>
         </div>
         <div className="mt-16 max-sm:mt-10 grid auto-rows-[260px] max-sm:auto-rows-auto max-sm:grid-cols-2 gap-4 max-sm:gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div className="relative overflow-hidden rounded-3xl p-8 max-sm:col-span-2 max-sm:p-6 text-primary-foreground md:row-span-2 lg:col-span-2">
@@ -552,6 +553,7 @@ function Index() {
             </AccordionItem>
           ))}
         </Accordion>
+        <Link to="/conseils" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-moss">Tous les conseils jardinage<ArrowUpRight className="size-4" /></Link>
       </section>
     </>
   );

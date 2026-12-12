@@ -11,9 +11,24 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ConseilsRouteImport } from './routes/conseils'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as JardinierDenainRouteImport } from './routes/jardinier-denain'
+import { Route as JardinierHerinRouteImport } from './routes/jardinier-herin'
+import { Route as JardinierValenciennesRouteImport } from './routes/jardinier-valenciennes'
+import { Route as PrestationsRouteImport } from './routes/prestations'
 import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ConseilsIndexRouteImport } from './routes/conseils.index'
+import { Route as ConseilsPremiereTonteAnneeRouteImport } from './routes/conseils.premiere-tonte-annee'
+import { Route as ConseilsQuandScarifierPelouseRouteImport } from './routes/conseils.quand-scarifier-pelouse'
+import { Route as ConseilsQuandTaillerHaieLaurierRouteImport } from './routes/conseils.quand-tailler-haie-laurier'
+import { Route as PrestationsIndexRouteImport } from './routes/prestations.index'
+import { Route as PrestationsDebroussaillageRouteImport } from './routes/prestations.debroussaillage'
+import { Route as PrestationsEntretienJardinRouteImport } from './routes/prestations.entretien-jardin'
+import { Route as PrestationsPlantationRouteImport } from './routes/prestations.plantation'
+import { Route as PrestationsTailleHaiesRouteImport } from './routes/prestations.taille-haies'
+import { Route as PrestationsTontePelouseRouteImport } from './routes/prestations.tonte-pelouse'
 import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -27,9 +42,34 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConseilsRoute = ConseilsRouteImport.update({
+  id: '/conseils',
+  path: '/conseils',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JardinierDenainRoute = JardinierDenainRouteImport.update({
+  id: '/jardinier-denain',
+  path: '/jardinier-denain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JardinierHerinRoute = JardinierHerinRouteImport.update({
+  id: '/jardinier-herin',
+  path: '/jardinier-herin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JardinierValenciennesRoute = JardinierValenciennesRouteImport.update({
+  id: '/jardinier-valenciennes',
+  path: '/jardinier-valenciennes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrestationsRoute = PrestationsRouteImport.update({
+  id: '/prestations',
+  path: '/prestations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjetsRoute = ProjetsRouteImport.update({
@@ -41,6 +81,61 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ConseilsIndexRoute = ConseilsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ConseilsRoute,
+} as any)
+const ConseilsPremiereTonteAnneeRoute =
+  ConseilsPremiereTonteAnneeRouteImport.update({
+    id: '/premiere-tonte-annee',
+    path: '/premiere-tonte-annee',
+    getParentRoute: () => ConseilsRoute,
+  } as any)
+const ConseilsQuandScarifierPelouseRoute =
+  ConseilsQuandScarifierPelouseRouteImport.update({
+    id: '/quand-scarifier-pelouse',
+    path: '/quand-scarifier-pelouse',
+    getParentRoute: () => ConseilsRoute,
+  } as any)
+const ConseilsQuandTaillerHaieLaurierRoute =
+  ConseilsQuandTaillerHaieLaurierRouteImport.update({
+    id: '/quand-tailler-haie-laurier',
+    path: '/quand-tailler-haie-laurier',
+    getParentRoute: () => ConseilsRoute,
+  } as any)
+const PrestationsIndexRoute = PrestationsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PrestationsRoute,
+} as any)
+const PrestationsDebroussaillageRoute =
+  PrestationsDebroussaillageRouteImport.update({
+    id: '/debroussaillage',
+    path: '/debroussaillage',
+    getParentRoute: () => PrestationsRoute,
+  } as any)
+const PrestationsEntretienJardinRoute =
+  PrestationsEntretienJardinRouteImport.update({
+    id: '/entretien-jardin',
+    path: '/entretien-jardin',
+    getParentRoute: () => PrestationsRoute,
+  } as any)
+const PrestationsPlantationRoute = PrestationsPlantationRouteImport.update({
+  id: '/plantation',
+  path: '/plantation',
+  getParentRoute: () => PrestationsRoute,
+} as any)
+const PrestationsTailleHaiesRoute = PrestationsTailleHaiesRouteImport.update({
+  id: '/taille-haies',
+  path: '/taille-haies',
+  getParentRoute: () => PrestationsRoute,
+} as any)
+const PrestationsTontePelouseRoute = PrestationsTontePelouseRouteImport.update({
+  id: '/tonte-pelouse',
+  path: '/tonte-pelouse',
+  getParentRoute: () => PrestationsRoute,
 } as any)
 const ApiPublicAssistantRoute = ApiPublicAssistantRouteImport.update({
   id: '/api/public/assistant',
@@ -57,9 +152,24 @@ const LovableEmailTransactionalPreviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/conseils': typeof ConseilsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/jardinier-denain': typeof JardinierDenainRoute
+  '/jardinier-herin': typeof JardinierHerinRoute
+  '/jardinier-valenciennes': typeof JardinierValenciennesRoute
+  '/prestations': typeof PrestationsRouteWithChildren
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/conseils/premiere-tonte-annee': typeof ConseilsPremiereTonteAnneeRoute
+  '/conseils/quand-scarifier-pelouse': typeof ConseilsQuandScarifierPelouseRoute
+  '/conseils/quand-tailler-haie-laurier': typeof ConseilsQuandTaillerHaieLaurierRoute
+  '/prestations/debroussaillage': typeof PrestationsDebroussaillageRoute
+  '/prestations/entretien-jardin': typeof PrestationsEntretienJardinRoute
+  '/prestations/plantation': typeof PrestationsPlantationRoute
+  '/prestations/taille-haies': typeof PrestationsTailleHaiesRoute
+  '/prestations/tonte-pelouse': typeof PrestationsTontePelouseRoute
+  '/conseils/': typeof ConseilsIndexRoute
+  '/prestations/': typeof PrestationsIndexRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -67,8 +177,21 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
+  '/jardinier-denain': typeof JardinierDenainRoute
+  '/jardinier-herin': typeof JardinierHerinRoute
+  '/jardinier-valenciennes': typeof JardinierValenciennesRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/conseils/premiere-tonte-annee': typeof ConseilsPremiereTonteAnneeRoute
+  '/conseils/quand-scarifier-pelouse': typeof ConseilsQuandScarifierPelouseRoute
+  '/conseils/quand-tailler-haie-laurier': typeof ConseilsQuandTaillerHaieLaurierRoute
+  '/prestations/debroussaillage': typeof PrestationsDebroussaillageRoute
+  '/prestations/entretien-jardin': typeof PrestationsEntretienJardinRoute
+  '/prestations/plantation': typeof PrestationsPlantationRoute
+  '/prestations/taille-haies': typeof PrestationsTailleHaiesRoute
+  '/prestations/tonte-pelouse': typeof PrestationsTontePelouseRoute
+  '/conseils': typeof ConseilsIndexRoute
+  '/prestations': typeof PrestationsIndexRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -76,9 +199,24 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/conseils': typeof ConseilsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/jardinier-denain': typeof JardinierDenainRoute
+  '/jardinier-herin': typeof JardinierHerinRoute
+  '/jardinier-valenciennes': typeof JardinierValenciennesRoute
+  '/prestations': typeof PrestationsRouteWithChildren
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/conseils/premiere-tonte-annee': typeof ConseilsPremiereTonteAnneeRoute
+  '/conseils/quand-scarifier-pelouse': typeof ConseilsQuandScarifierPelouseRoute
+  '/conseils/quand-tailler-haie-laurier': typeof ConseilsQuandTaillerHaieLaurierRoute
+  '/prestations/debroussaillage': typeof PrestationsDebroussaillageRoute
+  '/prestations/entretien-jardin': typeof PrestationsEntretienJardinRoute
+  '/prestations/plantation': typeof PrestationsPlantationRoute
+  '/prestations/taille-haies': typeof PrestationsTailleHaiesRoute
+  '/prestations/tonte-pelouse': typeof PrestationsTontePelouseRoute
+  '/conseils/': typeof ConseilsIndexRoute
+  '/prestations/': typeof PrestationsIndexRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -87,9 +225,24 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/conseils'
     | '/contact'
+    | '/jardinier-denain'
+    | '/jardinier-herin'
+    | '/jardinier-valenciennes'
+    | '/prestations'
     | '/projets'
     | '/sitemap.xml'
+    | '/conseils/premiere-tonte-annee'
+    | '/conseils/quand-scarifier-pelouse'
+    | '/conseils/quand-tailler-haie-laurier'
+    | '/prestations/debroussaillage'
+    | '/prestations/entretien-jardin'
+    | '/prestations/plantation'
+    | '/prestations/taille-haies'
+    | '/prestations/tonte-pelouse'
+    | '/conseils/'
+    | '/prestations/'
     | '/api/public/assistant'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -97,17 +250,45 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/contact'
+    | '/jardinier-denain'
+    | '/jardinier-herin'
+    | '/jardinier-valenciennes'
     | '/projets'
     | '/sitemap.xml'
+    | '/conseils/premiere-tonte-annee'
+    | '/conseils/quand-scarifier-pelouse'
+    | '/conseils/quand-tailler-haie-laurier'
+    | '/prestations/debroussaillage'
+    | '/prestations/entretien-jardin'
+    | '/prestations/plantation'
+    | '/prestations/taille-haies'
+    | '/prestations/tonte-pelouse'
+    | '/conseils'
+    | '/prestations'
     | '/api/public/assistant'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/conseils'
     | '/contact'
+    | '/jardinier-denain'
+    | '/jardinier-herin'
+    | '/jardinier-valenciennes'
+    | '/prestations'
     | '/projets'
     | '/sitemap.xml'
+    | '/conseils/premiere-tonte-annee'
+    | '/conseils/quand-scarifier-pelouse'
+    | '/conseils/quand-tailler-haie-laurier'
+    | '/prestations/debroussaillage'
+    | '/prestations/entretien-jardin'
+    | '/prestations/plantation'
+    | '/prestations/taille-haies'
+    | '/prestations/tonte-pelouse'
+    | '/conseils/'
+    | '/prestations/'
     | '/api/public/assistant'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -115,7 +296,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  ConseilsRoute: typeof ConseilsRouteWithChildren
   ContactRoute: typeof ContactRoute
+  JardinierDenainRoute: typeof JardinierDenainRoute
+  JardinierHerinRoute: typeof JardinierHerinRoute
+  JardinierValenciennesRoute: typeof JardinierValenciennesRoute
+  PrestationsRoute: typeof PrestationsRouteWithChildren
   ProjetsRoute: typeof ProjetsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
@@ -138,11 +324,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conseils': {
+      id: '/conseils'
+      path: '/conseils'
+      fullPath: '/conseils'
+      preLoaderRoute: typeof ConseilsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jardinier-denain': {
+      id: '/jardinier-denain'
+      path: '/jardinier-denain'
+      fullPath: '/jardinier-denain'
+      preLoaderRoute: typeof JardinierDenainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jardinier-herin': {
+      id: '/jardinier-herin'
+      path: '/jardinier-herin'
+      fullPath: '/jardinier-herin'
+      preLoaderRoute: typeof JardinierHerinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jardinier-valenciennes': {
+      id: '/jardinier-valenciennes'
+      path: '/jardinier-valenciennes'
+      fullPath: '/jardinier-valenciennes'
+      preLoaderRoute: typeof JardinierValenciennesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prestations': {
+      id: '/prestations'
+      path: '/prestations'
+      fullPath: '/prestations'
+      preLoaderRoute: typeof PrestationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projets': {
@@ -158,6 +379,76 @@ declare module '@tanstack/react-router' {
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/conseils/': {
+      id: '/conseils/'
+      path: '/'
+      fullPath: '/conseils/'
+      preLoaderRoute: typeof ConseilsIndexRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
+    '/conseils/premiere-tonte-annee': {
+      id: '/conseils/premiere-tonte-annee'
+      path: '/premiere-tonte-annee'
+      fullPath: '/conseils/premiere-tonte-annee'
+      preLoaderRoute: typeof ConseilsPremiereTonteAnneeRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
+    '/conseils/quand-scarifier-pelouse': {
+      id: '/conseils/quand-scarifier-pelouse'
+      path: '/quand-scarifier-pelouse'
+      fullPath: '/conseils/quand-scarifier-pelouse'
+      preLoaderRoute: typeof ConseilsQuandScarifierPelouseRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
+    '/conseils/quand-tailler-haie-laurier': {
+      id: '/conseils/quand-tailler-haie-laurier'
+      path: '/quand-tailler-haie-laurier'
+      fullPath: '/conseils/quand-tailler-haie-laurier'
+      preLoaderRoute: typeof ConseilsQuandTaillerHaieLaurierRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
+    '/prestations/': {
+      id: '/prestations/'
+      path: '/'
+      fullPath: '/prestations/'
+      preLoaderRoute: typeof PrestationsIndexRouteImport
+      parentRoute: typeof PrestationsRoute
+    }
+    '/prestations/debroussaillage': {
+      id: '/prestations/debroussaillage'
+      path: '/debroussaillage'
+      fullPath: '/prestations/debroussaillage'
+      preLoaderRoute: typeof PrestationsDebroussaillageRouteImport
+      parentRoute: typeof PrestationsRoute
+    }
+    '/prestations/entretien-jardin': {
+      id: '/prestations/entretien-jardin'
+      path: '/entretien-jardin'
+      fullPath: '/prestations/entretien-jardin'
+      preLoaderRoute: typeof PrestationsEntretienJardinRouteImport
+      parentRoute: typeof PrestationsRoute
+    }
+    '/prestations/plantation': {
+      id: '/prestations/plantation'
+      path: '/plantation'
+      fullPath: '/prestations/plantation'
+      preLoaderRoute: typeof PrestationsPlantationRouteImport
+      parentRoute: typeof PrestationsRoute
+    }
+    '/prestations/taille-haies': {
+      id: '/prestations/taille-haies'
+      path: '/taille-haies'
+      fullPath: '/prestations/taille-haies'
+      preLoaderRoute: typeof PrestationsTailleHaiesRouteImport
+      parentRoute: typeof PrestationsRoute
+    }
+    '/prestations/tonte-pelouse': {
+      id: '/prestations/tonte-pelouse'
+      path: '/tonte-pelouse'
+      fullPath: '/prestations/tonte-pelouse'
+      preLoaderRoute: typeof PrestationsTontePelouseRouteImport
+      parentRoute: typeof PrestationsRoute
     }
     '/api/public/assistant': {
       id: '/api/public/assistant'
@@ -176,10 +467,55 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ConseilsRouteChildren {
+  ConseilsPremiereTonteAnneeRoute: typeof ConseilsPremiereTonteAnneeRoute
+  ConseilsQuandScarifierPelouseRoute: typeof ConseilsQuandScarifierPelouseRoute
+  ConseilsQuandTaillerHaieLaurierRoute: typeof ConseilsQuandTaillerHaieLaurierRoute
+  ConseilsIndexRoute: typeof ConseilsIndexRoute
+}
+
+const ConseilsRouteChildren: ConseilsRouteChildren = {
+  ConseilsPremiereTonteAnneeRoute: ConseilsPremiereTonteAnneeRoute,
+  ConseilsQuandScarifierPelouseRoute: ConseilsQuandScarifierPelouseRoute,
+  ConseilsQuandTaillerHaieLaurierRoute: ConseilsQuandTaillerHaieLaurierRoute,
+  ConseilsIndexRoute: ConseilsIndexRoute,
+}
+
+const ConseilsRouteWithChildren = ConseilsRoute._addFileChildren(
+  ConseilsRouteChildren,
+)
+
+interface PrestationsRouteChildren {
+  PrestationsDebroussaillageRoute: typeof PrestationsDebroussaillageRoute
+  PrestationsEntretienJardinRoute: typeof PrestationsEntretienJardinRoute
+  PrestationsPlantationRoute: typeof PrestationsPlantationRoute
+  PrestationsTailleHaiesRoute: typeof PrestationsTailleHaiesRoute
+  PrestationsTontePelouseRoute: typeof PrestationsTontePelouseRoute
+  PrestationsIndexRoute: typeof PrestationsIndexRoute
+}
+
+const PrestationsRouteChildren: PrestationsRouteChildren = {
+  PrestationsDebroussaillageRoute: PrestationsDebroussaillageRoute,
+  PrestationsEntretienJardinRoute: PrestationsEntretienJardinRoute,
+  PrestationsPlantationRoute: PrestationsPlantationRoute,
+  PrestationsTailleHaiesRoute: PrestationsTailleHaiesRoute,
+  PrestationsTontePelouseRoute: PrestationsTontePelouseRoute,
+  PrestationsIndexRoute: PrestationsIndexRoute,
+}
+
+const PrestationsRouteWithChildren = PrestationsRoute._addFileChildren(
+  PrestationsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  ConseilsRoute: ConseilsRouteWithChildren,
   ContactRoute: ContactRoute,
+  JardinierDenainRoute: JardinierDenainRoute,
+  JardinierHerinRoute: JardinierHerinRoute,
+  JardinierValenciennesRoute: JardinierValenciennesRoute,
+  PrestationsRoute: PrestationsRouteWithChildren,
   ProjetsRoute: ProjetsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicAssistantRoute: ApiPublicAssistantRoute,

@@ -161,6 +161,11 @@ export function SiteFooter() {
           ))}
         </nav>
 
+        <nav aria-label="Prestations et conseils" className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs text-primary-foreground/80">
+          <Link to="/prestations" className="inline-flex min-h-11 items-center">Nos prestations</Link>
+          <Link to="/conseils" className="inline-flex min-h-11 items-center">Conseils jardinage</Link>
+        </nav>
+
         <p className="mt-6 text-[11px] text-primary-foreground/45">
           © {new Date().getFullYear()} Blondel Jardin
           <br />
@@ -211,6 +216,8 @@ export function SiteFooter() {
                   {n.label}
                 </Link>
               ))}
+              <Link to="/prestations" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Nos prestations</Link>
+              <Link to="/conseils" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Conseils jardinage</Link>
             </div>
           </div>
           <div>

@@ -30,17 +30,22 @@ export const businessSchema = {
     dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
     ...hours,
   })),
-  sameAs: [
-    "https://www.instagram.com/blondel_jardin/",
-    "https://www.tiktok.com/@blondel.jardin",
-  ],
+  sameAs: ["https://www.instagram.com/blondel_jardin/", "https://www.tiktok.com/@blondel.jardin"],
 };
 
 export const servicesSchema = {
   "@context": "https://schema.org",
   "@graph": [
-    { id: "entretien", name: "Entretien de jardin", serviceType: "Tonte de pelouse, débroussaillage et entretien de jardin" },
-    { id: "taille", name: "Taille de haies et arbustes", serviceType: "Taille de haies et arbustes" },
+    {
+      id: "entretien",
+      name: "Entretien de jardin",
+      serviceType: "Tonte de pelouse, débroussaillage et entretien de jardin",
+    },
+    {
+      id: "taille",
+      name: "Taille de haies et arbustes",
+      serviceType: "Taille de haies et arbustes",
+    },
     { id: "amenagement", name: "Aménagement de jardin", serviceType: "Aménagement et plantation" },
   ].map(({ id, ...service }) => ({
     "@type": "Service",
@@ -52,13 +57,27 @@ export const servicesSchema = {
   })),
 };
 
-export function breadcrumbSchema(path: "/projets" | "/contact", name: string) {
+export function breadcrumbSchema(
+  path: string,
+  name: string,
+  parent?: { path: string; name: string },
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE_ORIGIN}/` },
-      { "@type": "ListItem", position: 2, name, item: `${SITE_ORIGIN}${path}` },
+      ...(parent
+        ? [
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: parent.name,
+              item: `${SITE_ORIGIN}${parent.path}`,
+            },
+          ]
+        : []),
+      { "@type": "ListItem", position: parent ? 3 : 2, name, item: `${SITE_ORIGIN}${path}` },
     ],
   };
 }

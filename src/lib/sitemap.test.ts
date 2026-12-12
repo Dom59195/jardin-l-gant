@@ -5,9 +5,13 @@ import { routeTree } from "@/routeTree.gen";
 import { sitemapStaticPaths, sitemapXML } from "./sitemap";
 
 describe("Public sitemap", () => {
-  it("includes only the three public pages, not administration or the sitemap itself", () => {
+  it("includes public service, local and advice pages but never administration or technical routes", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    expect(sitemapStaticPaths(router)).toEqual(["/", "/contact", "/projets"]);
+    expect(sitemapStaticPaths(router)).toEqual([
+      "/", "/conseils", "/conseils/premiere-tonte-annee", "/conseils/quand-scarifier-pelouse", "/conseils/quand-tailler-haie-laurier",
+      "/contact", "/jardinier-denain", "/jardinier-herin", "/jardinier-valenciennes", "/prestations",
+      "/prestations/debroussaillage", "/prestations/entretien-jardin", "/prestations/plantation", "/prestations/taille-haies", "/prestations/tonte-pelouse", "/projets",
+    ]);
   });
 
   it("uses the public domain without fabricated modification dates", () => {
