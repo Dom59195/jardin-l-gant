@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SecteurMap } from "@/components/secteur-map";
 
-const COMMUNES = ["Hérin", "Valenciennes", "Denain", "Anzin", "Saint-Amand-les-Eaux", "Raismes", "Aulnoy-lez-Valenciennes", "Marly", "Onnaing", "Condé-sur-l’Escaut", "Douai", "Cambrai", "Le Quesnoy", "Maubeuge"];
+const COMMUNES = ["Valenciennes", "Hérin", "Denain", "Saint-Amand-les-Eaux", "Douai", "Cambrai"];
 import { CreditImpot } from "@/components/credit-impot";
 import { AvantApres } from "@/components/avant-apres";
 import {
@@ -502,16 +502,12 @@ function Index() {
         </div>
         <div className="mx-auto mt-10 max-w-7xl text-center">
           <h2 className="font-display text-2xl text-primary md:text-3xl">Où intervenons-nous&nbsp;?</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Jusqu’à plus de 50 km autour de Valenciennes, notamment :</p>
+          <p className="mt-2 text-sm text-muted-foreground">Plus de 50 km autour de Valenciennes</p>
           <ul className="mt-6 flex flex-wrap justify-center gap-2">
             {COMMUNES.map((c) => (
               <li key={c} className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-primary">{c}</li>
             ))}
           </ul>
-          <p className="mt-5 text-sm text-muted-foreground">
-            Votre commune n’est pas listée&nbsp;?{" "}
-            <Link to="/contact" className="font-medium text-primary underline underline-offset-4">Demandez-nous</Link>
-          </p>
         </div>
       </section>
 
