@@ -6,7 +6,6 @@ import AutoScroll from "embla-carousel-auto-scroll";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SecteurMap } from "@/components/secteur-map";
-import { RappelExpress } from "@/components/rappel-express";
 import { CreditImpot } from "@/components/credit-impot";
 import { AvantApres } from "@/components/avant-apres";
 import {
@@ -309,16 +308,6 @@ function Index() {
           >
             Devis gratuit
           </Link>
-        </div>
-      </section>
-
-      {/* RAPPEL EXPRESS */}
-      <section className="mx-auto max-w-3xl px-6 pb-16 max-sm:px-4 max-sm:pb-12">
-        <div className="rounded-[2rem] border border-border/60 bg-card px-8 py-10 max-sm:px-5 max-sm:py-8">
-          <h2 className="font-display text-2xl leading-tight text-primary md:text-3xl">Être rappelé gratuitement</h2>
-          <div className="mt-6">
-            <RappelExpress variante="surFond" />
-          </div>
         </div>
       </section>
 
