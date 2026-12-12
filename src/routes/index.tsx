@@ -6,6 +6,7 @@ import AutoScroll from "embla-carousel-auto-scroll";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SecteurMap } from "@/components/secteur-map";
+import { RappelExpress } from "@/components/rappel-express";
 import { CreditImpot } from "@/components/credit-impot";
 import { AvantApres } from "@/components/avant-apres";
 import {
@@ -485,13 +486,7 @@ function Index() {
               <h2 className="max-w-2xl font-display text-4xl leading-tight md:text-5xl">
                 Prêt à redonner vie à votre <em>jardin</em>&nbsp;?
               </h2>
-              <Link
-                to="/contact"
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground border border-primary-foreground/20 transition-transform hover:-translate-y-0.5 max-sm:w-full max-sm:justify-center"
-              >
-                Obtenir mon devis gratuit{" "}
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
-              </Link>
+              <RappelExpress />
             </div>
           </div>
           <div className="overflow-hidden rounded-[2rem] max-sm:aspect-square">
