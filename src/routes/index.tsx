@@ -252,13 +252,6 @@ function Index() {
             passionné.
           </p>
           <div className="mt-10 max-sm:mt-8 max-sm:grid max-sm:grid-cols-1 flex flex-wrap items-center gap-3">
-            <Link
-              to="/contact"
-              className="group inline-flex max-sm:justify-center items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
-            >
-              Demander un devis gratuit
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
-            </Link>
             <a
               href="tel:+33783551969"
               className="inline-flex max-sm:justify-center items-center gap-2 rounded-full border border-moss px-7 py-4 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
