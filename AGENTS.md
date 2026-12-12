@@ -22,3 +22,4 @@
 - Generate the sitemap from explicit route staticData decisions using the versioned helper; exclude private routes and omit lastmod unless backed by page-specific content timestamps to prevent stale inventories and misleading dates.
 - Use the local official Nord commune dataset and browser-safe fuzzy search for admin project location suggestions; this keeps typing fast and offline while leaving manually entered locations editable.
 - Keep admin projects and quote requests in separate tabs, defaulting to projects; quote volume must not push project editing down the page.
+- Update the before/after comparator through one animation-frame CSS update, cache bounds per captured pointer gesture, and retain vertical touch panning; this avoids React renders and repeated layout reads while dragging without trapping mobile scrolling.
