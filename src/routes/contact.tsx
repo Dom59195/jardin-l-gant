@@ -390,154 +390,60 @@ function ContactDevisTunnel() {
         </aside>
 
         <section className="px-5 py-7 sm:px-10 sm:py-10 lg:px-12 lg:py-12">
-          <ol
-            className="mb-9 grid grid-cols-3 gap-2"
-            aria-label="Progression du formulaire"
-          >
-            {["Mon besoin", "Mes informations", "Confirmation"].map(
-              (label, index) => {
-                const number = index + 1;
-                const complete = etapeVisible > number;
-                const current = etapeVisible === number;
-
-                return (
-                  <li key={label} className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300 ${
-                          complete || current
-                            ? "bg-[#0B2B1C] text-[#F3ECD9]"
-                            : "border border-[#D8D5CA] text-[#778076]"
-                        }`}
-                      >
-                        {complete ? (
-                          <Check className="h-3.5 w-3.5" />
-                        ) : (
-                          number
-                        )}
-                      </span>
-
-                      <span
-                        className={`hidden text-xs font-semibold transition-colors duration-300 sm:inline ${
-                          current
-                            ? "text-[#0B2B1C]"
-                            : complete
-                              ? "text-[#52704F]"
-                              : "text-[#778076]"
-                        }`}
-                      >
-                        {label}
-                      </span>
-                    </div>
-
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#E5E2D8]">
-                      <div
-                        className={`h-full rounded-full bg-[#0B2B1C] transition-all duration-500 ease-out ${
-                          complete
-                            ? "w-full"
-                            : current
-                              ? "w-1/2"
-                              : "w-0"
-                        }`}
-                      />
-                    </div>
-                  </li>
-                );
-              },
-            )}
-          </ol>
-
-          {etape === 1 && (
-            <div>
-              <h2 className="font-display text-3xl">
-                Quel est votre besoin ?
-              </h2>
-
+          {etape !== "confirmation" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const next: Erreurs = {};
+                if (!prestations.length)
+                  next.prestations = "Sélectionnez au moins une prestation.";
+                if (!nom.trim()) next.nom = "Indiquez votre nom.";
+                if (telephone.replace(/\D/g, "").length < 10)
+                  next.telephone = "Indiquez un numéro de téléphone valide.";
+                if (message.trim().length > 900)
+                  next.message = "Message trop long (900 caractères maximum).";
+                setErreurs(next);
+                if (!Object.keys(next).length) void validerDevis();
+              }}
+              noValidate
+            >
+              <h2 className="font-display text-3xl">Demander un devis</h2>
               <p className="mt-2 text-sm text-[#647064]">
-                Sélectionnez les prestations qui vous intéressent.
+                Gratuit, sans engagement, réponse sous 24 h.
               </p>
 
-              <div className="mt-7 grid gap-4 sm:grid-cols-3">
-                {PRESTATIONS.map(({ id, label, Icon }) => {
+              <p className="mt-7 text-sm font-medium text-[#183326]">
+                Votre besoin<span className="ml-1 text-[#B84333]">*</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PRESTATIONS.map(({ id, label }) => {
                   const selected = prestations.includes(id);
-
                   return (
                     <button
                       key={id}
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => {
-                        togglePrestation(id);
-                        setErreurs({});
-                      }}
-                      className={`relative flex min-h-24 w-full items-center gap-3 rounded-xl border p-4 text-left transition-all duration-200 sm:min-h-32 sm:flex-col sm:items-start sm:justify-between ${
+                      onClick={() => togglePrestation(id)}
+                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                         selected
-                          ? "border-2 border-[#0B2B1C] bg-[#E8F0E4]"
-                          : "border-[#D8D5CA] bg-[#FFFDF8] hover:border-[#8A9B7A] hover:bg-[#FAF9F3]"
+                          ? "border-[#0B2B1C] bg-[#0B2B1C] text-[#F3ECD9]"
+                          : "border-[#D8D5CA] bg-[#FFFDF8] text-[#183326] hover:border-[#8A9B7A]"
                       }`}
                     >
-                      <Icon className="h-5 w-5 shrink-0 text-[#31543A]" />
-
-                      <span className="flex-1 text-sm font-semibold sm:pr-6">
-                        {label}
-                      </span>
-
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-all duration-200 sm:absolute sm:right-4 sm:top-4 ${
-                          selected
-                            ? "border-[#0B2B1C] bg-[#0B2B1C] text-white"
-                            : "border-[#B7B9AF] bg-white"
-                        }`}
-                      >
-                        {selected && <Check className="h-3.5 w-3.5" />}
-                      </span>
+                      {label}
                     </button>
                   );
                 })}
               </div>
-
               {erreurs.prestations && (
-                <p role="alert" className="mt-3 text-sm text-[#B84333]">
+                <p role="alert" className="mt-2 text-xs text-[#B84333]">
                   {erreurs.prestations}
                 </p>
               )}
 
-              <button
-                type="button"
-                onClick={versEtapeDeux}
-                className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#0B2B1C] px-5 py-3.5 font-semibold text-[#F3ECD9] transition hover:bg-[#183D29]"
-              >
-                Continuer <ArrowRight className="h-4 w-4" />
-              </button>
-
-              <div className="mt-7 grid grid-cols-3 gap-2 text-center text-[11px] font-medium leading-4 text-[#647064] sm:mt-8 sm:text-xs">
-                <div className="flex flex-col items-center gap-2 px-1">
-                  <Zap className="h-4 w-4 text-[#31543A]" aria-hidden />
-                  <span>Réponse sous 24 h</span>
-                </div>
-                <div className="flex flex-col items-center gap-2 px-1">
-                  <FileText className="h-4 w-4 text-[#31543A]" aria-hidden />
-                  <span>Devis gratuit</span>
-                </div>
-                <div className="flex flex-col items-center gap-2 px-1">
-                  <Leaf className="h-4 w-4 text-[#31543A]" aria-hidden />
-                  <span>Sans engagement</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {etape === 2 && (
-            <form onSubmit={versRecapitulatif} noValidate>
-              <h2 className="font-display text-3xl">Vos informations</h2>
-
-              <p className="mt-2 text-sm text-[#647064]">
-                Les champs marqués d’un astérisque sont nécessaires.
-              </p>
-
-              <div className="mt-7 grid gap-5 sm:grid-cols-2">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <Field label="Nom et prénom" required>
+                  <Field label="Nom" required>
                     <input
                       value={nom}
                       onChange={(e) => setNom(e.target.value)}
@@ -545,14 +451,12 @@ function ContactDevisTunnel() {
                       autoComplete="name"
                     />
                   </Field>
-
                   {erreurs.nom && (
                     <p role="alert" className="mt-1 text-xs text-[#B84333]">
                       {erreurs.nom}
                     </p>
                   )}
                 </div>
-
                 <div>
                   <Field label="Téléphone" required>
                     <input
@@ -564,258 +468,39 @@ function ContactDevisTunnel() {
                       autoComplete="tel"
                     />
                   </Field>
-
-                  <p className="mt-1 text-xs text-[#778076]">
-                    Format : 06 12 34 56 78
-                  </p>
-
                   {erreurs.telephone && (
                     <p role="alert" className="mt-1 text-xs text-[#B84333]">
                       {erreurs.telephone}
                     </p>
                   )}
                 </div>
-
-                <div>
-                  <Field label="Adresse e-mail">
+                <div className="sm:col-span-2">
+                  <Field label="Commune">
                     <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      value={ville}
+                      onChange={(e) => setVille(e.target.value)}
                       className={inputClass}
-                      placeholder="vous@exemple.fr"
-                      autoComplete="email"
+                      placeholder="Ex. Hérin"
+                      autoComplete="address-level2"
                     />
                   </Field>
-
-                  {erreurs.email && (
-                    <p role="alert" className="mt-1 text-xs text-[#B84333]">
-                      {erreurs.email}
-                    </p>
-                  )}
                 </div>
-
-                <Field label="Ville / code postal">
-                  <input
-                    value={ville}
-                    onChange={(e) => setVille(e.target.value)}
-                    className={inputClass}
-                    placeholder="Ex. 59195 ou Hérin"
-                    autoComplete="postal-code"
-                  />
-                </Field>
-
-                {champsProjet.map((champ) => (
-                  <Field key={champ.id} label={champ.label}>
-                    <select
-                      value={informationsProjet[champ.id]}
-                      onChange={(e) =>
-                        setInformationsProjet((prev) => ({
-                          ...prev,
-                          [champ.id]: e.target.value,
-                        }))
-                      }
-                      className={inputClass}
-                    >
-                      <option value="">Choisir une réponse</option>
-                      {champ.options.map((option) => (
-                        <option key={option}>{option}</option>
-                      ))}
-                    </select>
-                  </Field>
-                ))}
-
                 <div className="sm:col-span-2">
-                  <Field label="Description du projet">
+                  <Field label="Votre message">
                     <textarea
-                      rows={4}
+                      rows={3}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       className={inputClass}
-                      placeholder="Exemple : Je souhaite faire tailler une haie de 30 mètres et entretenir ma pelouse."
+                      placeholder="Ex. Tailler une haie de 30 mètres."
                     />
                   </Field>
-
-                  <p className="mt-1 text-xs text-[#778076]">
-                    Précisez si vous le souhaitez les accès, dimensions ou
-                    contraintes du terrain.
-                  </p>
-
                   {erreurs.message && (
                     <p role="alert" className="mt-1 text-xs text-[#B84333]">
                       {erreurs.message}
                     </p>
                   )}
                 </div>
-
-                <div className="sm:col-span-2 rounded-xl border border-dashed border-[#AAB6A2] bg-[#F8F6EE] p-4 transition-colors hover:border-[#52704F]">
-                  <label className="flex cursor-pointer items-center gap-3 rounded-lg p-1">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E5EEDC] text-[#31543A]">
-                      <ImagePlus className="h-5 w-5" />
-                    </span>
-
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">
-                        Ajouter des photos du jardin
-                      </span>
-                      <span className="block text-xs text-[#647064]">
-                        Jusqu’à 3 photos · elles restent uniquement visibles
-                        dans votre navigateur et ne sont pas envoyées.
-                      </span>
-                    </span>
-
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handlePhotoUpload}
-                      className="sr-only"
-                    />
-                  </label>
-
-                  {photos.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-3 border-t border-[#D8D5CA] pt-4">
-                      {photos.map((photo, index) => (
-                        <div
-                          key={photo.url}
-                          className="relative h-20 w-20 overflow-hidden rounded-lg border border-[#D8D5CA] bg-white"
-                        >
-                          <img
-                            src={photo.url}
-                            alt={`Aperçu ${index + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-
-                          <button
-                            type="button"
-                            onClick={() => removePhoto(index)}
-                            aria-label={`Supprimer ${photo.nom}`}
-                            className="absolute right-1 top-1 rounded-md bg-[#0B2B1C]/85 p-1 text-white transition hover:bg-[#0B2B1C]"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-8 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEtape(1)}
-                  className="flex min-h-12 items-center gap-2 rounded-lg border border-[#BFC5B5] px-4 font-semibold text-[#183326]"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Retour
-                </button>
-
-                <button
-                  type="submit"
-                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#0B2B1C] px-5 font-semibold text-[#F3ECD9]"
-                >
-                  Continuer <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </form>
-          )}
-
-          {etape === 3 && (
-            <div>
-              <h2 className="font-display text-3xl">
-                Vérifiez votre demande
-              </h2>
-
-              <p className="mt-2 text-sm text-[#647064]">
-                Tout est prêt. Vous pourrez encore revenir en arrière si
-                nécessaire.
-              </p>
-
-              <div className="mt-7 space-y-5 rounded-xl border border-[#D8D5CA] bg-[#F8F6EE] p-5 text-sm">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#647064]">
-                    Prestations
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {prestations.map((prestation) => (
-                      <span
-                        key={prestation}
-                        className="rounded-full border border-[#B9C9B4] bg-[#EDF1E6] px-3 py-1 text-xs font-semibold text-[#31543A]"
-                      >
-                        {prestation}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="border-t border-[#D8D5CA] pt-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#647064]">
-                    Coordonnées
-                  </p>
-
-                  <dl className="mt-2 grid gap-x-5 gap-y-1 sm:grid-cols-2">
-                    <div>
-                      <dt className="text-xs text-[#778076]">Nom</dt>
-                      <dd className="font-semibold">{nom}</dd>
-                    </div>
-
-                    <div>
-                      <dt className="text-xs text-[#778076]">Téléphone</dt>
-                      <dd className="font-semibold">{telephone}</dd>
-                    </div>
-
-                    {email && (
-                      <div>
-                        <dt className="text-xs text-[#778076]">E-mail</dt>
-                        <dd>{email}</dd>
-                      </div>
-                    )}
-
-                    {ville && (
-                      <div>
-                        <dt className="text-xs text-[#778076]">
-                          Ville / code postal
-                        </dt>
-                        <dd>{ville}</dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-
-                {(champsProjet.some(
-                  (champ) => informationsProjet[champ.id],
-                ) ||
-                  message) && (
-                  <div className="border-t border-[#D8D5CA] pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#647064]">
-                      Votre projet
-                    </p>
-
-                    {champsProjet
-                      .filter((champ) => informationsProjet[champ.id])
-                      .map((champ) => (
-                        <p key={champ.id} className="mt-2">
-                          <span className="font-medium">
-                            {champ.recap} :
-                          </span>{" "}
-                          {informationsProjet[champ.id]}
-                        </p>
-                      ))}
-
-                    {message && (
-                      <p className="mt-1 whitespace-pre-wrap">{message}</p>
-                    )}
-                  </div>
-                )}
-
-                {photos.length > 0 && (
-                  <p className="border-t border-[#D8D5CA] pt-4 text-xs text-[#647064]">
-                    {photos.length} photo(s) sélectionnée(s) pour l’aperçu,
-                    non transmises.
-                  </p>
-                )}
               </div>
 
               {erreurServeur && (
@@ -827,36 +512,16 @@ function ContactDevisTunnel() {
                 </p>
               )}
 
-              <p className="mt-6 border-l-2 border-[#B9C9B4] pl-3 text-xs leading-5 text-[#647064]">
-                Votre demande est gratuite et sans engagement. Vos
-                informations sont utilisées uniquement pour étudier votre
-                projet et vous recontacter à ce sujet.
-              </p>
-
-              <div className="mt-8 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setEtape(2)}
-                  disabled={envoi}
-                  className="flex min-h-12 items-center gap-2 rounded-lg border border-[#BFC5B5] px-4 font-semibold disabled:opacity-50"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Retour
-                </button>
-
-                <button
-                  type="button"
-                  onClick={validerDevis}
-                  disabled={envoi}
-                  className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#0B2B1C] px-5 font-semibold text-[#F3ECD9] disabled:opacity-60"
-                >
-                  {envoi ? "Envoi en cours…" : "Envoyer ma demande"}
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+              <button
+                type="submit"
+                disabled={envoi}
+                className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0B2B1C] px-5 font-semibold text-[#F3ECD9] transition hover:bg-[#183D29] disabled:opacity-60"
+              >
+                {envoi ? "Envoi en cours…" : "Envoyer ma demande"}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
           )}
-
           {etape === "confirmation" && (
             <div className="py-8 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E5EEDC] text-[#0B2B1C]">
