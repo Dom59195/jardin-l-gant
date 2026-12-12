@@ -26,9 +26,9 @@ describe("Comparateur avant/après", () => {
       left: 10, width: 200, right: 210, top: 0, bottom: 100, height: 100, x: 10, y: 0, toJSON: () => ({}),
     });
     Object.assign(zone, { setPointerCapture: vi.fn(), hasPointerCapture: () => true, releasePointerCapture: vi.fn() });
-    const pointer = (type: string, x: number) => {
-      const event = new MouseEvent(type, { bubbles: true, clientX: x, button: 0 });
-      Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true } });
+    const pointer = (type: string, x: number, y = 0, pointerType = "mouse") => {
+      const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0 });
+      Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true }, pointerType: { value: pointerType } });
       fireEvent(zone, event);
     };
     const flush = () => { const next = callback; callback = undefined; act(() => next?.(0)); };
@@ -74,5 +74,50 @@ describe("Comparateur avant/après", () => {
     fireEvent.change(input, { target: { value: "65" } });
     flush();
     expect(input.value).toBe("65");
+  });
+
+  it("ne déplace pas le curseur lors d'un défilement vertical au doigt", () => {
+    const { input, zone, pointer, flush } = setup();
+    pointer("pointerdown", 60, 100, "touch");
+    pointer("pointermove", 62, 80, "touch");
+    pointer("pointermove", 90, 40, "touch");
+    pointer("pointerup", 90, 40, "touch");
+    flush();
+    expect(input.value).toBe("50");
+    expect(requestFrame).not.toHaveBeenCalled();
+    expect(zone.setPointerCapture).not.toHaveBeenCalled();
+  });
+
+  it("attend un glissement horizontal au doigt avant de capturer le geste", () => {
+    const { input, zone, bounds, pointer, flush } = setup();
+    pointer("pointerdown", 110, 100, "touch");
+    pointer("pointermove", 113, 102, "touch");
+    expect(zone.setPointerCapture).not.toHaveBeenCalled();
+    pointer("pointermove", 170, 104, "touch");
+    flush();
+    expect(input.value).toBe("80");
+    expect(zone.setPointerCapture).toHaveBeenCalledWith(1);
+    expect(bounds).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'ajoute pas d'image de rendu lorsque la position reste identique", () => {
+    const { pointer, flush } = setup();
+    pointer("pointerdown", 170);
+    flush();
+    pointer("pointermove", 170);
+    pointer("pointerup", 170);
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+  });
+
+  it("continue après le transfert de la capture tactile de l'image au cadre", () => {
+    const { input, pointer, flush } = setup();
+    pointer("pointerdown", 110, 100, "touch");
+    pointer("pointermove", 130, 100, "touch");
+    const lost = new MouseEvent("lostpointercapture", { bubbles: true });
+    Object.defineProperty(lost, "pointerId", { value: 1 });
+    fireEvent(screen.getByAltText("Jardin après l'intervention"), lost);
+    pointer("pointermove", 170, 100, "touch");
+    flush();
+    expect(input.value).toBe("80");
   });
 });

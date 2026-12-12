@@ -10,18 +10,29 @@ const apres = apresAsset.url;
 export function AvantApres() {
   const zone = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
-  const drag = useRef<{ pointerId: number; left: number; width: number } | null>(null);
+  const avantCadre = useRef<HTMLDivElement>(null);
+  const avantImage = useRef<HTMLDivElement>(null);
+  const separateur = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    pointerId: number; left: number; width: number;
+    startX: number; startY: number; active: boolean;
+  } | null>(null);
   const frame = useRef<number | null>(null);
   const position = useRef(50);
 
   const afficher = () => {
     frame.current = null;
-    zone.current?.style.setProperty("--comparison-position", `${position.current}%`);
+    // Two opposite translations reveal the image without resizing or repainting it.
+    if (avantCadre.current) avantCadre.current.style.transform = `translate3d(${position.current - 100}%, 0, 0)`;
+    if (avantImage.current) avantImage.current.style.transform = `translate3d(${100 - position.current}%, 0, 0)`;
+    if (separateur.current) separateur.current.style.transform = `translate3d(${position.current}%, 0, 0)`;
     if (slider.current) slider.current.value = String(position.current);
   };
 
   const programmer = (value: number) => {
-    position.current = Math.min(100, Math.max(0, value));
+    const next = Math.min(100, Math.max(0, value));
+    if (next === position.current) return;
+    position.current = next;
     if (frame.current === null) frame.current = requestAnimationFrame(afficher);
   };
 
@@ -42,25 +53,48 @@ export function AvantApres() {
       </h2>
       <div
         ref={zone}
-        className="relative mx-auto mt-10 w-full max-w-2xl select-none overflow-hidden rounded-3xl max-sm:mt-6 aspect-[4/3] sm:aspect-[3/4] touch-pan-y cursor-ew-resize [--comparison-position:50%]"
+        className="relative mx-auto mt-10 w-full max-w-2xl select-none overflow-hidden rounded-3xl max-sm:mt-6 aspect-[4/3] sm:aspect-[3/4] touch-pan-y cursor-ew-resize"
         onPointerDown={(e) => {
           if (!e.isPrimary || e.button !== 0 || e.target === slider.current) return;
           const bounds = e.currentTarget.getBoundingClientRect();
-          drag.current = { pointerId: e.pointerId, left: bounds.left, width: bounds.width };
-          e.currentTarget.setPointerCapture(e.pointerId);
-          deplacer(e.clientX);
+          const active = e.pointerType !== "touch";
+          drag.current = {
+            pointerId: e.pointerId, left: bounds.left, width: bounds.width,
+            startX: e.clientX, startY: e.clientY, active,
+          };
+          if (active) {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            deplacer(e.clientX);
+          }
         }}
         onPointerMove={(e) => {
-          if (drag.current?.pointerId === e.pointerId) deplacer(e.clientX);
+          const gesture = drag.current;
+          if (!gesture || gesture.pointerId !== e.pointerId) return;
+          if (!gesture.active) {
+            const dx = Math.abs(e.clientX - gesture.startX);
+            const dy = Math.abs(e.clientY - gesture.startY);
+            if (Math.max(dx, dy) < 6) return;
+            // Leave vertical gestures entirely to the browser's native page scrolling.
+            if (dy >= dx) { drag.current = null; return; }
+            gesture.active = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          deplacer(e.clientX);
         }}
         onPointerUp={(e) => {
           if (drag.current?.pointerId !== e.pointerId) return;
-          deplacer(e.clientX);
+          if (drag.current.active) deplacer(e.clientX);
           drag.current = null;
           if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
         }}
-        onPointerCancel={() => { drag.current = null; }}
-        onLostPointerCapture={() => { drag.current = null; }}
+        onPointerCancel={(e) => {
+          if (drag.current?.pointerId === e.pointerId) drag.current = null;
+        }}
+        onLostPointerCapture={(e) => {
+          // Touch starts with implicit capture on the image; transferring it to
+          // this frame must not end the active gesture when that event bubbles.
+          if (e.target === e.currentTarget && drag.current?.pointerId === e.pointerId) drag.current = null;
+        }}
       >
         {/* Vue Après */}
         <div className="absolute inset-0">
@@ -68,6 +102,7 @@ export function AvantApres() {
             src={apres}
             alt="Jardin après l'intervention"
             loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -77,22 +112,26 @@ export function AvantApres() {
         </div>
 
         {/* Vue Avant */}
-        <div className="absolute inset-0 [clip-path:inset(0_calc(100%_-_var(--comparison-position))_0_0)] will-change-[clip-path]">
+        <div ref={avantCadre} className="pointer-events-none absolute inset-0 overflow-hidden [transform:translate3d(-50%,0,0)] will-change-transform">
+          <div ref={avantImage} className="absolute inset-0 [transform:translate3d(50%,0,0)] will-change-transform">
           <img
             src={avant}
             alt="Jardin avant l'intervention"
             loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute inset-0 h-full w-full object-cover"
           />
           <span className="absolute top-4 left-4 rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-primary">
             Avant
           </span>
+          </div>
         </div>
 
         {/* Séparateur et curseur */}
-        <div className="absolute inset-y-0 left-[var(--comparison-position)] w-0.5 bg-background pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background text-primary shadow-lg">
+        <div ref={separateur} className="pointer-events-none absolute inset-0 [transform:translate3d(50%,0,0)] will-change-transform">
+          <div className="absolute inset-y-0 left-0 w-0.5 bg-background" />
+          <div className="absolute top-1/2 left-0 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background text-primary shadow-lg">
             <ChevronsLeftRight className="h-5 w-5" />
           </div>
         </div>
