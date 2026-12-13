@@ -14,7 +14,9 @@
 - [ ] Réception des devis par mail : domaine d’envoi vérifié nécessaire.
 
 # Estimation automatique des devis
-- [ ] Recevoir la grille tarifaire réelle du propriétaire avant de créer les règles : unités, fourchettes, minimums, suppléments et cas nécessitant une étude.
-- [ ] Ajouter les caractéristiques nécessaires et une estimation avant envoi, sans changer le parcours existant (attend la grille).
-- [ ] Ajouter les réglages protégés, le calcul serveur et la copie dans les demandes (attend la grille).
-- [ ] Tester les montants et les cas incomplets ou hors limites, sans publication automatique (attend la grille).
+- [x] Choix du propriétaire : fourchettes françaises sourcées, jamais des tarifs définitifs.
+- [ ] Centraliser les règles et ajouter les réglages admin protégés.
+- [ ] Ajouter les caractéristiques utiles et l'estimation avant envoi sans changer le parcours.
+- [ ] Calculer côté serveur et conserver l'estimation avec la demande et la notification existante.
+- [ ] Tester les demandes simples, multiples, incomplètes et hors limites sur mobile et ordinateur.
+- [ ] Fournir le récapitulatif et les limites, sans publication automatique.

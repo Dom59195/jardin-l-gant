@@ -1,6 +1,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { devisSchema } from "./devis";
+import { estimationRequestSchema, estimationResultSchema, estimationSummary, chantierSummary, manualEstimation } from "./estimation";
 
 export const envoyerDevis = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => devisSchema.parse(input))
@@ -8,7 +9,10 @@ export const envoyerDevis = createServerFn({ method: "POST" })
     if (data.website) throw new Error("Demande refusée.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.rpc("submit_quote", {
+    const request = estimationRequestSchema.safeParse(data);
+    const { estimerChantier } = await import("./estimation.server");
+    const estimate = request.success ? await estimerChantier(request.data) : manualEstimation("Informations insuffisantes pour une estimation ; étude personnalisée nécessaire.");
+    const { data: saved, error } = await supabaseAdmin.rpc("submit_quote_estimated", {
       _id: data.id,
       _nom: data.nom,
       _email: data.email,
@@ -16,11 +20,16 @@ export const envoyerDevis = createServerFn({ method: "POST" })
       _message: data.message,
       _prestations: data.prestations,
       _prestation_confirmee: data.prestationConfirmee,
+      _caracteristiques: data.caracteristiques,
+      _estimation: estimate,
     });
 
     if (error) {
       throw new Error("Impossible d'enregistrer votre demande. Réessayez dans quelques minutes ou appelez-nous.");
     }
+
+    const savedEstimate = estimationResultSchema.safeParse(saved);
+    const estimation = savedEstimate.success ? savedEstimate.data : manualEstimation("Cette demande existante ne contient pas d’estimation enregistrée.");
 
     try {
       const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
@@ -31,6 +40,8 @@ export const envoyerDevis = createServerFn({ method: "POST" })
           telephone: data.telephone,
           prestations: data.prestations,
           message: data.message,
+          estimation: estimationSummary(estimation),
+          caracteristiques: chantierSummary(data.caracteristiques, estimation),
         },
         idempotencyKey: `nouveau-devis-${data.id}`,
       });
@@ -38,5 +49,16 @@ export const envoyerDevis = createServerFn({ method: "POST" })
       console.error("Envoi de l'e-mail de devis impossible :", e);
     }
 
-    return { saved: true };
+    let recapSent = false;
+    if (data.email && data.email !== "non-renseigne@client.fr") {
+      try {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const recap = await sendTemplateEmail("recap-devis", data.email, {
+          templateData: { nom: data.nom, prestations: data.prestations, message: data.message, estimation: estimationSummary(estimation), caracteristiques: chantierSummary(data.caracteristiques, estimation) },
+          idempotencyKey: `recap-devis-${data.id}`,
+        });
+        recapSent = recap.sent;
+      } catch (e) { console.error("Récapitulatif du devis non envoyé :", e); }
+    }
+    return { saved: true, estimation, recapSent };
   });

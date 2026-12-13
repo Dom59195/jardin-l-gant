@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { calculerEstimation, estimationConfigSchema, estimationRequestSchema, chantierSchema } from "./estimation";
+import { estimationFixture, tonteRequest } from "@/test/estimation-fixtures";
+const calculate = (input = tonteRequest, config = estimationFixture) => calculerEstimation(input, config, "2026-12-13T00:00:00Z");
+
+describe("Estimation indicative sourcée", () => {
+  it("un changement d’unité ne réinterprète pas une quantité déjà saisie", () => {
+    const input = { ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 300, unit: "ml" as const, state: "courant" as const, nature: "" } } } };
+    expect(calculate(input).status).toBe("manual");
+  });
+  it("tonte : 300 m² à 0,25–0,50 € = 75–150 €", () => {
+    expect(calculate()).toMatchObject({ status: "estimated", min: 75, max: 150 });
+  });
+  it("haies : 20 mètres à 4–9 € = 80–180 €", () => {
+    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
+    expect(calculate(input)).toMatchObject({ status: "estimated", min: 80, max: 180 });
+  });
+  it("plusieurs prestations : somme distincte, déplacement une seule fois", () => {
+    const input = { ...tonteRequest, prestations: ["Tonte" as const, "Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { ...tonteRequest.caracteristiques.travaux, "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
+    expect(calculate(input, { ...estimationFixture, travelMin: 10, travelMax: 20 })).toMatchObject({ min: 165, max: 350 });
+  });
+  it("débroussaillage : 500 m² à 0,35–0,80 € = 175–400 €", () => {
+    const input = { ...tonteRequest, prestations: ["Débroussaillage" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Débroussaillage": { quantity: 500, nature: "", state: "courant" as const } } } };
+    expect(calculate(input)).toMatchObject({ min: 175, max: 400 });
+  });
+  it("surface très importante : aucun prix extrapolé", () => {
+    const input = { ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 100000, state: "courant" as const, nature: "" } } } };
+    expect(calculate(input)).toMatchObject({ status: "manual", min: null, max: null });
+  });
+  it("informations manquantes : étude personnalisée", () => {
+    expect(calculate({ ...tonteRequest, caracteristiques: chantierSchema.parse({}) })).toMatchObject({ status: "manual", min: null, max: null });
+  });
+  it("aménagement : aucun forfait inventé", () => {
+    expect(calculate({ ...tonteRequest, prestations: ["Aménagement"] })).toMatchObject({ status: "manual", min: null });
+  });
+  it("une prestation inconnue ou manuelle ne produit pas un faux total partiel", () => {
+    const result = calculate({ ...tonteRequest, prestations: ["Tonte", "Autre"] });
+    expect(result.status).toBe("manual");
+    expect(result.lines.every((l) => l.min === null && l.max === null)).toBe(true);
+  });
+  it("coordonnées incomplètes : demande d’estimation refusée", () => {
+    expect(estimationRequestSchema.safeParse({ ...tonteRequest, nom: "" }).success).toBe(false);
+    expect(estimationRequestSchema.safeParse({ ...tonteRequest, telephone: "123" }).success).toBe(false);
+  });
+  it("accès difficile ou végétation dense : étude, sans multiplicateur inventé", () => {
+    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, access: "difficile" } }).status).toBe("manual");
+    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 300, state: "dense", nature: "" } } } }).status).toBe("manual");
+  });
+  it("haies de 2 m et plus : hors du périmètre initial", () => {
+    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 2, nature: "", state: "" as const } } } };
+    expect(calculate(input).status).toBe("manual");
+  });
+  it("très petite intervention : pas de prix au m² trompeur", () => {
+    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 1, state: "courant", nature: "" } } } }).status).toBe("manual");
+  });
+  it("règles modifiées : minimum et supplément configurés, pas de crédit d’impôt automatique", () => {
+    const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Tonte" ? { ...r, minimumMin: 90, minimumMax: 180, wasteIncluded: false, wasteMin: 10, wasteMax: 20 } : r) };
+    expect(calculate(tonteRequest, config)).toMatchObject({ min: 100, max: 200 });
+  });
+  it("pas de coût d’évacuation configuré : étude si évacuation demandée", () => {
+    const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => ({ ...r, wasteIncluded: false })) };
+    expect(calculate(tonteRequest, config).status).toBe("manual");
+  });
+  it("arrondit au centime les surfaces décimales", () => {
+    const input = { ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 333.33, state: "courant" as const, nature: "" } } } };
+    expect(calculate(input)).toMatchObject({ min: 83.33, max: 166.67 });
+  });
+  it("désactivation et valeurs invalides ne déclenchent aucun calcul", () => {
+    expect(calculate(tonteRequest, { ...estimationFixture, enabled: false }).status).toBe("manual");
+    for (const quantity of [-1, Infinity, NaN, 1000001]) {
+      expect(estimationRequestSchema.safeParse({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity } } } }).success).toBe(false);
+    }
+  });
+  it("refuse les paramètres contradictoires et les règles dupliquées", () => {
+    expect(estimationConfigSchema.safeParse({ ...estimationFixture, travelMin: 30, travelMax: 10 }).success).toBe(false);
+    const first = estimationFixture.rules[0]!;
+    expect(estimationConfigSchema.safeParse({ ...estimationFixture, rules: estimationFixture.rules.map(() => first) }).success).toBe(false);
+    expect(estimationConfigSchema.safeParse({ ...estimationFixture, rules: estimationFixture.rules.map((r) => ({ ...r, min: 100, max: 1 })) }).success).toBe(false);
+  });
+  it("ignore un prix falsifié envoyé par le navigateur", () => {
+    const parsed = estimationRequestSchema.parse({ ...tonteRequest, estimation: { min: 1, max: 1 } });
+    expect(calculate(parsed)).toMatchObject({ min: 75, max: 150 });
+  });
+});

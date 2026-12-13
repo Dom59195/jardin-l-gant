@@ -8,9 +8,11 @@ interface Props {
   telephone?: string
   prestations?: string[]
   message?: string
+  estimation?: string
+  caracteristiques?: string
 }
 
-const Email = ({ nom, email, telephone, prestations, message }: Props) => (
+const Email = ({ nom, email, telephone, prestations, message, estimation, caracteristiques }: Props) => (
   <Html lang="fr" dir="ltr">
     <Head />
     <Preview>Nouvelle demande de devis de {nom || 'un client'}</Preview>
@@ -25,6 +27,8 @@ const Email = ({ nom, email, telephone, prestations, message }: Props) => (
         <Hr style={hr} />
         <Text style={label}>Message</Text>
         <Text style={{ ...value, whiteSpace: 'pre-wrap' }}>{message || '—'}</Text>
+        {estimation && <><Hr style={hr} /><Text style={label}>Estimation indicative</Text><Text style={{ ...value, whiteSpace: 'pre-wrap' }}>{estimation}</Text></>}
+        {caracteristiques && <><Text style={label}>Caractéristiques du chantier</Text><Text style={{ ...value, whiteSpace: 'pre-wrap' }}>{caracteristiques}</Text></>}
         <Hr style={hr} />
         <Text style={small}>Une copie est disponible dans votre espace admin.</Text>
       </Container>

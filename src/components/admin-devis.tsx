@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import { chantierSchema, estimationResultSchema } from "@/lib/estimation";
+import { EstimationResultView } from "./estimation-devis";
 
 type Devis = Database["public"]["Tables"]["contact_submissions"]["Row"];
 
@@ -40,9 +42,22 @@ export function AdminDevis() {
             {d.prestations.length > 0 && <p className="mt-3 text-sm text-moss">{d.prestations.join(" · ")}</p>}
             {d.prestation_confirmee && <p className="mt-2 text-sm text-muted-foreground">Prestation confirmée : {d.prestation_confirmee}</p>}
             <p className="mt-3 whitespace-pre-wrap break-words text-foreground">{d.message}</p>
+            <DevisEstimation devis={d} />
           </article>)}
         </div>
       )}
     </section>
   );
+}
+
+function DevisEstimation({ devis }: { devis: Devis }) {
+  const chantier = chantierSchema.safeParse(devis.caracteristiques);
+  const result = estimationResultSchema.safeParse(devis.estimation);
+  return <>
+    {chantier.success && <div className="mt-4 text-sm text-muted-foreground">
+      {Object.entries(chantier.data.travaux).map(([service, work]) => <p key={service}>{service} : {work.quantity !== undefined ? `${work.quantity} ${result.success ? result.data.lines.find((l) => l.label === service)?.unit ?? "" : ""}` : "quantité non précisée"}{work.height ? ` · hauteur ${work.height} m` : ""}{work.nature ? ` · ${work.nature}` : ""}{work.state ? ` · végétation ${work.state}` : ""}</p>)}
+      <p>Accès : {chantier.data.access || "non précisé"} · Évacuation : {chantier.data.waste || "non précisée"} · Fréquence : {chantier.data.frequency || "à définir"}</p>
+    </div>}
+    {result.success && <EstimationResultView result={result.data} />}
+  </>;
 }

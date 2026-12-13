@@ -1,0 +1,1 @@
+UPDATE public.estimation_settings SET config = jsonb_set(config, '{rules}', (SELECT jsonb_agg(rule || jsonb_build_object('minQuantity', CASE rule->>'service' WHEN 'Tonte' THEN 100 WHEN 'Débroussaillage' THEN 100 WHEN 'Taille de haies' THEN 5 ELSE 0 END) ORDER BY position) FROM jsonb_array_elements(config->'rules') WITH ORDINALITY AS r(rule, position))) WHERE id=true;

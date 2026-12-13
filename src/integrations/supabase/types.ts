@@ -75,8 +75,10 @@ export type Database = {
       }
       contact_submissions: {
         Row: {
+          caracteristiques: Json | null
           created_at: string
           email: string
+          estimation: Json | null
           id: string
           message: string
           nom: string
@@ -86,8 +88,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          caracteristiques?: Json | null
           created_at?: string
           email: string
+          estimation?: Json | null
           id: string
           message: string
           nom: string
@@ -96,14 +100,38 @@ export type Database = {
           telephone?: string
         }
         Update: {
+          caracteristiques?: Json | null
           created_at?: string
           email?: string
+          estimation?: Json | null
           id?: string
           message?: string
           nom?: string
           prestation_confirmee?: string
           prestations?: string[]
           telephone?: string
+        }
+        Relationships: []
+      }
+      estimation_settings: {
+        Row: {
+          config: NonNullable<Json>
+          created_at: string
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          config: NonNullable<Json>
+          created_at?: string
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          config?: NonNullable<Json>
+          created_at?: string
+          id?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
@@ -236,6 +264,20 @@ export type Database = {
           _telephone: string
         }
         Returns: string
+      }
+      submit_quote_estimated: {
+        Args: {
+          _caracteristiques: Json
+          _email: string
+          _estimation: Json
+          _id: string
+          _message: string
+          _nom: string
+          _prestation_confirmee: string
+          _prestations: string[]
+          _telephone: string
+        }
+        Returns: Json
       }
     }
     Enums: {

@@ -2,6 +2,11 @@ import { EditorialError, EditorialNotFound } from "@/components/editorial-pages"
 import { seoQuery } from "@/lib/editorial-query";
 import { mergeSeoHead } from "@/lib/editorial-admin";
 
+import { AutoEstimation, ChantierFields, EstimationResultView } from "@/components/estimation-devis";
+import { chantierSchema, type EstimationResult } from "@/lib/estimation";
+import { estimationOptionsQuery } from "@/lib/estimation-query";
+import { assemblerMessageDevis, messageDevisSchema } from "@/lib/devis";
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
@@ -28,6 +33,7 @@ export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
   loader: async ({ context }) => ({
     seo: await context.queryClient.ensureQueryData(seoQuery("/contact")),
+    estimationOptions: await context.queryClient.ensureQueryData(estimationOptionsQuery),
   }),
   head: ({ loaderData }) =>
     mergeSeoHead(
@@ -72,64 +78,17 @@ export const Route = createFileRoute("/contact")({
 const PRESTATIONS = [
   { id: "Tonte", label: "Tonte", Icon: Scissors },
   { id: "Taille de haies", label: "Taille de haies", Icon: Trees },
+  { id: "Débroussaillage", label: "Débroussaillage", Icon: Scissors },
   { id: "Entretien annuel", label: "Entretien annuel", Icon: Leaf },
   { id: "Aménagement", label: "Aménagement", Icon: Sprout },
   { id: "Plantation", label: "Plantation", Icon: Leaf },
   { id: "Autre", label: "Autre", Icon: ClipboardList },
 ] as const;
 
-type Etape = 1 | 2 | 3 | "confirmation";
-
 const inputClass =
   "mt-2 w-full rounded-lg border border-[#D8D5CA] bg-[#FFFDF8] px-3.5 py-3 text-base text-[#0B2B1C] outline-none transition placeholder:text-[#778076] focus:border-[#0B2B1C] focus:ring-1 focus:ring-[#0B2B1C]";
 
-const SURFACES_PELOUSE = [
-  "Moins de 100 m²",
-  "100 à 300 m²",
-  "300 à 500 m²",
-  "500 à 1 000 m²",
-  "1 000 à 2 000 m²",
-  "Plus de 2 000 m²",
-];
-
-const LONGUEURS_HAIES = [
-  "Moins de 5 mètres linéaires",
-  "5 à 10 mètres linéaires",
-  "10 à 20 mètres linéaires",
-  "20 à 30 mètres linéaires",
-  "30 à 50 mètres linéaires",
-  "50 à 100 mètres linéaires",
-  "Plus de 100 mètres linéaires",
-];
-
-const SURFACES_PROJET = [
-  "Moins de 100 m²",
-  "100 à 300 m²",
-  "300 à 500 m²",
-  "500 à 1 000 m²",
-  "Plus de 1 000 m²",
-];
-
-const SURFACES_ENTRETIEN = [...SURFACES_PELOUSE, "Je ne sais pas"];
-const LONGUEURS_ENTRETIEN = [...LONGUEURS_HAIES, "Je ne sais pas"];
-
-const VEGETAUX = [
-  "Moins de 10 végétaux",
-  "10 à 25 végétaux",
-  "25 à 50 végétaux",
-  "Plus de 50 végétaux",
-];
-
-type InformationProjet =
-  "pelouse" | "haies" | "plantation" | "amenagement" | "entretien" | "entretienLongueur";
-
-type Erreurs = {
-  prestations?: string;
-  nom?: string;
-  telephone?: string;
-  email?: string;
-  message?: string;
-};
+type Erreurs = { prestations?: string; nom?: string; telephone?: string; email?: string; message?: string };
 
 function Field({
   label,
@@ -150,187 +109,43 @@ function Field({
 }
 
 function ContactDevisTunnel() {
-  const [etape, setEtape] = useState<Etape>(1);
+  const [etape, setEtape] = useState<1 | "confirmation">(1);
   const [prestations, setPrestations] = useState<string[]>([]);
-  const [photos, setPhotos] = useState<{ nom: string; url: string }[]>([]);
   const [nom, setNom] = useState("");
   const [telephone, setTelephone] = useState("");
   const [email, setEmail] = useState("");
+  const [recapSent, setRecapSent] = useState(false);
   const [ville, setVille] = useState("");
-  const [informationsProjet, setInformationsProjet] = useState<Record<InformationProjet, string>>({
-    pelouse: "",
-    haies: "",
-    plantation: "",
-    amenagement: "",
-    entretien: "",
-    entretienLongueur: "",
-  });
   const [message, setMessage] = useState("");
+  const [chantier, setChantier] = useState(() => chantierSchema.parse({}));
+  const [savedEstimate, setSavedEstimate] = useState<EstimationResult | null>(null);
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [erreurServeur, setErreurServeur] = useState("");
-  const [envoi, setEnvoi] = useState(false);
-
+  const [requestId, setRequestId] = useState<string | null>(null);
+  const options = Route.useLoaderData().estimationOptions;
   const envoyerFn = useServerFn(envoyerDevis);
-  const etapeVisible = etape === "confirmation" ? 3 : etape;
-
-  const champsProjet = [
-    prestations.includes("Tonte") && {
-      id: "pelouse" as const,
-      label:
-        prestations.length === 1
-          ? "Quelle est la surface de votre pelouse ?"
-          : "Surface de la pelouse (m²)",
-      recap: "Surface de la pelouse",
-      options: SURFACES_PELOUSE,
-    },
-    prestations.includes("Taille de haies") && {
-      id: "haies" as const,
-      label:
-        prestations.length === 1
-          ? "Quelle est la longueur de votre haie ?"
-          : "Longueur des haies (ml)",
-      recap: "Longueur des haies",
-      options: LONGUEURS_HAIES,
-    },
-    prestations.includes("Plantation") && {
-      id: "plantation" as const,
-      label: "Nombre approximatif de végétaux à planter",
-      recap: "Végétaux à planter",
-      options: VEGETAUX,
-    },
-    prestations.includes("Aménagement") && {
-      id: "amenagement" as const,
-      label: "Surface approximative de la zone à aménager (m²)",
-      recap: "Zone à aménager",
-      options: SURFACES_PROJET,
-    },
-    prestations.includes("Entretien annuel") && {
-      id: "entretien" as const,
-      label: "Quelle est la surface approximative de votre jardin ?",
-      recap: "Surface du jardin",
-      options: SURFACES_ENTRETIEN,
-    },
-    prestations.includes("Entretien annuel") && {
-      id: "entretienLongueur" as const,
-      label: "Quelle est la longueur approximative de vos haies et bordures ?",
-      recap: "Longueur des haies et bordures",
-      options: LONGUEURS_ENTRETIEN,
-    },
-  ].filter(Boolean) as {
-    id: InformationProjet;
-    label: string;
-    recap: string;
-    options: string[];
-  }[];
-
-  const togglePrestation = (id: string) =>
-    setPrestations((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-
-  function handlePhotoUpload(event: ChangeEvent<HTMLInputElement>) {
-    if (!event.target.files) return;
-
-    const fichiers = Array.from(event.target.files).slice(0, 3 - photos.length);
-
-    setPhotos((prev) => [
-      ...prev,
-      ...fichiers.map((file) => ({
-        nom: file.name,
-        url: URL.createObjectURL(file),
-      })),
-    ]);
-
-    event.target.value = "";
-  }
-
-  function removePhoto(index: number) {
-    const photo = photos[index];
-    if (photo) URL.revokeObjectURL(photo.url);
-    setPhotos((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
-  }
-
-  function versEtapeDeux() {
-    if (!prestations.length) {
-      setErreurs({
-        prestations: "Sélectionnez au moins une prestation.",
-      });
-      return;
-    }
-
-    setErreurs({});
-    setEtape(2);
-  }
-
-  function versRecapitulatif(event: FormEvent) {
-    event.preventDefault();
-
-    const next: Erreurs = {};
-
-    if (!nom.trim()) next.nom = "Indiquez votre nom et prénom.";
-
-    if (telephone.trim().length < 10) {
-      next.telephone = "Indiquez un numéro de téléphone valide.";
-    }
-
-    if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) {
-      next.email = "Indiquez une adresse e-mail valide.";
-    }
-
-    if (message.trim().length > 900) {
-      next.message = "Votre description est trop longue (900 caractères maximum).";
-    }
-
-    if (Object.keys(next).length) {
-      setErreurs(next);
-      return;
-    }
-
-    setErreurs({});
-    setEtape(3);
-  }
+  const submission = useMutation({ mutationFn: envoyerFn });
+  const envoi = submission.isPending;
+  const togglePrestation = (id: string) => setPrestations((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
 
   async function validerDevis() {
     setErreurServeur("");
-    setEnvoi(true);
-
-    const messageComplet = [
-      ville && `Commune / secteur : ${ville.trim()}`,
-      ...champsProjet
-        .filter((champ) => informationsProjet[champ.id])
-        .map((champ) => `${champ.recap} : ${informationsProjet[champ.id]}`),
-      message && `Description du projet : ${message.trim()}`,
-      photos.length && `Photos sélectionnées pour l'aperçu : ${photos.length} (non transmises)`,
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-
+    const id = requestId ?? crypto.randomUUID();
+    setRequestId(id);
+    const caracteristiques = { ...chantier, travaux: Object.fromEntries(Object.entries(chantier.travaux).filter(([service]) => prestations.includes(service))) };
     try {
-      await envoyerFn({
-        data: {
-          id: crypto.randomUUID(),
-          nom: nom.trim(),
-          email: email.trim() || "non-renseigne@client.fr",
-          telephone: telephone.trim(),
-          message: messageComplet || "Demande de devis via formulaire",
-          prestations,
-          prestationConfirmee: "",
-          website: "",
-        },
-      });
-
-      // Meta Lead : uniquement après l'enregistrement réussi du devis.
-      // La fonction vérifie elle-même le consentement publicitaire.
+      const response = await submission.mutateAsync({ data: {
+        id, nom: nom.trim(), email: email.trim(), telephone: telephone.trim(),
+        message: assemblerMessageDevis(ville, message) || "Demande de devis via formulaire",
+        prestations, prestationConfirmee: "", website: "", caracteristiques,
+      } });
+      setSavedEstimate(response.estimation);
+      setRecapSent(response.recapSent);
       trackMetaLead();
-
       setEtape("confirmation");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
-      setErreurServeur(
-        error instanceof Error ? error.message : "Une erreur est survenue lors de l'envoi.",
-      );
-    } finally {
-      setEnvoi(false);
+      setErreurServeur(error instanceof Error ? error.message : "Une erreur est survenue lors de l’envoi.");
     }
   }
 
@@ -403,10 +218,14 @@ function ContactDevisTunnel() {
                 const next: Erreurs = {};
                 if (!prestations.length) next.prestations = "Sélectionnez au moins une prestation.";
                 if (!nom.trim()) next.nom = "Indiquez votre nom.";
-                if (telephone.replace(/\D/g, "").length < 10)
+                if (telephone.replace(/\D/g, "").length < 10 || telephone.replace(/\D/g, "").length > 15)
                   next.telephone = "Indiquez un numéro de téléphone valide.";
+                if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Indiquez une adresse e-mail valide.";
                 if (message.trim().length > 900)
                   next.message = "Message trop long (900 caractères maximum).";
+                else if (!messageDevisSchema.safeParse(assemblerMessageDevis(ville, message)).success)
+                  next.message = "Le message et la commune sont trop longs ensemble (1 000 caractères maximum).";
+                if (!chantierSchema.safeParse(chantier).success) next.message = "Vérifiez les quantités du chantier : utilisez des nombres positifs dans les limites indiquées.";
                 setErreurs(next);
                 if (!Object.keys(next).length) void validerDevis();
               }}
@@ -446,6 +265,8 @@ function ContactDevisTunnel() {
                 </p>
               )}
 
+              {prestations.length > 0 && <ChantierFields prestations={prestations} options={options} value={chantier} onChange={setChantier} />}
+
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>
                   <Field label="Nom" required>
@@ -454,6 +275,7 @@ function ContactDevisTunnel() {
                       onChange={(e) => setNom(e.target.value)}
                       className={inputClass}
                       autoComplete="name"
+                      maxLength={100}
                     />
                   </Field>
                   {erreurs.nom && (
@@ -471,6 +293,7 @@ function ContactDevisTunnel() {
                       className={inputClass}
                       placeholder="06 12 34 56 78"
                       autoComplete="tel"
+                      maxLength={30}
                     />
                   </Field>
                   {erreurs.telephone && (
@@ -487,8 +310,15 @@ function ContactDevisTunnel() {
                       className={inputClass}
                       placeholder="Ex. Hérin"
                       autoComplete="address-level2"
+                      maxLength={100}
                     />
                   </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="E-mail (facultatif, pour recevoir le récapitulatif)">
+                    <input type="email" maxLength={255} autoComplete="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+                  </Field>
+                  {erreurs.email && <p role="alert" className="mt-1 text-xs text-[#B84333]">{erreurs.email}</p>}
                 </div>
                 <div className="sm:col-span-2">
                   <Field label="Votre message">
@@ -507,6 +337,8 @@ function ContactDevisTunnel() {
                   )}
                 </div>
               </div>
+
+              <AutoEstimation nom={nom} telephone={telephone} prestations={prestations} caracteristiques={chantier} />
 
               {erreurServeur && (
                 <p role="alert" className="mt-4 rounded-lg bg-[#FBE9E5] p-3 text-sm text-[#8F3024]">
@@ -540,6 +372,9 @@ function ContactDevisTunnel() {
                 Votre demande a bien été reçue. Blondel Jardin vous recontactera au{" "}
                 <strong className="font-semibold text-[#183326]">{telephone}</strong> sous 24 h.
               </p>
+
+              {savedEstimate && <div className="text-left"><EstimationResultView result={savedEstimate} /></div>}
+              {recapSent && <p className="mt-4 text-sm text-moss">Le récapitulatif a été envoyé à votre adresse e-mail.</p>}
 
               <div className="mx-auto mt-7 max-w-md rounded-xl border border-[#D8D5CA] bg-[#F8F6EE] p-4 text-left text-sm">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#647064]">

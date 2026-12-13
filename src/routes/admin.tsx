@@ -20,6 +20,7 @@ import { genererDescriptionProjet } from "@/lib/projet-description.functions";
 
 import { AdminConseils } from "@/components/admin-conseils";
 import { AdminSeo } from "@/components/admin-seo";
+import { AdminTarifs } from "@/components/admin-tarifs";
 import { mediaDetailsSchema, type MediaDetails } from "@/lib/editorial-admin";
 import { AdminDevis } from "@/components/admin-devis";
 import { estVideo } from "@/lib/media";
@@ -433,12 +434,18 @@ function AdminPage() {
           <TabsTrigger value="seo" className="h-10 rounded-full px-4">
             SEO
           </TabsTrigger>
+          <TabsTrigger value="tarifs" className="h-10 rounded-full px-4">
+            Tarifs
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="conseils">
           <AdminConseils />
         </TabsContent>
         <TabsContent value="seo">
           <AdminSeo />
+        </TabsContent>
+        <TabsContent value="tarifs">
+          <AdminTarifs />
         </TabsContent>
         <TabsContent value="devis">
           <AdminDevis />
