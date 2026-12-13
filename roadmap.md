@@ -41,3 +41,5 @@
 - [x] Réorganiser le menu, ajouter plantation-amenagement sans casser plantation et vérifier SEO, sitemap et parcours publics.
 - [x] Vérifier les règles d’association et fournir le récapitulatif sans publication.
 - [ ] Vérifier un enregistrement réel à plusieurs prestations avec le propriétaire connecté (session Supabase externe indisponible ici).
+
+- [x] Remplacer les illustrations des cinq prestations par des photos libres adaptées et vérifier leurs pages sur mobile et ordinateur.

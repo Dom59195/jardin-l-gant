@@ -32,3 +32,5 @@
 - Serve responsive WebP renditions of fixed public photos through asset pointers, preload only the homepage's first photo using its exact srcset/sizes, and retain uploaded project originals; this reduces mobile image weight without changing composition or the admin album.
 - Keep service, locality and advice content in typed editorial data with explicit leaf routes and Outlet-only hub parents; shared presentation avoids duplicated page structure while preserving unique copy and route metadata.
 - Use stable service IDs in the projects' nullable prestations array and one browser-safe matcher for admin, gallery and editorial pages; explicit selections override legacy title/type inference to prevent misattribution. Invalidate the shared public Query after admin writes. Keep exact commune matching and omit empty local galleries.
+
+- Keep licensed service illustrations in the editorial service image registry, separate from actual project and locality photos; this prevents stock photos being attributed to Blondel Jardin jobs. Record source and license with every illustration.

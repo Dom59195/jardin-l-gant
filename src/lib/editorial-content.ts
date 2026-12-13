@@ -1,3 +1,15 @@
+import stockHaies640 from "@/assets/prestation-haies-640.webp.asset.json";
+import stockHaies1280 from "@/assets/prestation-haies-1280.webp.asset.json";
+import stockHaiesPartage from "@/assets/prestation-haies-partage.webp.asset.json";
+import stockDebroussaillage640 from "@/assets/prestation-debroussaillage-640.webp.asset.json";
+import stockDebroussaillage1280 from "@/assets/prestation-debroussaillage-1280.webp.asset.json";
+import stockDebroussaillagePartage from "@/assets/prestation-debroussaillage-partage.webp.asset.json";
+import stockEntretien640 from "@/assets/prestation-entretien-640.webp.asset.json";
+import stockEntretien1280 from "@/assets/prestation-entretien-1280.webp.asset.json";
+import stockEntretienPartage from "@/assets/prestation-entretien-partage.webp.asset.json";
+import stockPlantation640 from "@/assets/prestation-plantation-640.webp.asset.json";
+import stockPlantation1280 from "@/assets/prestation-plantation-1280.webp.asset.json";
+import stockPlantationPartage from "@/assets/prestation-plantation-partage.webp.asset.json";
 import tonte640 from "@/assets/chantier-tonte-640.webp.asset.json";
 import tonteLarge from "@/assets/chantier-tonte-1179.webp.asset.json";
 import tonteShare from "@/assets/chantier-tonte-partage.webp.asset.json";
@@ -140,6 +152,74 @@ export const images = {
   },
 } satisfies Record<string, EditorialImage>;
 
+export const serviceImages = {
+  tonte: images.conseilTonte,
+  haies: {
+    small: stockHaies640.url,
+    large: stockHaies1280.url,
+    largeWidth: 1280,
+    width: 1280,
+    height: 854,
+    share: stockHaiesPartage.url,
+    alt: "Taille d’une haie avec des cisailles",
+    caption: "Taille de haies · photo d’illustration",
+    credit: {
+      label: "Magda Ehlers / Pexels",
+      url: "https://www.pexels.com/photo/gardener-trimming-hedges-with-shears-outdoors-38936334/",
+      licenseLabel: "Licence Pexels",
+      licenseUrl: "https://www.pexels.com/license/",
+    },
+  },
+  debroussaillage: {
+    small: stockDebroussaillage640.url,
+    large: stockDebroussaillage1280.url,
+    largeWidth: 1280,
+    width: 1280,
+    height: 853,
+    share: stockDebroussaillagePartage.url,
+    alt: "Débroussailleuse utilisée pour dégager la végétation sur un terrain boisé",
+    caption: "Débroussaillage · photo d’illustration",
+    credit: {
+      label: "winter visual / Pexels",
+      url: "https://www.pexels.com/photo/forestry-worker-operating-brush-cutter-in-autumn-forest-40150597/",
+      licenseLabel: "Licence Pexels",
+      licenseUrl: "https://www.pexels.com/license/",
+    },
+  },
+  entretien: {
+    small: stockEntretien640.url,
+    large: stockEntretien1280.url,
+    largeWidth: 1280,
+    width: 1280,
+    height: 853,
+    share: stockEntretienPartage.url,
+    alt: "Entretien d’un arbuste au sécateur",
+    caption: "Entretien de jardin · photo d’illustration",
+    credit: {
+      label: "Gustavo Fring / Pexels",
+      url: "https://www.pexels.com/photo/a-person-using-shears-4975358/",
+      licenseLabel: "Licence Pexels",
+      licenseUrl: "https://www.pexels.com/license/",
+    },
+  },
+  plantation: {
+    small: stockPlantation640.url,
+    large: stockPlantation1280.url,
+    largeWidth: 1280,
+    width: 1280,
+    height: 853,
+    share: stockPlantationPartage.url,
+    alt: "Mains gantées plantant de jeunes végétaux en pleine terre",
+    caption: "Plantation et aménagement · photo d’illustration",
+    credit: {
+      label: "Helena Lopes / Pexels",
+      url: "https://www.pexels.com/photo/woman-planting-flowers-in-a-garden-27176770/",
+      licenseLabel: "Licence Pexels",
+      licenseUrl: "https://www.pexels.com/license/",
+    },
+  },
+} satisfies Record<string, EditorialImage>;
+
 export type ServiceContent = {
   slug: ServiceSlug;
   label: string;
@@ -163,7 +243,7 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       "Blondel Jardin réalise la tonte de votre pelouse dans le Valenciennois : coupe adaptée, finitions et ramassage selon votre jardin. Devis gratuit.",
     intro:
       "Une pelouse nette, sans y consacrer vos week-ends. Blondel Jardin adapte la coupe à la pousse, à la saison et à l’usage de votre jardin, pour une intervention ponctuelle ou régulière.",
-    image: images.tonte,
+    image: serviceImages.tonte,
     sections: [
       {
         title: "Une coupe adaptée à votre gazon",
@@ -210,7 +290,7 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       "Taille de haies et d’arbustes à Hérin, Valenciennes et dans les environs : remise en forme, entretien et évacuation des végétaux. Devis gratuit.",
     intro:
       "Une haie bien dessinée, un jardin qui respire. Blondel Jardin entretient vos haies et arbustes en tenant compte de leur espèce, de leur vigueur et de la forme que vous souhaitez conserver.",
-    image: images.haies,
+    image: serviceImages.haies,
     sections: [
       {
         title: "Identifier le végétal avant de tailler",
@@ -257,7 +337,7 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       "Remise en état de terrains envahis par les herbes hautes et les broussailles à Valenciennes et dans les environs. Blondel Jardin, devis gratuit.",
     intro:
       "Redonner accès à un terrain envahi commence par une remise en état adaptée. Blondel Jardin intervient sur les herbes hautes et les broussailles après avoir évalué le relief, l’accès et les obstacles.",
-    image: images.debroussaillage,
+    image: serviceImages.debroussaillage,
     sections: [
       {
         title: "Retrouver un terrain accessible",
@@ -303,7 +383,7 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       "Entretien ponctuel ou régulier de votre jardin : pelouse, arbustes, massifs et travaux saisonniers. Blondel Jardin à Hérin, devis gratuit.",
     intro:
       "Un jardin entretenu au bon moment, sans accumulation de travaux. Blondel Jardin organise les interventions selon les besoins de votre pelouse, de vos haies et de vos massifs, pour les particuliers et les professionnels.",
-    image: images.massifs,
+    image: serviceImages.entretien,
     sections: [
       {
         title: "Un programme qui suit votre jardin",
@@ -350,7 +430,7 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       "Blondel Jardin vous accompagne pour planter arbustes et massifs à Hérin et autour de Valenciennes : choix de l’emplacement, préparation et entretien.",
     intro:
       "Planter au bon endroit compte autant que choisir un beau végétal. Blondel Jardin vous accompagne pour composer ou renouveler vos massifs en tenant compte de l’exposition, du sol et de l’espace disponible.",
-    image: images.massifs,
+    image: serviceImages.plantation,
     sections: [
       {
         title: "Choisir une plante pour son emplacement",
