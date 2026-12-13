@@ -1,3 +1,5 @@
+import { seoQuery } from "@/lib/editorial-query";
+import { mergeSeoHead } from "@/lib/editorial-admin";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import {
   useQueryClient,
@@ -7,6 +9,7 @@ import {
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";
+import { mediaAlt } from "@/lib/editorial-admin";
 import { projetsQuery } from "@/lib/projets-query";
 
 import { LightboxProjets } from "@/components/lightbox-projets";
@@ -18,7 +21,8 @@ export const Route = createFileRoute("/projets")({
   staticData: { sitemap: true },
   validateSearch: z.object({ categorie: z.string().optional().catch(undefined) }),
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(projetsQuery);
+    const [,seo] = await Promise.all([context.queryClient.ensureQueryData(projetsQuery),context.queryClient.ensureQueryData(seoQuery("/projets"))]);
+    return {seo};
   },
   pendingMs: 120,
   pendingMinMs: 100,
@@ -31,7 +35,7 @@ export const Route = createFileRoute("/projets")({
     </section>
   ),
 
-  head: () => ({
+  head: ({loaderData}) => mergeSeoHead("/projets", {
     meta: [
       { title: "Réalisations de jardins à Valenciennes | Blondel Jardin" },
       {
@@ -56,7 +60,7 @@ export const Route = createFileRoute("/projets")({
         children: JSON.stringify(breadcrumbSchema("/projets", "Réalisations")),
       },
     ],
-  }),
+  }, loaderData?.seo),
   component: Projets,
 });
 
@@ -126,7 +130,7 @@ function Projets() {
               <div className="relative overflow-hidden rounded-md">
                 <img
                   src={p.img}
-                  alt={`${p.titre} — ${p.type} à ${p.lieu}`}
+                  alt={mediaAlt(p, p.img)}
                   loading={i < 2 ? "eager" : "lazy"}
                   fetchPriority={i < 2 ? "high" : "auto"}
                   decoding="async"

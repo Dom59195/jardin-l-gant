@@ -20,6 +20,7 @@ import { Route as PrestationsRouteImport } from './routes/prestations'
 import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ConseilsIndexRouteImport } from './routes/conseils.index'
+import { Route as ConseilsSlugRouteImport } from './routes/conseils.$slug'
 import { Route as ConseilsPremiereTonteAnneeRouteImport } from './routes/conseils.premiere-tonte-annee'
 import { Route as ConseilsQuandScarifierPelouseRouteImport } from './routes/conseils.quand-scarifier-pelouse'
 import { Route as ConseilsQuandTaillerHaieLaurierRouteImport } from './routes/conseils.quand-tailler-haie-laurier'
@@ -86,6 +87,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const ConseilsIndexRoute = ConseilsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => ConseilsRoute,
+} as any)
+const ConseilsSlugRoute = ConseilsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => ConseilsRoute,
 } as any)
 const ConseilsPremiereTonteAnneeRoute =
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/prestations': typeof PrestationsRouteWithChildren
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/conseils/$slug': typeof ConseilsSlugRoute
   '/conseils/premiere-tonte-annee': typeof ConseilsPremiereTonteAnneeRoute
   '/conseils/quand-scarifier-pelouse': typeof ConseilsQuandScarifierPelouseRoute
   '/conseils/quand-tailler-haie-laurier': typeof ConseilsQuandTaillerHaieLaurierRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/jardinier-valenciennes': typeof JardinierValenciennesRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/conseils/$slug': typeof ConseilsSlugRoute
   '/conseils/premiere-tonte-annee': typeof ConseilsPremiereTonteAnneeRoute
   '/conseils/quand-scarifier-pelouse': typeof ConseilsQuandScarifierPelouseRoute
   '/conseils/quand-tailler-haie-laurier': typeof ConseilsQuandTaillerHaieLaurierRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/prestations': typeof PrestationsRouteWithChildren
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/conseils/$slug': typeof ConseilsSlugRoute
   '/conseils/premiere-tonte-annee': typeof ConseilsPremiereTonteAnneeRoute
   '/conseils/quand-scarifier-pelouse': typeof ConseilsQuandScarifierPelouseRoute
   '/conseils/quand-tailler-haie-laurier': typeof ConseilsQuandTaillerHaieLaurierRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/prestations'
     | '/projets'
     | '/sitemap.xml'
+    | '/conseils/$slug'
     | '/conseils/premiere-tonte-annee'
     | '/conseils/quand-scarifier-pelouse'
     | '/conseils/quand-tailler-haie-laurier'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/jardinier-valenciennes'
     | '/projets'
     | '/sitemap.xml'
+    | '/conseils/$slug'
     | '/conseils/premiere-tonte-annee'
     | '/conseils/quand-scarifier-pelouse'
     | '/conseils/quand-tailler-haie-laurier'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/prestations'
     | '/projets'
     | '/sitemap.xml'
+    | '/conseils/$slug'
     | '/conseils/premiere-tonte-annee'
     | '/conseils/quand-scarifier-pelouse'
     | '/conseils/quand-tailler-haie-laurier'
@@ -400,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConseilsIndexRouteImport
       parentRoute: typeof ConseilsRoute
     }
+    '/conseils/$slug': {
+      id: '/conseils/$slug'
+      path: '/$slug'
+      fullPath: '/conseils/$slug'
+      preLoaderRoute: typeof ConseilsSlugRouteImport
+      parentRoute: typeof ConseilsRoute
+    }
     '/conseils/premiere-tonte-annee': {
       id: '/conseils/premiere-tonte-annee'
       path: '/premiere-tonte-annee'
@@ -488,6 +507,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface ConseilsRouteChildren {
+  ConseilsSlugRoute: typeof ConseilsSlugRoute
   ConseilsPremiereTonteAnneeRoute: typeof ConseilsPremiereTonteAnneeRoute
   ConseilsQuandScarifierPelouseRoute: typeof ConseilsQuandScarifierPelouseRoute
   ConseilsQuandTaillerHaieLaurierRoute: typeof ConseilsQuandTaillerHaieLaurierRoute
@@ -495,6 +515,7 @@ interface ConseilsRouteChildren {
 }
 
 const ConseilsRouteChildren: ConseilsRouteChildren = {
+  ConseilsSlugRoute: ConseilsSlugRoute,
   ConseilsPremiereTonteAnneeRoute: ConseilsPremiereTonteAnneeRoute,
   ConseilsQuandScarifierPelouseRoute: ConseilsQuandScarifierPelouseRoute,
   ConseilsQuandTaillerHaieLaurierRoute: ConseilsQuandTaillerHaieLaurierRoute,

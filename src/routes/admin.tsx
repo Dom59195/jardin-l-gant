@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { genererDescriptionProjet } from "@/lib/projet-description.functions";
 
+import { AdminConseils } from "@/components/admin-conseils";
+import { AdminSeo } from "@/components/admin-seo";
+import { mediaDetailsSchema, type MediaDetails } from "@/lib/editorial-admin";
 import { AdminDevis } from "@/components/admin-devis";
 import { estVideo } from "@/lib/media";
 import { CommuneInput } from "@/components/commune-input";
@@ -65,6 +68,7 @@ type ProjetDB = {
   img: string;
   photos: string[];
   ordre: number;
+  media_details?: MediaDetails;
 };
 
 function AdminPage() {
@@ -92,6 +96,7 @@ function AdminPage() {
   const [etapes, setEtapes] = useState<Etape[]>([{ jour: "Étape 1", texte: "" }]);
   const [photosUrls, setPhotosUrls] = useState<string[]>([]);
   const [projetEnEdition, setProjetEnEdition] = useState<ProjetDB | null>(null);
+  const [mediaDetails, setMediaDetails] = useState<MediaDetails>({});
   const [generantDescription, setGenerantDescription] = useState(false);
 
   async function handleGenererDescription() {
@@ -123,6 +128,7 @@ function AdminPage() {
 
   function chargerProjetPourEdition(p: ProjetDB) {
     setProjetEnEdition(p);
+    setMediaDetails(mediaDetailsSchema.parse(p.media_details ?? {}));
     setTitre(p.titre);
     setLieu(p.lieu || "Hérin (59)");
     setType(p.type || "Entretien");
@@ -136,6 +142,7 @@ function AdminPage() {
 
   function annulerEdition() {
     setProjetEnEdition(null);
+    setMediaDetails({});
     setTitre("");
     setLieu("Hérin (59)");
     setType("Entretien");
@@ -277,6 +284,7 @@ function AdminPage() {
           description,
           img: couverture,
           photos: photosUrls,
+          media_details: Object.fromEntries(photosUrls.map(url => [url, mediaDetails[url] ?? {alt:"",etat:""}])),
         })
         .eq("id", projetEnEdition.id);
 
@@ -303,6 +311,7 @@ function AdminPage() {
         etapes: [],
         img: couverture,
         photos: photosUrls,
+        media_details: Object.fromEntries(photosUrls.map(url => [url, mediaDetails[url] ?? {alt:"",etat:""}])),
         ordre: projets.length,
       };
 
@@ -396,7 +405,7 @@ function AdminPage() {
       <Tabs defaultValue="projets" className="mt-6">
         <TabsList
           aria-label="Sections de l’administration"
-          className="h-12 w-full rounded-full sm:w-auto"
+          className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl p-1 sm:w-auto"
         >
           <TabsTrigger
             value="projets"
@@ -410,7 +419,11 @@ function AdminPage() {
           >
             Demandes de devis
           </TabsTrigger>
+          <TabsTrigger value="conseils" className="h-10 rounded-full px-4">Conseils</TabsTrigger>
+          <TabsTrigger value="seo" className="h-10 rounded-full px-4">SEO</TabsTrigger>
         </TabsList>
+        <TabsContent value="conseils"><AdminConseils /></TabsContent>
+        <TabsContent value="seo"><AdminSeo /></TabsContent>
         <TabsContent value="devis">
           <AdminDevis />
         </TabsContent>
@@ -599,6 +612,7 @@ function AdminPage() {
                     Plus de détails (facultatif)
                   </summary>
                   <div className="mt-4 space-y-4">
+                    {photosUrls.filter(url => !estVideo(url)).map((url,i) => <div key={url} className="space-y-2 rounded-xl border border-border p-3"><label className="block text-sm">Description de la photo {i+1} (ALT)<Input value={mediaDetails[url]?.alt ?? ""} maxLength={300} onChange={e=>setMediaDetails(d=>({...d,[url]:{alt:e.target.value,etat:d[url]?.etat ?? ""}}))} className="mt-2" /></label><label className="block text-sm">État de la photo {i+1}<select value={mediaDetails[url]?.etat ?? ""} onChange={e=>setMediaDetails(d=>({...d,[url]:{alt:d[url]?.alt ?? "",etat:e.target.value as ""|"avant"|"apres"}}))} className="mt-2 w-full rounded-xl border border-border bg-background p-2"><option value="">Non précisé</option><option value="avant">Avant les travaux</option><option value="apres">Après les travaux</option></select></label></div>)}
                     <CommuneInput value={lieu} onChange={setLieu} />
                     <div>
                       <label className="text-sm font-medium">

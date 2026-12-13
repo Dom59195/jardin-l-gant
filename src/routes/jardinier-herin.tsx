@@ -1,3 +1,5 @@
+import { seoQuery } from "@/lib/editorial-query";
+import { mergeSeoHead } from "@/lib/editorial-admin";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   LocalPage,
@@ -8,8 +10,9 @@ import {
 import { localHead } from "@/lib/editorial-seo";
 export const Route = createFileRoute("/jardinier-herin")({
   staticData: { sitemap: true },
-  head: () => localHead("herin"),
-  loader: editorialLoader,
+  loader: async (args) => {const [,seo] = await Promise.all([editorialLoader(args),args.context.queryClient.ensureQueryData(seoQuery("/jardinier-herin"))]);return {seo};},
+  head: ({loaderData}) => mergeSeoHead("/jardinier-herin", localHead("herin"), loaderData?.seo),
+
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,
   component: () => <LocalPage slug="herin" />,

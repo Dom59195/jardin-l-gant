@@ -39,6 +39,40 @@ export type Database = {
         }
         Relationships: []
       }
+      conseils: {
+        Row: {
+          contenu: NonNullable<Json>
+          created_at: string
+          description: string
+          published_at: string | null
+          slug: string
+          statut: string
+          titre: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contenu?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          published_at?: string | null
+          slug: string
+          statut?: string
+          titre: string
+          updated_at?: string
+        }
+        Update: {
+          contenu?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          published_at?: string | null
+          slug?: string
+          statut?: string
+          titre?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -82,6 +116,7 @@ export type Database = {
           id: string
           img: string
           lieu: string
+          media_details: NonNullable<Json>
           ordre: number | null
           photos: string[]
           prestations: string[] | null
@@ -99,6 +134,7 @@ export type Database = {
           id?: string
           img: string
           lieu?: string
+          media_details?: NonNullable<Json>
           ordre?: number | null
           photos?: string[]
           prestations?: string[] | null
@@ -115,6 +151,7 @@ export type Database = {
           id?: string
           img?: string
           lieu?: string
+          media_details?: NonNullable<Json>
           ordre?: number | null
           photos?: string[]
           prestations?: string[] | null
@@ -122,6 +159,34 @@ export type Database = {
           surface?: string | null
           titre?: string
           type?: string
+        }
+        Relationships: []
+      }
+      seo_pages: {
+        Row: {
+          created_at: string
+          description: string
+          noindex: boolean
+          path: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          noindex?: boolean
+          path: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          noindex?: boolean
+          path?: string
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }

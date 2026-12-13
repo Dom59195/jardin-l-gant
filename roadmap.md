@@ -1,45 +1,13 @@
-- [x] Délimiter le rayon de 50 km à la frontière française et accentuer ses villes.
-- [x] Passer le repère en blanc et vert discret.
-- [x] Vérifier les règles géographiques et conserver les dimensions.
-- [x] Remplacer les écritures par Outfit et Figtree, affiner les titres et vérifier les trois formats.
-- [x] Ajouter une explication sobre du crédit d’impôt de 50 % et vérifier son affichage.
-- [x] Ajouter les deux logos fournis près du crédit d’impôt et au pied de page, puis vérifier leur affichage.
-- [x] Détourer et répartir les logos, redessiner le bandeau sans changer les textes et vérifier les trois formats.
-- [x] Remplacer le cercle du crédit d’impôt par une facture illustrée en deux moitiés et vérifier les trois formats.
-- [x] Ajouter une barre d'appel mobile flottante et vérifier son affichage sur téléphone et ordinateur.
-- [x] Ajouter et vérifier les choix de prestations sur Contact.
-- [x] Ajouter une mention sobre Services à la personne au pied de page.
-- [x] Afficher la mention RC pro après confirmation de la couverture par le client.
-- [x] Reprendre la disposition centrée du bas de page fourni uniquement sur téléphone et vérifier les autres formats.
-- [x] Rendre les projets cliquables avec la photo en grand, au clavier et au doigt, et vérifier téléphone et ordinateur.
-- [x] Limiter chaque galerie aux photos du projet sélectionné et ajouter des images de brouillon remplaçables.
-- [x] Ajouter un montant modifiable à la facture du crédit d’impôt et vérifier le calcul sur téléphone et ordinateur.
-- [x] Relier la carte Taille de haies & arbustes à une catégorie filtrée de Projets et vérifier la navigation.
-- [x] Enregistrer les demandes de devis et ajouter leur consultation réservée au propriétaire dans l’admin.
-- [ ] Vérifier la consultation des devis avec le compte propriétaire connecté (session externe indisponible ici).
-- [ ] Envoyer les devis à l’adresse demandée (attend un domaine d’envoi vérifié).
-- [x] Corriger les deux alertes SEO : contexte des projets et sitemap public, puis vérifier.
-- [x] Nom de site « Blondel Jardin » pour Google (JSON-LD WebSite, og:site_name, titre accueil).
-- [x] Séparer les projets et les demandes de devis dans deux onglets admin, et cibler le formulaire au clic Modifier.
-- [x] Réduire l’INP mobile au chargement : suspendre le carrousel hors écran et différer les scripts tiers.
-- [x] Remonter le formulaire de rappel sous la photo d’accueil, avant le bloc des compteurs.
-- [x] Ajouter l’assistant jardinage discret sur les pages publiques, avec une seule discussion conservée pendant la session.
-- [x] Connecter les réponses IA en continu, protéger les requêtes et documenter la confidentialité.
-- [x] Vérifier les échanges, les erreurs et l’affichage sur téléphone, tablette et ordinateur.
-- [x] Auditer les pages publiques, leurs balises, les photos, le sitemap et les performances mobiles sans changer le design.
-- [x] Corriger les métadonnées et données structurées réelles, optimiser les photos et préserver les protections existantes.
-- [x] Vérifier le HTML sans JavaScript, les interactions et les performances ; fournir le rapport des changements et limites.
-- [x] Créer cinq pages de prestations et leur rubrique, avec contenus distincts et réalisations réellement enregistrées.
-- [x] Créer uniquement les pages locales Valenciennes, Hérin et Denain, sans établissement ni chantier inventé.
-- [x] Créer la rubrique Conseils et trois articles horticoles sourcés, puis relier les nouvelles pages au site existant.
-- [x] Vérifier routes, balises, sitemap, photos et parcours mobile ; fournir un rapport sans publication automatique.
-- [x] Intégrer les questions réelles sur repos végétatif, identification/entretien, taille forte, végétaux morts, mousse et mauvaises herbes, sans promettre de suppression définitive.
-- [x] Remplacer les photos génériques des conseils par des images libres correspondant exactement au laurier-cerise, à la scarification et à la tonte.
-- [x] Ajouter les crédits et licences des images, optimiser leurs tailles et vérifier leur affichage sur mobile et ordinateur.
-- [x] Remplacer toutes les sources horticoles anglaises par des références françaises et vérifier les liens affichés.
-- [x] Relier l’administration, la galerie et les prestations à des associations multiples conservant les anciens chantiers.
-- [x] Réorganiser le menu, ajouter plantation-amenagement sans casser plantation et vérifier SEO, sitemap et parcours publics.
-- [x] Vérifier les règles d’association et fournir le récapitulatif sans publication.
-- [ ] Vérifier un enregistrement réel à plusieurs prestations avec le propriétaire connecté (session Supabase externe indisponible ici).
+# Mission SEO avancée
+- [x] Audit préalable et validation de la mission complète, sans publication automatique.
+- [ ] Conseils administrables, brouillons protégés, anciennes adresses conservées et sitemap à jour.
+- [ ] Préparer les nouveaux sujets en brouillons sourcés, sans les publier.
+- [ ] Métadonnées éditables et suivi SEO sans chiffres Google inventés.
+- [ ] Descriptions par photo et repères avant/après, sans changer les albums.
+- [ ] Liens explicites, textes français et secteur sobre.
+- [ ] Tests, parcours mobile/ordinateur, contrôle de production et rapport final.
+- [ ] Vérification de sauvegarde avec le propriétaire connecté (accès à confirmer).
+- [ ] Suivi Google : nécessite un compte Search Console autorisé, aucune soumission annoncée.
 
-- [x] Remplacer les illustrations des cinq prestations par des photos libres adaptées et vérifier leurs pages sur mobile et ordinateur.
+# Attentes antérieures
+- [ ] Réception des devis par mail : domaine d’envoi vérifié nécessaire.

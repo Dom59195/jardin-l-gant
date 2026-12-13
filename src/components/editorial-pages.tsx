@@ -10,6 +10,8 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { LightboxProjets, type ProjetLightbox } from "@/components/lightbox-projets";
+import { conseilQuery, conseilsQuery } from "@/lib/editorial-query";
+import { mediaAlt, type ManagedArticle } from "@/lib/editorial-admin";
 import { projetsQuery } from "@/lib/projets-query";
 import { SITE_ORIGIN } from "@/lib/seo";
 import {
@@ -30,7 +32,7 @@ export function editorialLoader({ context }: { context: { queryClient: QueryClie
   return context.queryClient.ensureQueryData(projetsQuery);
 }
 
-function Photo({ image }: { image: EditorialImage }) {
+function Photo({ image }: { image: ManagedArticle["image"] }) {
   return (
     <figure className="mt-8">
       <img
@@ -81,7 +83,7 @@ function PageHeader({
 }: {
   title: string;
   intro: string;
-  image: EditorialImage;
+  image: ManagedArticle["image"];
   parent: "prestations" | "conseils" | "local";
 }) {
   return (
@@ -121,7 +123,7 @@ function PageHeader({
   );
 }
 
-function TextSections({ sections }: { sections: Section[] }) {
+function TextSections({ sections }: { sections: ManagedArticle["sections"] }) {
   return (
     <div className="mt-12 grid gap-10 md:grid-cols-2">
       {sections.map((section) => (
@@ -130,6 +132,7 @@ function TextSections({ sections }: { sections: Section[] }) {
           <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
             {section.text}
           </p>
+          {section.subsections?.map(sub => <section key={sub.title} className="mt-6"><h3 className="font-display text-xl text-primary">{sub.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{sub.text}</p></section>)}
         </section>
       ))}
     </div>
@@ -221,7 +224,7 @@ function RealProjects({ service, commune }: { service?: ServiceSlug; commune?: L
             >
               <img
                 src={p.img}
-                alt={`${p.titre} à ${p.lieu}`}
+                alt={mediaAlt(p,p.img)}
                 width={1200}
                 height={900}
                 loading="lazy"
@@ -259,7 +262,7 @@ function Zone() {
       <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
         Basée à Hérin, Blondel Jardin se déplace dans le secteur valenciennois, pour les
         particuliers et les professionnels. La faisabilité et l’organisation sont précisées avec
-        vous selon l’accès et les travaux.
+        vous selon l’accès et les travaux. Le secteur comprend notamment Marly, Anzin, Saint-Saulve, Raismes, Condé-sur-l’Escaut, Saint-Amand-les-Eaux, Somain et Orchies, selon la faisabilité du déplacement.
       </p>
       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
         {Object.values(localPages).map((local) => (
@@ -387,8 +390,8 @@ export function LocalPage({ slug }: { slug: LocalSlug }) {
   );
 }
 
-export function AdvicePage({ slug }: { slug: ArticleSlug }) {
-  const article = articles[slug];
+export function AdvicePage({ article, preview = false }: { article: ManagedArticle; preview?: boolean }) {
+  const slug = article.slug;
   return (
     <article className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
       <PageHeader
@@ -398,7 +401,7 @@ export function AdvicePage({ slug }: { slug: ArticleSlug }) {
         parent="conseils"
       />
       <p className="mt-5 text-xs text-muted-foreground">
-        Conseils de Blondel Jardin · Pour les jardins du Nord
+        Conseils de Blondel Jardin · Pour les jardins du Nord{article.published_at ? ` · Publié le ${new Date(article.published_at).toLocaleDateString("fr-FR")}` : ""}
       </p>
       <TextSections sections={article.sections} />
       <section className="mt-10">
@@ -433,28 +436,13 @@ export function AdvicePage({ slug }: { slug: ArticleSlug }) {
         <h2 className="font-display text-xl text-primary">Un accompagnement adapté</h2>
         <ServiceLinks slugs={[article.service]} />
       </section>
-      <section className="mt-8">
-        <h2 className="font-display text-xl text-primary">D’autres conseils</h2>
-        <div className="mt-4 flex flex-col gap-3">
-          {Object.values(articles)
-            .filter((item) => item.slug !== slug)
-            .map((item) => (
-              <Link
-                to={`/conseils/${item.slug}`}
-                key={item.slug}
-                className="text-sm font-semibold text-moss"
-              >
-                {item.title}
-              </Link>
-            ))}
-        </div>
-      </section>
+      {!preview && <OtherAdvice slug={slug} />}
       <Closing />
     </article>
   );
 }
 
-export function EditorialHub({ kind }: { kind: "prestations" | "conseils" }) {
+export function EditorialHub({ kind, advice = [] }: { kind: "prestations" | "conseils"; advice?: ManagedArticle[] }) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
       <nav aria-label="Fil d’Ariane" className="mb-6 flex gap-2 text-xs text-muted-foreground">
@@ -474,15 +462,11 @@ export function EditorialHub({ kind }: { kind: "prestations" | "conseils" }) {
           : "Des réponses concrètes pour prendre soin de votre jardin dans le Nord, en observant les végétaux et les conditions de la saison."}
       </p>
       <div className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2">
-        {(kind === "prestations" ? Object.values(services) : Object.values(articles)).map(
+        {(kind === "prestations" ? Object.values(services) : advice).map(
           (item) => (
             <article key={item.slug}>
               <Link
-                to={
-                  kind === "prestations"
-                    ? `/prestations/${item.slug as ServiceSlug}`
-                    : `/conseils/${item.slug as ArticleSlug}`
-                }
+                {...(kind === "prestations" ? {to: `/prestations/${item.slug as ServiceSlug}` as const} : {to: "/conseils/$slug" as const, params: {slug: item.slug}})}
                 className="group block"
               >
                 <img
@@ -499,7 +483,7 @@ export function EditorialHub({ kind }: { kind: "prestations" | "conseils" }) {
                 </h2>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">{item.description}</p>
                 <span className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-moss">
-                  Découvrir
+                  {kind === "prestations" ? `Voir ${"label" in item ? item.label.toLowerCase() : item.title}` : "Lire le conseil"}
                   <ArrowUpRight className="size-4" />
                 </span>
               </Link>
@@ -513,12 +497,16 @@ export function EditorialHub({ kind }: { kind: "prestations" | "conseils" }) {
   );
 }
 
+export function LoadedAdvice({ slug }: { slug: string }) { const {data} = useSuspenseQuery(conseilQuery(slug)); return <AdvicePage article={data} />; }
+export function LoadedAdviceHub() { const {data} = useSuspenseQuery(conseilsQuery); return <EditorialHub kind="conseils" advice={data} />; }
+function OtherAdvice({slug}:{slug:string}) { const {data} = useSuspenseQuery(conseilsQuery); return <section className="mt-8"><h2 className="font-display text-xl text-primary">D’autres conseils</h2><div className="mt-4 flex flex-col gap-3">{data.filter(a=>a.slug!==slug).map(a=><Link to="/conseils/$slug" params={{slug:a.slug}} key={a.slug} className="text-sm font-semibold text-moss">{a.title}</Link>)}</div></section>; }
+
 export function EditorialError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
       <h1 className="font-display text-3xl text-primary">La page est momentanément indisponible</h1>
-      <p className="mt-4 text-muted-foreground">Les réalisations n’ont pas pu être chargées.</p>
+      <p className="mt-4 text-muted-foreground">Le contenu n’a pas pu être chargé.</p>
       <Button
         className="mt-6 rounded-full"
         onClick={() => {

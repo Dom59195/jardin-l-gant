@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { mediaAlt, type MediaDetails } from "@/lib/editorial-admin";
 import { estVideo } from "@/lib/media";
 import { prestationsDuProjet, prestationsProjet } from "@/lib/prestations-projets";
 
@@ -22,6 +23,7 @@ export type ProjetLightbox = {
   lieu: string;
   type: string;
   prestations?: string[];
+  media_details?: MediaDetails;
   description?: string;
   duree?: string;
   surface?: string;
@@ -155,7 +157,7 @@ export function LightboxProjets({ projet, onClose }: Props) {
               ) : (
                 <img
                   src={photos[index]}
-                  alt={`${projet.titre} — photo ${index + 1} à ${projet.lieu}`}
+                  alt={mediaAlt(projet, photos[index] ?? "", index)}
                   width={1200}
                   height={900}
                   decoding="async"

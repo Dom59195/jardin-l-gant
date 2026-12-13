@@ -1,3 +1,6 @@
+import { EditorialError, EditorialNotFound } from "@/components/editorial-pages";
+import { seoQuery } from "@/lib/editorial-query";
+import { mergeSeoHead } from "@/lib/editorial-admin";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -49,7 +52,8 @@ const avisQuery = queryOptions({
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => ({
+  loader: async ({context}) => {const [,seo] = await Promise.all([context.queryClient.ensureQueryData(avisQuery).catch(() => secours), context.queryClient.ensureQueryData(seoQuery("/"))]);return {seo};},
+  head: ({loaderData}) => mergeSeoHead("/", {
     meta: [
       { title: "Blondel Jardin | Jardinier paysagiste à Valenciennes" },
       {
@@ -96,8 +100,10 @@ export const Route = createFileRoute("/")({
         }),
       },
     ],
-  }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(avisQuery).catch(() => secours),
+  }, loaderData?.seo),
+
+  errorComponent: EditorialError,
+  notFoundComponent: EditorialNotFound,
   component: Index,
 });
 

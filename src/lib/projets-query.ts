@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
+import { mediaDetailsSchema } from "./editorial-admin";
 import { prestationsDuProjet } from "./prestations-projets";
 
 const projetPublic = z
@@ -10,6 +11,7 @@ const projetPublic = z
     type: z.string(),
     prestations: z.array(z.string()).nullable().optional(),
     img: z.string(),
+    media_details: mediaDetailsSchema.optional().default({}),
     photos: z.array(z.string()),
     description: z.string().nullable(),
     duree: z.string().nullable(),
@@ -37,7 +39,7 @@ export const projetsQuery = queryOptions({
     const url = new URL("/rest/v1/projets", import.meta.env["VITE_SUPABASE_URL"]);
     url.searchParams.set(
       "select",
-      "id,titre,lieu,type,prestations,img,photos,description,duree,surface,resultat,etapes",
+      "id,titre,lieu,type,prestations,media_details,img,photos,description,duree,surface,resultat,etapes",
     );
     url.searchParams.set("order", "ordre.asc");
     const response = await fetch(url, {

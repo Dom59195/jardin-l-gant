@@ -1,0 +1,12 @@
+ALTER POLICY "Conseils visibles publiquement" ON public.conseils TO anon;
+ALTER POLICY "Metadonnees publiques" ON public.seo_pages TO anon;
+DROP POLICY "Gestion des conseils par admin" ON public.conseils;
+CREATE POLICY "Lecture conseils connectes" ON public.conseils FOR SELECT TO authenticated USING (statut='publie' OR public.has_role((select auth.uid()),'admin'));
+CREATE POLICY "Creation conseils admin" ON public.conseils FOR INSERT TO authenticated WITH CHECK (public.has_role((select auth.uid()),'admin'));
+CREATE POLICY "Modification conseils admin" ON public.conseils FOR UPDATE TO authenticated USING (public.has_role((select auth.uid()),'admin')) WITH CHECK (public.has_role((select auth.uid()),'admin'));
+CREATE POLICY "Suppression conseils admin" ON public.conseils FOR DELETE TO authenticated USING (public.has_role((select auth.uid()),'admin'));
+DROP POLICY "Gestion SEO par admin" ON public.seo_pages;
+CREATE POLICY "Lecture SEO connectes" ON public.seo_pages FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Creation SEO admin" ON public.seo_pages FOR INSERT TO authenticated WITH CHECK (public.has_role((select auth.uid()),'admin'));
+CREATE POLICY "Modification SEO admin" ON public.seo_pages FOR UPDATE TO authenticated USING (public.has_role((select auth.uid()),'admin')) WITH CHECK (public.has_role((select auth.uid()),'admin'));
+CREATE POLICY "Suppression SEO admin" ON public.seo_pages FOR DELETE TO authenticated USING (public.has_role((select auth.uid()),'admin'));

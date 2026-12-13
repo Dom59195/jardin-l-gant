@@ -78,3 +78,15 @@ export function sitemapXML(baseURL: string, entries: SitemapEntry[]): string {
   }
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`;
 }
+/** Published advice only; actual content timestamps, never a deployment date. */
+export function editorialSitemapEntries(staticPaths: string[], advice: {slug:string;statut:string;updated_at:string;contenu:unknown}[], hidden: string[]): SitemapEntry[] {
+ const blocked = new Set(hidden);
+ const entries: SitemapEntry[] = staticPaths.filter(path=>!path.startsWith('/conseils/') && !blocked.has(path)).map(path=>({path}));
+ for (const article of advice) {
+  const path = `/conseils/${article.slug}`;
+  if(article.statut!=="publie" || blocked.has(path) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(article.slug))continue;
+  const hasContent=article.contenu && typeof article.contenu === "object" && Object.keys(article.contenu).length>0;
+  entries.push({path,...(hasContent ? {lastmod:article.updated_at}: {})});
+ }
+ return entries;
+}

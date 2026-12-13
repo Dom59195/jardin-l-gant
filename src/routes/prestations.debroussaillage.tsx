@@ -1,3 +1,5 @@
+import { seoQuery } from "@/lib/editorial-query";
+import { mergeSeoHead } from "@/lib/editorial-admin";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ServicePage,
@@ -8,8 +10,9 @@ import {
 import { serviceHead } from "@/lib/editorial-seo";
 export const Route = createFileRoute("/prestations/debroussaillage")({
   staticData: { sitemap: true },
-  head: () => serviceHead("debroussaillage"),
-  loader: editorialLoader,
+  loader: async (args) => {const [,seo] = await Promise.all([editorialLoader(args),args.context.queryClient.ensureQueryData(seoQuery("/prestations/debroussaillage"))]);return {seo};},
+  head: ({loaderData}) => mergeSeoHead("/prestations/debroussaillage", serviceHead("debroussaillage"), loaderData?.seo),
+
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,
   component: () => <ServicePage slug="debroussaillage" />,

@@ -1,3 +1,6 @@
+import { EditorialError, EditorialNotFound } from "@/components/editorial-pages";
+import { seoQuery } from "@/lib/editorial-query";
+import { mergeSeoHead } from "@/lib/editorial-admin";
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,7 +26,8 @@ import { breadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
-  head: () => ({
+  loader: async ({context}) => ({seo:await context.queryClient.ensureQueryData(seoQuery("/contact"))}),
+  head: ({loaderData}) => mergeSeoHead("/contact", {
     meta: [
       { title: "Contact et devis jardin à Valenciennes | Blondel Jardin" },
       {
@@ -41,7 +45,10 @@ export const Route = createFileRoute("/contact")({
     ],
     links: [{ rel: "canonical", href: "https://blondeljardin.com/contact" }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(breadcrumbSchema("/contact", "Contact")) }],
-  }),
+  }, loaderData?.seo),
+
+  errorComponent: EditorialError,
+  notFoundComponent: EditorialNotFound,
   component: ContactDevisTunnel,
 });
 

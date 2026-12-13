@@ -57,7 +57,7 @@ export type EditorialImage = {
     url: string;
     licenseLabel: string;
     licenseUrl: string;
-  };
+  } | undefined;
 };
 export type Question = { question: string; answer: string };
 export type Section = { title: string; text: string };

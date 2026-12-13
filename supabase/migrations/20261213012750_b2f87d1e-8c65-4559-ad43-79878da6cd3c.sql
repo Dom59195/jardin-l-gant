@@ -1,0 +1,18 @@
+CREATE TABLE public.conseils (slug text PRIMARY KEY CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'), titre text NOT NULL CHECK (char_length(titre) BETWEEN 3 AND 160), description text NOT NULL DEFAULT '', contenu jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(contenu) = 'object'), statut text NOT NULL DEFAULT 'brouillon' CHECK (statut IN ('brouillon','publie')), published_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.conseils TO anon; GRANT SELECT,INSERT,UPDATE,DELETE ON public.conseils TO authenticated; GRANT ALL ON public.conseils TO service_role;
+ALTER TABLE public.conseils ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Conseils visibles publiquement" ON public.conseils FOR SELECT TO anon,authenticated USING (statut='publie');
+CREATE POLICY "Gestion des conseils par admin" ON public.conseils FOR ALL TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));
+CREATE INDEX conseils_statut_slug_idx ON public.conseils(statut,slug);
+CREATE TABLE public.seo_pages (path text PRIMARY KEY CHECK (path ~ '^/[^?#]*$' AND path NOT LIKE '//%'), title text NOT NULL DEFAULT '' CHECK (char_length(title)<=160), description text NOT NULL DEFAULT '' CHECK (char_length(description)<=350), noindex boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.seo_pages TO anon; GRANT SELECT,INSERT,UPDATE,DELETE ON public.seo_pages TO authenticated; GRANT ALL ON public.seo_pages TO service_role;
+ALTER TABLE public.seo_pages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Metadonnees publiques" ON public.seo_pages FOR SELECT TO anon,authenticated USING (true);
+CREATE POLICY "Gestion SEO par admin" ON public.seo_pages FOR ALL TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));
+CREATE FUNCTION public.touch_editorial_updated_at() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN NEW.updated_at=now(); RETURN NEW; END $$;
+CREATE TRIGGER conseils_updated_at BEFORE UPDATE ON public.conseils FOR EACH ROW EXECUTE FUNCTION public.touch_editorial_updated_at();
+CREATE TRIGGER seo_pages_updated_at BEFORE UPDATE ON public.seo_pages FOR EACH ROW EXECUTE FUNCTION public.touch_editorial_updated_at();
+CREATE FUNCTION public.set_conseil_publication_date() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.statut='publie' AND NEW.published_at IS NULL AND (TG_OP='INSERT' OR OLD.statut <> 'publie') THEN NEW.published_at=now(); END IF; RETURN NEW; END $$;
+INSERT INTO public.conseils(slug,titre,description,statut) VALUES ('quand-tailler-haie-laurier','Quand tailler une haie de laurier-cerise ?','Les conseils de Blondel Jardin pour tailler le laurier-cerise dans le Nord.','publie'), ('quand-scarifier-pelouse','Quand scarifier sa pelouse dans le Nord ?','Les conseils de Blondel Jardin pour scarifier la pelouse dans le Nord.','publie'), ('premiere-tonte-annee','Quand effectuer la première tonte de l’année ?','Les conseils de Blondel Jardin pour reprendre la tonte dans le Nord.','publie');
+CREATE TRIGGER conseils_publication_date BEFORE INSERT OR UPDATE ON public.conseils FOR EACH ROW EXECUTE FUNCTION public.set_conseil_publication_date();
+ALTER TABLE public.projets ADD COLUMN media_details jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(media_details)='object');
