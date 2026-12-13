@@ -12,3 +12,9 @@
 
 # Attentes antérieures
 - [ ] Réception des devis par mail : domaine d’envoi vérifié nécessaire.
+
+# Estimation automatique des devis
+- [ ] Recevoir la grille tarifaire réelle du propriétaire avant de créer les règles : unités, fourchettes, minimums, suppléments et cas nécessitant une étude.
+- [ ] Ajouter les caractéristiques nécessaires et une estimation avant envoi, sans changer le parcours existant (attend la grille).
+- [ ] Ajouter les réglages protégés, le calcul serveur et la copie dans les demandes (attend la grille).
+- [ ] Tester les montants et les cas incomplets ou hors limites, sans publication automatique (attend la grille).
