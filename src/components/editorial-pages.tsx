@@ -475,7 +475,13 @@ export function EditorialHub({
       </nav>
       <p className="text-sm text-moss">Blondel Jardin · Valenciennois</p>
       <h1 className="mt-4 font-display text-4xl text-primary sm:text-5xl">
-        {kind === "prestations" ? "Nos prestations" : "Conseils jardinage"}
+        {kind === "prestations" ? (
+          <>
+            Nos <em className="text-moss">prestations</em>
+          </>
+        ) : (
+          "Conseils jardinage"
+        )}
       </h1>
       <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">
         {kind === "prestations"
