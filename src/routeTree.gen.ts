@@ -27,6 +27,7 @@ import { Route as PrestationsIndexRouteImport } from './routes/prestations.index
 import { Route as PrestationsDebroussaillageRouteImport } from './routes/prestations.debroussaillage'
 import { Route as PrestationsEntretienJardinRouteImport } from './routes/prestations.entretien-jardin'
 import { Route as PrestationsPlantationRouteImport } from './routes/prestations.plantation'
+import { Route as PrestationsPlantationAmenagementRouteImport } from './routes/prestations.plantation-amenagement'
 import { Route as PrestationsTailleHaiesRouteImport } from './routes/prestations.taille-haies'
 import { Route as PrestationsTontePelouseRouteImport } from './routes/prestations.tonte-pelouse'
 import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
@@ -127,6 +128,12 @@ const PrestationsPlantationRoute = PrestationsPlantationRouteImport.update({
   path: '/plantation',
   getParentRoute: () => PrestationsRoute,
 } as any)
+const PrestationsPlantationAmenagementRoute =
+  PrestationsPlantationAmenagementRouteImport.update({
+    id: '/plantation-amenagement',
+    path: '/plantation-amenagement',
+    getParentRoute: () => PrestationsRoute,
+  } as any)
 const PrestationsTailleHaiesRoute = PrestationsTailleHaiesRouteImport.update({
   id: '/taille-haies',
   path: '/taille-haies',
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/prestations/debroussaillage': typeof PrestationsDebroussaillageRoute
   '/prestations/entretien-jardin': typeof PrestationsEntretienJardinRoute
   '/prestations/plantation': typeof PrestationsPlantationRoute
+  '/prestations/plantation-amenagement': typeof PrestationsPlantationAmenagementRoute
   '/prestations/taille-haies': typeof PrestationsTailleHaiesRoute
   '/prestations/tonte-pelouse': typeof PrestationsTontePelouseRoute
   '/conseils/': typeof ConseilsIndexRoute
@@ -188,6 +196,7 @@ export interface FileRoutesByTo {
   '/prestations/debroussaillage': typeof PrestationsDebroussaillageRoute
   '/prestations/entretien-jardin': typeof PrestationsEntretienJardinRoute
   '/prestations/plantation': typeof PrestationsPlantationRoute
+  '/prestations/plantation-amenagement': typeof PrestationsPlantationAmenagementRoute
   '/prestations/taille-haies': typeof PrestationsTailleHaiesRoute
   '/prestations/tonte-pelouse': typeof PrestationsTontePelouseRoute
   '/conseils': typeof ConseilsIndexRoute
@@ -213,6 +222,7 @@ export interface FileRoutesById {
   '/prestations/debroussaillage': typeof PrestationsDebroussaillageRoute
   '/prestations/entretien-jardin': typeof PrestationsEntretienJardinRoute
   '/prestations/plantation': typeof PrestationsPlantationRoute
+  '/prestations/plantation-amenagement': typeof PrestationsPlantationAmenagementRoute
   '/prestations/taille-haies': typeof PrestationsTailleHaiesRoute
   '/prestations/tonte-pelouse': typeof PrestationsTontePelouseRoute
   '/conseils/': typeof ConseilsIndexRoute
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/prestations/debroussaillage'
     | '/prestations/entretien-jardin'
     | '/prestations/plantation'
+    | '/prestations/plantation-amenagement'
     | '/prestations/taille-haies'
     | '/prestations/tonte-pelouse'
     | '/conseils/'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/prestations/debroussaillage'
     | '/prestations/entretien-jardin'
     | '/prestations/plantation'
+    | '/prestations/plantation-amenagement'
     | '/prestations/taille-haies'
     | '/prestations/tonte-pelouse'
     | '/conseils'
@@ -285,6 +297,7 @@ export interface FileRouteTypes {
     | '/prestations/debroussaillage'
     | '/prestations/entretien-jardin'
     | '/prestations/plantation'
+    | '/prestations/plantation-amenagement'
     | '/prestations/taille-haies'
     | '/prestations/tonte-pelouse'
     | '/conseils/'
@@ -436,6 +449,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrestationsPlantationRouteImport
       parentRoute: typeof PrestationsRoute
     }
+    '/prestations/plantation-amenagement': {
+      id: '/prestations/plantation-amenagement'
+      path: '/plantation-amenagement'
+      fullPath: '/prestations/plantation-amenagement'
+      preLoaderRoute: typeof PrestationsPlantationAmenagementRouteImport
+      parentRoute: typeof PrestationsRoute
+    }
     '/prestations/taille-haies': {
       id: '/prestations/taille-haies'
       path: '/taille-haies'
@@ -489,6 +509,7 @@ interface PrestationsRouteChildren {
   PrestationsDebroussaillageRoute: typeof PrestationsDebroussaillageRoute
   PrestationsEntretienJardinRoute: typeof PrestationsEntretienJardinRoute
   PrestationsPlantationRoute: typeof PrestationsPlantationRoute
+  PrestationsPlantationAmenagementRoute: typeof PrestationsPlantationAmenagementRoute
   PrestationsTailleHaiesRoute: typeof PrestationsTailleHaiesRoute
   PrestationsTontePelouseRoute: typeof PrestationsTontePelouseRoute
   PrestationsIndexRoute: typeof PrestationsIndexRoute
@@ -498,6 +519,7 @@ const PrestationsRouteChildren: PrestationsRouteChildren = {
   PrestationsDebroussaillageRoute: PrestationsDebroussaillageRoute,
   PrestationsEntretienJardinRoute: PrestationsEntretienJardinRoute,
   PrestationsPlantationRoute: PrestationsPlantationRoute,
+  PrestationsPlantationAmenagementRoute: PrestationsPlantationAmenagementRoute,
   PrestationsTailleHaiesRoute: PrestationsTailleHaiesRoute,
   PrestationsTontePelouseRoute: PrestationsTontePelouseRoute,
   PrestationsIndexRoute: PrestationsIndexRoute,

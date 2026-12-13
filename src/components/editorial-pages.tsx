@@ -175,11 +175,9 @@ function Questions({ questions }: { questions: Question[] }) {
 
 function RealProjects({ service, commune }: { service?: ServiceSlug; commune?: LocalSlug }) {
   const { data } = useSuspenseQuery(projetsQuery);
-  const projects = data
-    .filter(
-      (p) => (!service || matchesService(p, service)) && (!commune || matchesCommune(p, commune)),
-    )
-    .slice(0, 2);
+  const projects = data.filter(
+    (p) => (!service || matchesService(p, service)) && (!commune || matchesCommune(p, commune)),
+  );
   const [selected, setSelected] = useState<ProjetLightbox | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   if (projects.length === 0)
@@ -201,7 +199,11 @@ function RealProjects({ service, commune }: { service?: ServiceSlug; commune?: L
         <h2 className="font-display text-3xl text-primary">
           {commune ? `Réalisations à ${localPages[commune].name}` : "Quelques réalisations"}
         </h2>
-        <Link to="/projets" search={{}} className="text-sm font-semibold text-moss">
+        <Link
+          to="/projets"
+          search={service ? { categorie: service } : {}}
+          className="text-sm font-semibold text-moss"
+        >
           Toutes les réalisations →
         </Link>
       </div>
@@ -228,6 +230,11 @@ function RealProjects({ service, commune }: { service?: ServiceSlug; commune?: L
               />
               <h3 className="mt-4 font-display text-xl text-primary">{p.titre}</h3>
               <p className="mt-1 text-xs text-muted-foreground">{p.lieu}</p>
+              {p.description && (
+                <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                  {p.description}
+                </p>
+              )}
             </Button>
           </article>
         ))}
@@ -354,7 +361,7 @@ export function LocalPage({ slug }: { slug: LocalSlug }) {
           Plantation et taille d’arbustes peuvent compléter l’entretien, après évaluation de
           l’emplacement, des végétaux et des conditions d’accès.
         </p>
-        <ServiceLinks slugs={["plantation", "taille-haies"]} />
+        <ServiceLinks slugs={["plantation-amenagement", "taille-haies"]} />
       </section>
       <RealProjects commune={slug} />
       <section className="mt-10">
@@ -450,6 +457,13 @@ export function AdvicePage({ slug }: { slug: ArticleSlug }) {
 export function EditorialHub({ kind }: { kind: "prestations" | "conseils" }) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+      <nav aria-label="Fil d’Ariane" className="mb-6 flex gap-2 text-xs text-muted-foreground">
+        <Link to="/">Accueil</Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page">
+          {kind === "prestations" ? "Prestations" : "Conseils jardinage"}
+        </span>
+      </nav>
       <p className="text-sm text-moss">Blondel Jardin · Valenciennois</p>
       <h1 className="mt-4 font-display text-4xl text-primary sm:text-5xl">
         {kind === "prestations" ? "Nos prestations" : "Conseils jardinage"}

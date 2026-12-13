@@ -1,0 +1,3 @@
+ALTER TABLE public.projets ADD COLUMN prestations text[] DEFAULT NULL;
+ALTER TABLE public.projets ADD CONSTRAINT projets_prestations_valides CHECK (prestations IS NULL OR (prestations <@ ARRAY['tonte-pelouse','taille-haies','debroussaillage','entretien-jardin','plantation-amenagement']::text[] AND cardinality(prestations) BETWEEN 1 AND 5 AND array_position(prestations, NULL) IS NULL));
+COMMENT ON COLUMN public.projets.prestations IS 'Stable service identifiers. NULL preserves legacy category matching until the administrator saves explicit associations.';

@@ -37,3 +37,7 @@
 - [x] Remplacer les photos génériques des conseils par des images libres correspondant exactement au laurier-cerise, à la scarification et à la tonte.
 - [x] Ajouter les crédits et licences des images, optimiser leurs tailles et vérifier leur affichage sur mobile et ordinateur.
 - [x] Remplacer toutes les sources horticoles anglaises par des références françaises et vérifier les liens affichés.
+- [x] Relier l’administration, la galerie et les prestations à des associations multiples conservant les anciens chantiers.
+- [x] Réorganiser le menu, ajouter plantation-amenagement sans casser plantation et vérifier SEO, sitemap et parcours publics.
+- [x] Vérifier les règles d’association et fournir le récapitulatif sans publication.
+- [ ] Vérifier un enregistrement réel à plusieurs prestations avec le propriétaire connecté (session Supabase externe indisponible ici).

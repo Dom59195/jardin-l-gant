@@ -1,5 +1,9 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useQueryClient, useQueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useQueryClient,
+  useQueryErrorResetBoundary,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";
@@ -8,16 +12,24 @@ import { projetsQuery } from "@/lib/projets-query";
 import { LightboxProjets } from "@/components/lightbox-projets";
 import { Button } from "@/components/ui/button";
 import { breadcrumbSchema } from "@/lib/seo";
+import { filtrerParPrestation, prestationsProjet } from "@/lib/prestations-projets";
 
 export const Route = createFileRoute("/projets")({
   staticData: { sitemap: true },
   validateSearch: z.object({ categorie: z.string().optional().catch(undefined) }),
-  loader: async ({ context }) => { await context.queryClient.ensureQueryData(projetsQuery); },
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData(projetsQuery);
+  },
   pendingMs: 120,
   pendingMinMs: 100,
   pendingComponent: ChargementProjets,
   errorComponent: ErreurProjets,
-  notFoundComponent: () => <section className="mx-auto max-w-7xl px-6 py-24"><TitreProjets /><p className="mt-8 text-muted-foreground">Aucun projet trouvé.</p></section>,
+  notFoundComponent: () => (
+    <section className="mx-auto max-w-7xl px-6 py-24">
+      <TitreProjets />
+      <p className="mt-8 text-muted-foreground">Aucun projet trouvé.</p>
+    </section>
+  ),
 
   head: () => ({
     meta: [
@@ -38,7 +50,12 @@ export const Route = createFileRoute("/projets")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://blondeljardin.com/projets" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(breadcrumbSchema("/projets", "Projets")) }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(breadcrumbSchema("/projets", "Réalisations")),
+      },
+    ],
   }),
   component: Projets,
 });
@@ -49,10 +66,7 @@ function Projets() {
   const [ouvert, setOuvert] = useState<number | null>(null);
   const declencheur = useRef<HTMLButtonElement | null>(null);
 
-  const categoriesDisponibles = Array.from(new Set(listeProjets.map((p) => p.type).filter(Boolean)));
-  const projetsAffiches = categorie
-    ? listeProjets.filter((p) => p.type.toLowerCase().includes(categorie.toLowerCase()))
-    : listeProjets;
+  const projetsAffiches = filtrerParPrestation(listeProjets, categorie);
 
   useEffect(() => {
     setOuvert(null);
@@ -70,17 +84,32 @@ function Projets() {
       <nav aria-label="Catégories de projets" className="mt-8 flex flex-wrap gap-3">
         <Button asChild variant={!categorie ? "default" : "outline"} className="rounded-full">
           <Link to="/projets" search={{}} aria-current={!categorie ? "page" : undefined}>
-            Tous les projets
+            Toutes les réalisations
           </Link>
         </Button>
-        {categoriesDisponibles.map((cat) => (
-          <Button key={cat} asChild variant={categorie === cat ? "default" : "outline"} className="rounded-full">
-            <Link to="/projets" search={{ categorie: cat }} aria-current={categorie === cat ? "page" : undefined}>
-              {cat}
+        {prestationsProjet.map((service) => (
+          <Button
+            key={service.id}
+            asChild
+            variant={categorie === service.id ? "default" : "outline"}
+            className="h-auto min-h-10 whitespace-normal rounded-full"
+          >
+            <Link
+              to="/projets"
+              search={{ categorie: service.id }}
+              aria-current={categorie === service.id ? "page" : undefined}
+            >
+              {service.label}
             </Link>
           </Button>
         ))}
       </nav>
+      <Link
+        to="/prestations"
+        className="mt-5 inline-flex text-sm font-semibold text-moss underline-offset-4 hover:underline"
+      >
+        Découvrir nos prestations →
+      </Link>
 
       <div className="mt-12 grid gap-10 md:grid-cols-2">
         {projetsAffiches.map((p, i) => (
@@ -122,50 +151,90 @@ function Projets() {
       </div>
 
       {projetsAffiches.length === 0 && (
-        <p className="mt-8 text-muted-foreground">Aucun projet dans cette catégorie pour le moment.</p>
+        <p className="mt-8 text-muted-foreground">
+          Aucun projet dans cette catégorie pour le moment.
+        </p>
       )}
 
       {ouvert !== null && projetsAffiches[ouvert] && (
-        <LightboxProjets key={ouvert} projet={projetsAffiches[ouvert]} onClose={() => setOuvert(null)} />
+        <LightboxProjets
+          key={ouvert}
+          projet={projetsAffiches[ouvert]}
+          onClose={() => setOuvert(null)}
+        />
       )}
     </section>
   );
 }
 
 function TitreProjets() {
-  return <>
-    <p className="eyebrow text-moss">Portfolio</p>
-    <h1 className="mt-3 font-display text-5xl text-primary md:text-6xl">Nos <em className="text-moss">projets</em></h1>
-    <p className="mt-4 max-w-xl text-muted-foreground">
-      Taille de haies et d’arbustes, tonte de pelouse, plantation et entretien de massifs : les prestations de Blondel
-      Jardin à Hérin et dans le Valenciennois.
-    </p>
-  </>;
+  return (
+    <>
+      <nav
+        aria-label="Fil d’Ariane"
+        className="mb-6 flex flex-wrap gap-2 text-xs text-muted-foreground"
+      >
+        <Link to="/">Accueil</Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page">Réalisations</span>
+      </nav>
+      <p className="eyebrow text-moss">Portfolio</p>
+      <h1 className="mt-3 font-display text-4xl text-primary sm:text-5xl md:text-6xl">
+        Nos <em className="text-moss">réalisations</em>
+      </h1>
+      <p className="mt-4 max-w-xl text-muted-foreground">
+        Taille de haies et d’arbustes, tonte de pelouse, plantation et entretien de massifs : les
+        prestations de Blondel Jardin à Hérin et dans le Valenciennois.
+      </p>
+    </>
+  );
 }
 
 function ChargementProjets() {
-  return <section aria-busy="true" aria-label="Chargement des projets" className="mx-auto max-w-7xl px-6 py-24">
-    <TitreProjets />
-    <div aria-hidden="true" className="mt-8 h-10 w-44 rounded-full bg-muted motion-safe:animate-pulse" />
-    <div aria-hidden="true" className="mt-12 grid gap-10 md:grid-cols-2">
-      {[0, 1, 2, 3].map((i) => <div key={i} className="motion-safe:animate-pulse">
-        <div className="aspect-[4/3] rounded-md bg-muted" />
-        <div className="mt-5 h-8 w-2/3 rounded-md bg-muted" />
-      </div>)}
-    </div>
-  </section>;
+  return (
+    <section
+      aria-busy="true"
+      aria-label="Chargement des projets"
+      className="mx-auto max-w-7xl px-6 py-24"
+    >
+      <TitreProjets />
+      <div
+        aria-hidden="true"
+        className="mt-8 h-10 w-44 rounded-full bg-muted motion-safe:animate-pulse"
+      />
+      <div aria-hidden="true" className="mt-12 grid gap-10 md:grid-cols-2">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="motion-safe:animate-pulse">
+            <div className="aspect-[4/3] rounded-md bg-muted" />
+            <div className="mt-5 h-8 w-2/3 rounded-md bg-muted" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function ErreurProjets() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { reset } = useQueryErrorResetBoundary();
-  return <section className="mx-auto max-w-7xl px-6 py-24">
-    <TitreProjets />
-    <p role="alert" className="mt-8 text-muted-foreground">Les projets ne peuvent pas être chargés pour le moment.</p>
-    <Button className="mt-4 rounded-full" onClick={() => {
-      reset();
-      void queryClient.resetQueries({ queryKey: projetsQuery.queryKey }).then(() => router.invalidate());
-    }}>Réessayer</Button>
-  </section>;
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-24">
+      <TitreProjets />
+      <p role="alert" className="mt-8 text-muted-foreground">
+        Les projets ne peuvent pas être chargés pour le moment.
+      </p>
+      <Button
+        className="mt-4 rounded-full"
+        onClick={() => {
+          reset();
+          void queryClient
+            .resetQueries({ queryKey: projetsQuery.queryKey })
+            .then(() => router.invalidate());
+        }}
+      >
+        Réessayer
+      </Button>
+    </section>
+  );
 }

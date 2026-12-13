@@ -84,6 +84,7 @@ export type Database = {
           lieu: string
           ordre: number | null
           photos: string[]
+          prestations: string[] | null
           resultat: string | null
           surface: string | null
           titre: string
@@ -100,6 +101,7 @@ export type Database = {
           lieu?: string
           ordre?: number | null
           photos?: string[]
+          prestations?: string[] | null
           resultat?: string | null
           surface?: string | null
           titre: string
@@ -115,6 +117,7 @@ export type Database = {
           lieu?: string
           ordre?: number | null
           photos?: string[]
+          prestations?: string[] | null
           resultat?: string | null
           surface?: string | null
           titre?: string

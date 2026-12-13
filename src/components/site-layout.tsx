@@ -6,8 +6,9 @@ import logoFooter from "@/assets/logo-blondel-192.webp.asset.json";
 
 const nav = [
   { to: "/", label: "Accueil" },
-  { to: "/projets", label: "Projets" },
-  { to: "/contact", label: "Contact" },
+  { to: "/prestations", label: "Prestations" },
+  { to: "/projets", label: "Réalisations" },
+  { to: "/contact", label: "Contact / Devis" },
 ] as const;
 
 export function SiteHeader() {
@@ -41,14 +42,14 @@ export function SiteHeader() {
             className="h-20 w-20 shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
-        <nav className="hidden items-center gap-6 md:flex lg:gap-10">
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-10">
           {nav.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               preload={n.to === "/projets" ? "viewport" : false}
-              activeOptions={{ exact: true }}
-              className="eyebrow text-muted-foreground transition-colors hover:text-primary"
+              activeOptions={{ exact: n.to !== "/prestations" }}
+              className="eyebrow whitespace-nowrap text-muted-foreground transition-colors hover:text-primary"
               activeProps={{ className: "text-primary" }}
             >
               {n.label}
@@ -63,12 +64,12 @@ export function SiteHeader() {
             </Link>
           )}
         </nav>
-        <button className="text-primary md:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
+        <button className="text-primary lg:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="flex flex-col gap-4 border-t border-border px-6 py-6 md:hidden">
+        <nav className="flex flex-col gap-4 border-t border-border px-6 py-6 lg:hidden">
           {nav.map((n) => (
             <Link
               key={n.to}
@@ -152,7 +153,7 @@ export function SiteFooter() {
 
         <nav
           aria-label="Navigation de bas de page"
-          className="mt-5 flex justify-center gap-6 text-xs text-primary-foreground/75"
+          className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs text-primary-foreground/75"
         >
           {nav.map((item) => (
             <Link key={item.to} to={item.to} className="inline-flex min-h-11 items-center">
@@ -161,9 +162,13 @@ export function SiteFooter() {
           ))}
         </nav>
 
-        <nav aria-label="Prestations et conseils" className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs text-primary-foreground/80">
-          <Link to="/prestations" className="inline-flex min-h-11 items-center">Nos prestations</Link>
-          <Link to="/conseils" className="inline-flex min-h-11 items-center">Conseils jardinage</Link>
+        <nav
+          aria-label="Prestations et conseils"
+          className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs text-primary-foreground/80"
+        >
+          <Link to="/conseils" className="inline-flex min-h-11 items-center">
+            Conseils jardinage
+          </Link>
         </nav>
 
         <p className="mt-6 text-[11px] text-primary-foreground/45">
@@ -216,8 +221,12 @@ export function SiteFooter() {
                   {n.label}
                 </Link>
               ))}
-              <Link to="/prestations" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Nos prestations</Link>
-              <Link to="/conseils" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Conseils jardinage</Link>
+              <Link
+                to="/conseils"
+                className="w-fit text-primary-foreground/75 hover:text-primary-foreground"
+              >
+                Conseils jardinage
+              </Link>
             </div>
           </div>
           <div>

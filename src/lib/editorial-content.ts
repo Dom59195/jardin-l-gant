@@ -20,8 +20,8 @@ import conseilTonte640 from "@/assets/conseil-tonte-640.webp.asset.json";
 import conseilTonteLarge from "@/assets/conseil-tonte-1280.webp.asset.json";
 import conseilTonteShare from "@/assets/conseil-tonte-partage.webp.asset.json";
 
-export type ServiceSlug =
-  "tonte-pelouse" | "taille-haies" | "debroussaillage" | "entretien-jardin" | "plantation";
+import { correspondPrestation, type ServiceSlug } from "./prestations-projets";
+export type { ServiceSlug } from "./prestations-projets";
 export type LocalSlug = "valenciennes" | "herin" | "denain";
 export type ArticleSlug =
   "quand-tailler-haie-laurier" | "quand-scarifier-pelouse" | "premiere-tonte-annee";
@@ -153,7 +153,6 @@ export type ServiceContent = {
   questions: Question[];
   related: ServiceSlug[];
   article?: ArticleSlug;
-  projectTerms: string[];
 };
 export const services: Record<ServiceSlug, ServiceContent> = {
   "tonte-pelouse": {
@@ -202,11 +201,10 @@ export const services: Record<ServiceSlug, ServiceContent> = {
     ],
     related: ["entretien-jardin", "debroussaillage"],
     article: "premiere-tonte-annee",
-    projectTerms: ["tonte", "gazon", "pelouse"],
   },
   "taille-haies": {
     slug: "taille-haies",
-    label: "Taille de haies",
+    label: "Taille de haies et arbustes",
     title: "Taille de haies et d’arbustes dans le Valenciennois",
     description:
       "Taille de haies et d’arbustes à Hérin, Valenciennes et dans les environs : remise en forme, entretien et évacuation des végétaux. Devis gratuit.",
@@ -248,9 +246,8 @@ export const services: Record<ServiceSlug, ServiceContent> = {
           "La LPO recommande de ne pas tailler du 16 mars au 31 août pour préserver la nidification. Hors de cette période, la date doit encore être adaptée à l’espèce, à la floraison et aux risques de gel. Ne dérangez jamais un nid occupé.",
       },
     ],
-    related: ["entretien-jardin", "plantation"],
+    related: ["entretien-jardin", "plantation-amenagement"],
     article: "quand-tailler-haie-laurier",
-    projectTerms: ["haie", "taille", "arbuste"],
   },
   debroussaillage: {
     slug: "debroussaillage",
@@ -297,7 +294,6 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       },
     ],
     related: ["tonte-pelouse", "entretien-jardin"],
-    projectTerms: ["debroussaillage"],
   },
   "entretien-jardin": {
     slug: "entretien-jardin",
@@ -343,14 +339,13 @@ export const services: Record<ServiceSlug, ServiceContent> = {
           "Un paillage adapté dans les massifs, un sol couvert et des retraits réguliers limitent les levées. Les vivaces à racines persistantes demandent un suivi spécifique. Il n’existe pas de méthode d’entretien garantissant leur disparition définitive.",
       },
     ],
-    related: ["tonte-pelouse", "taille-haies", "plantation"],
+    related: ["tonte-pelouse", "taille-haies", "plantation-amenagement"],
     article: "quand-scarifier-pelouse",
-    projectTerms: ["entretien", "arbuste", "massif", "gazon"],
   },
-  plantation: {
-    slug: "plantation",
-    label: "Plantation",
-    title: "Plantation d’arbustes et de massifs dans le Valenciennois",
+  "plantation-amenagement": {
+    slug: "plantation-amenagement",
+    label: "Plantation et aménagement paysager",
+    title: "Plantation et aménagement paysager à Valenciennes",
     description:
       "Blondel Jardin vous accompagne pour planter arbustes et massifs à Hérin et autour de Valenciennes : choix de l’emplacement, préparation et entretien.",
     intro:
@@ -392,7 +387,6 @@ export const services: Record<ServiceSlug, ServiceContent> = {
       },
     ],
     related: ["entretien-jardin", "taille-haies"],
-    projectTerms: ["plantation", "amenagement", "massif"],
   },
 };
 
@@ -437,7 +431,7 @@ export const localPages: Record<LocalSlug, LocalContent> = {
     intro:
       "Blondel Jardin est basée au 38 rue Auguste Caron à Hérin. La proximité permet de préparer avec vous un entretien ponctuel ou régulier, centré sur les besoins réels de votre jardin.",
     image: images.haies,
-    priorities: ["taille-haies", "entretien-jardin", "plantation"],
+    priorities: ["taille-haies", "entretien-jardin", "plantation-amenagement"],
     sections: [
       {
         title: "Des haies et arbustes suivis près de chez vous",
@@ -633,9 +627,11 @@ export function normalized(value: string) {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
-export function matchesService(project: { type: string; titre: string }, slug: ServiceSlug) {
-  const text = normalized(`${project.type} ${project.titre}`);
-  return services[slug].projectTerms.some((term) => text.includes(term));
+export function matchesService(
+  project: { type: string; titre: string; prestations?: string[] | null },
+  slug: ServiceSlug,
+) {
+  return correspondPrestation(project, slug);
 }
 export function matchesCommune(project: { lieu: string }, slug: LocalSlug) {
   return (

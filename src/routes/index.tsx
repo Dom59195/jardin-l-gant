@@ -411,7 +411,7 @@ function Index() {
 
           <Link
             to="/projets"
-            search={{ categorie: "Taille de haie" }}
+            search={{ categorie: "taille-haies" }}
             aria-label="Voir les projets de taille de haie"
 
             className="group relative overflow-hidden rounded-3xl max-sm:col-span-2 max-sm:h-56 lg:col-span-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

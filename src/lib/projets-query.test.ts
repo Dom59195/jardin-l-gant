@@ -3,12 +3,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { projetsQuery } from "./projets-query";
 
 const projet = {
-  id: "chantier-reel", titre: "Taille de haie", lieu: "Hérin", type: "Taille de haie",
-  img: "/photo.jpg", photos: ["/photo.jpg"], description: "Haie taillée",
-  duree: null, surface: null, resultat: null, etapes: null,
+  id: "chantier-reel",
+  titre: "Taille de haie",
+  lieu: "Hérin",
+  type: "Taille de haie",
+  img: "/photo.jpg",
+  photos: ["/photo.jpg"],
+  description: "Haie taillée",
+  duree: null,
+  surface: null,
+  resultat: null,
+  etapes: null,
 };
 
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 function setup() {
   vi.stubEnv("VITE_SUPABASE_URL", "https://public.example.com");
@@ -36,6 +47,25 @@ describe("Chargement public des projets", () => {
     fetcher.mockResolvedValue(new Response("indisponible", { status: 503 }));
     await expect(client.fetchQuery({ ...projetsQuery, retry: false })).rejects.toThrow();
     expect(client.getQueryData(projetsQuery.queryKey)).toBeUndefined();
+    client.clear();
+  });
+  it("lit les associations explicites et garde les champs nullables d’un ancien chantier compatibles", async () => {
+    const { client, fetcher } = setup();
+    fetcher.mockResolvedValue(
+      new Response(
+        JSON.stringify([
+          { ...projet, prestations: ["tonte-pelouse", "taille-haies"], description: null },
+          { ...projet, id: "ancien", prestations: null },
+        ]),
+      ),
+    );
+    const rows = await client.fetchQuery(projetsQuery);
+    expect(rows[0]?.prestations).toEqual(["tonte-pelouse", "taille-haies"]);
+    expect(rows[0]).not.toHaveProperty("description");
+    expect(rows[1]?.prestations).toEqual(["taille-haies"]);
+    expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get("select")).toContain(
+      "prestations",
+    );
     client.clear();
   });
 });

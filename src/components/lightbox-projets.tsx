@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Calendar, ChevronLeft, ChevronRight, Leaf, MapPin, Maximize2, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Leaf,
+  MapPin,
+  Maximize2,
+  X,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { estVideo } from "@/lib/media";
+import { prestationsDuProjet, prestationsProjet } from "@/lib/prestations-projets";
 
 export type ProjetLightbox = {
   img: string;
@@ -11,6 +21,7 @@ export type ProjetLightbox = {
   titre: string;
   lieu: string;
   type: string;
+  prestations?: string[];
   description?: string;
   duree?: string;
   surface?: string;
@@ -28,7 +39,8 @@ export function LightboxProjets({ projet, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(0);
 
-  const photos = projet?.photos && projet.photos.length > 0 ? projet.photos : [projet?.img].filter(Boolean);
+  const photos =
+    projet?.photos && projet.photos.length > 0 ? projet.photos : [projet?.img].filter(Boolean);
   const total = photos.length;
   const figureRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -106,7 +118,11 @@ export function LightboxProjets({ projet, onClose }: Props) {
       aria-label={`Photo en grand : ${projet.titre}`}
       className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 lg:p-8"
     >
-      <div aria-hidden onClick={onClose} className="absolute inset-0 bg-primary/90 backdrop-blur-sm animate-lb-fade" />
+      <div
+        aria-hidden
+        onClick={onClose}
+        className="absolute inset-0 bg-primary/90 backdrop-blur-sm animate-lb-fade"
+      />
 
       <div className="relative max-h-[94dvh] w-full max-w-[1560px] overflow-y-auto rounded-3xl border border-primary-foreground/20 bg-primary p-4 text-primary-foreground animate-lb-zoom sm:p-6 lg:p-10">
         <Button
@@ -203,7 +219,10 @@ export function LightboxProjets({ projet, onClose }: Props) {
             </figure>
 
             {total > 1 && (
-              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3" aria-label="Photos du projet">
+              <div
+                className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
+                aria-label="Photos du projet"
+              >
                 {photos.map((photo, i) => (
                   <Button
                     key={`${photo}-${i}`}
@@ -212,7 +231,9 @@ export function LightboxProjets({ projet, onClose }: Props) {
                     aria-label={`Voir la photo ${i + 1} de ${projet.titre}`}
                     aria-pressed={i === index}
                     className={`h-auto min-w-0 overflow-hidden rounded-xl border-2 p-0 hover:bg-transparent ${
-                      i === index ? "border-gold" : "border-transparent opacity-65 hover:opacity-100"
+                      i === index
+                        ? "border-gold"
+                        : "border-transparent opacity-65 hover:opacity-100"
                     }`}
                   >
                     {estVideo(photo) ? (
@@ -224,7 +245,15 @@ export function LightboxProjets({ projet, onClose }: Props) {
                         className="pointer-events-none aspect-[4/3] w-full object-cover"
                       />
                     ) : (
-                      <img src={photo} alt="" width={240} height={180} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+                      <img
+                        src={photo}
+                        alt=""
+                        width={240}
+                        height={180}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-cover"
+                      />
                     )}
                   </Button>
                 ))}
@@ -269,31 +298,55 @@ export function LightboxProjets({ projet, onClose }: Props) {
                 <Calendar className="hidden h-5 w-5 shrink-0 text-moss sm:block" />
                 <div>
                   <p className="text-[11px] text-primary-foreground/60 uppercase">Durée</p>
-                  <p className="text-xs font-medium leading-tight sm:text-sm">{projet.duree || "3 jours"}</p>
+                  <p className="text-xs font-medium leading-tight sm:text-sm">
+                    {projet.duree || "Non renseignée"}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 px-2">
                 <Maximize2 className="hidden h-5 w-5 shrink-0 text-moss sm:block" />
                 <div>
                   <p className="text-[11px] text-primary-foreground/60 uppercase">Surface</p>
-                  <p className="text-xs font-medium leading-tight sm:text-sm">{projet.surface || "85 m²"}</p>
+                  <p className="text-xs font-medium leading-tight sm:text-sm">
+                    {projet.surface || "Non renseignée"}
+                  </p>
                 </div>
               </div>
             </div>
 
+            <nav
+              aria-label="Prestations du chantier"
+              className="mt-5 flex flex-wrap gap-x-5 gap-y-3"
+            >
+              {prestationsDuProjet(projet).map((id) => (
+                <Link
+                  key={id}
+                  to={`/prestations/${id}`}
+                  onClick={onClose}
+                  className="text-sm text-primary-foreground underline underline-offset-4"
+                >
+                  {prestationsProjet.find((service) => service.id === id)?.label}
+                </Link>
+              ))}
+            </nav>
+
             {/* Déroulement du projet (frise) */}
             {projet.etapes && projet.etapes.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-sm font-semibold text-primary-foreground">Déroulement du projet</h3>
+                <h3 className="text-sm font-semibold text-primary-foreground">
+                  Déroulement du projet
+                </h3>
                 <div className="mt-3 space-y-3">
                   {projet.etapes.map((etape, i) => (
                     <div key={i} className="relative flex items-start gap-3">
-                      {i < projet.etapes!.length - 1 && (
+                      {i < (projet.etapes?.length ?? 0) - 1 && (
                         <div className="absolute bottom-[-12px] left-[7px] top-4 w-0.5 bg-moss/50" />
                       )}
                       <span className="relative z-10 mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-primary bg-moss" />
                       <div className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-baseline sm:gap-3 sm:text-sm">
-                        <span className="font-semibold whitespace-nowrap text-moss">{etape.jour}</span>
+                        <span className="font-semibold whitespace-nowrap text-moss">
+                          {etape.jour}
+                        </span>
                         <span className="text-primary-foreground/80">{etape.texte}</span>
                       </div>
                     </div>
