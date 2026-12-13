@@ -34,3 +34,6 @@
 - Use stable service IDs in the projects' nullable prestations array and one browser-safe matcher for admin, gallery and editorial pages; explicit selections override legacy title/type inference to prevent misattribution. Invalidate the shared public Query after admin writes. Keep exact commune matching and omit empty local galleries.
 
 - Keep licensed service illustrations in the editorial service image registry, separate from actual project and locality photos; this prevents stock photos being attributed to Blondel Jardin jobs. Record source and license with every illustration.
+- Keep conseils RLS, legacy URLs and explicit publication for private drafts.
+- Merge leaf SEO with self-canonicals; sitemap omits hidden content.
+- Retain album originals; resolve optional WebP copies after browser uploads for SSR safety.

@@ -7,7 +7,12 @@ import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import AutoScroll from "embla-carousel-auto-scroll";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { SecteurMap } from "@/components/secteur-map";
 import { CreditImpot } from "@/components/credit-impot";
 import { AvantApres } from "@/components/avant-apres";
@@ -42,7 +47,12 @@ const secours: AvisData = {
   total: avisGoogle.total,
   lien: avisGoogle.lien,
   laisserAvis: avisGoogle.lien,
-  avis: avisGoogle.avis.map((a) => ({ nom: "Client Google", note: 5, texte: a.texte, date: a.date })),
+  avis: avisGoogle.avis.map((a) => ({
+    nom: "Client Google",
+    note: 5,
+    texte: a.texte,
+    date: a.date,
+  })),
 };
 const avisQuery = queryOptions({
   queryKey: ["avis-google"],
@@ -52,55 +62,74 @@ const avisQuery = queryOptions({
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  loader: async ({context}) => {const [,seo] = await Promise.all([context.queryClient.ensureQueryData(avisQuery).catch(() => secours), context.queryClient.ensureQueryData(seoQuery("/"))]);return {seo};},
-  head: ({loaderData}) => mergeSeoHead("/", {
-    meta: [
-      { title: "Blondel Jardin | Jardinier paysagiste à Valenciennes" },
+  loader: async ({ context }) => {
+    const [, seo] = await Promise.all([
+      context.queryClient.ensureQueryData(avisQuery).catch(() => secours),
+      context.queryClient.ensureQueryData(seoQuery("/")),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    mergeSeoHead(
+      "/",
       {
-        name: "description",
-        content:
-          "Entretien et aménagement de jardins à Hérin et dans le Valenciennois. Devis gratuit, 50 % de crédit d'impôt.",
+        meta: [
+          { title: "Blondel Jardin | Jardinier paysagiste à Valenciennes" },
+          {
+            name: "description",
+            content:
+              "Entretien et aménagement de jardins à Hérin et dans le Valenciennois. Devis gratuit, 50 % de crédit d'impôt.",
+          },
+          { property: "og:title", content: "Blondel Jardin | Jardinier paysagiste à Valenciennes" },
+          { property: "og:site_name", content: "Blondel Jardin" },
+          { property: "og:url", content: "https://blondeljardin.com/" },
+          {
+            property: "og:description",
+            content: "Entretien et aménagement de jardins à Hérin et alentours.",
+          },
+          { property: "og:type", content: "website" },
+          {
+            property: "og:image",
+            content: new URL(accueilPartage.url, SITE_ORIGIN).href,
+          },
+          {
+            name: "twitter:image",
+            content: new URL(accueilPartage.url, SITE_ORIGIN).href,
+          },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+          { property: "og:image:alt", content: "Jardin paysager avec pelouse et plantations" },
+          { property: "og:locale", content: "fr_FR" },
+          { name: "twitter:card", content: "summary_large_image" },
+        ],
+        links: [
+          { rel: "canonical", href: "https://blondeljardin.com/" },
+          {
+            rel: "preload",
+            as: "image",
+            href: accueil960.url,
+            imageSrcSet: `${accueil480.url} 480w, ${accueil960.url} 960w, ${accueil1548.url} 1548w`,
+            imageSizes:
+              "(min-width: 1280px) 616px, (min-width: 768px) calc((100vw - 80px) / 2), calc(100vw - 48px)",
+          },
+        ],
+        scripts: [
+          { type: "application/ld+json", children: JSON.stringify(servicesSchema) },
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Blondel Jardin",
+              alternateName: ["BlondelJardin", "blondeljardin.com"],
+              url: "https://blondeljardin.com/",
+              inLanguage: "fr-FR",
+            }),
+          },
+        ],
       },
-      { property: "og:title", content: "Blondel Jardin | Jardinier paysagiste à Valenciennes" },
-      { property: "og:site_name", content: "Blondel Jardin" },
-      { property: "og:url", content: "https://blondeljardin.com/" },
-      { property: "og:description", content: "Entretien et aménagement de jardins à Hérin et alentours." },
-      { property: "og:type", content: "website" },
-      {
-        property: "og:image",
-        content: new URL(accueilPartage.url, SITE_ORIGIN).href,
-      },
-      {
-        name: "twitter:image",
-        content: new URL(accueilPartage.url, SITE_ORIGIN).href,
-      },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Jardin paysager avec pelouse et plantations" },
-      { property: "og:locale", content: "fr_FR" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      { rel: "canonical", href: "https://blondeljardin.com/" },
-      { rel: "preload", as: "image", href: accueil960.url,
-        imageSrcSet: `${accueil480.url} 480w, ${accueil960.url} 960w, ${accueil1548.url} 1548w`,
-        imageSizes: "(min-width: 1280px) 616px, (min-width: 768px) calc((100vw - 80px) / 2), calc(100vw - 48px)" },
-    ],
-    scripts: [
-      { type: "application/ld+json", children: JSON.stringify(servicesSchema) },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Blondel Jardin",
-          alternateName: ["BlondelJardin", "blondeljardin.com"],
-          url: "https://blondeljardin.com/",
-          inLanguage: "fr-FR",
-        }),
-      },
-    ],
-  }, loaderData?.seo),
+      loaderData?.seo,
+    ),
 
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,
@@ -110,10 +139,26 @@ export const Route = createFileRoute("/")({
 import { Compteur } from "@/components/compteur";
 
 const etapes = [
-  { n: "01", t: "Premier contact", d: "Vous me contactez par téléphone ou par message pour exposer vos besoins." },
-  { n: "02", t: "Visite & devis", d: "Je visite votre jardin et vous remets un devis gratuit et détaillé." },
-  { n: "03", t: "Intervention", d: "Je réalise les travaux à la date convenue, avec un chantier laissé propre." },
-  { n: "04", t: "Suivi", d: "Un entretien régulier est mis en place pour préserver votre jardin toute l'année." },
+  {
+    n: "01",
+    t: "Premier contact",
+    d: "Vous me contactez par téléphone ou par message pour exposer vos besoins.",
+  },
+  {
+    n: "02",
+    t: "Visite & devis",
+    d: "Je visite votre jardin et vous remets un devis gratuit et détaillé.",
+  },
+  {
+    n: "03",
+    t: "Intervention",
+    d: "Je réalise les travaux à la date convenue, avec un chantier laissé propre.",
+  },
+  {
+    n: "04",
+    t: "Suivi",
+    d: "Un entretien régulier est mis en place pour préserver votre jardin toute l'année.",
+  },
 ];
 
 const faq = [
@@ -139,7 +184,10 @@ function Stars({ n, className = "h-4 w-4" }: { n: number; className?: string }) 
   return (
     <div className="flex gap-0.5">
       {Array.from({ length: 5 }).map((_, i) => (
-        <Star key={i} className={`${className} ${i < Math.round(n) ? "fill-current" : "opacity-30"}`} />
+        <Star
+          key={i}
+          className={`${className} ${i < Math.round(n) ? "fill-current" : "opacity-30"}`}
+        />
       ))}
     </div>
   );
@@ -195,7 +243,12 @@ function CarouselAvis({ items }: { items: AvisData["avis"] }) {
   }, [carousel, autoScroll]);
 
   return (
-    <div className="relative min-w-0" role="region" aria-label="Avis Google" aria-roledescription="carrousel">
+    <div
+      className="relative min-w-0"
+      role="region"
+      aria-label="Avis Google"
+      aria-roledescription="carrousel"
+    >
       <div ref={carouselRef} className="overflow-hidden">
         <div className="flex touch-pan-y gap-5 max-sm:gap-4 pb-2">
           {items.map((a, i) => (
@@ -270,8 +323,8 @@ function Index() {
             mains.
           </h1>
           <p className="mt-8 max-sm:mt-6 max-sm:text-base max-w-md text-lg leading-relaxed text-muted-foreground">
-            Entretien, taille et aménagement pour les particuliers et les professionnels du secteur valenciennois. Un travail propre, ponctuel et
-            passionné.
+            Entretien, taille et aménagement pour les particuliers et les professionnels du secteur
+            valenciennois. Un travail propre, ponctuel et passionné.
           </p>
           <div className="mt-10 max-sm:mt-8 max-sm:grid max-sm:grid-cols-1 flex flex-wrap items-center gap-3">
             <Link
@@ -374,7 +427,13 @@ function Index() {
           <h2 className="max-w-none font-display text-4xl leading-tight text-primary sm:text-5xl lg:text-6xl">
             Des prestations <em className="text-moss">sur mesure</em>, au fil des saisons.
           </h2>
-          <Link to="/prestations" className="inline-flex items-center gap-2 text-sm font-semibold text-moss">Toutes nos prestations<ArrowUpRight className="size-4" /></Link>
+          <Link
+            to="/prestations"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-moss"
+          >
+            Toutes nos prestations
+            <ArrowUpRight className="size-4" />
+          </Link>
         </div>
         <div className="mt-16 max-sm:mt-10 grid auto-rows-[260px] max-sm:auto-rows-auto max-sm:grid-cols-2 gap-4 max-sm:gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div className="relative overflow-hidden rounded-3xl p-8 max-sm:col-span-2 max-sm:p-6 text-primary-foreground md:row-span-2 lg:col-span-2">
@@ -404,13 +463,16 @@ function Index() {
                 </h3>
               </div>
               <ul className="my-auto max-sm:my-0 space-y-5 max-sm:space-y-4 text-base max-sm:text-[0.95rem] md:text-lg opacity-95">
-                {["Tonte de pelouse", "Débroussaillage", "Ramassage de feuilles", "Nettoyage de fin de saison"].map(
-                  (x) => (
-                    <li key={x} className="flex items-center gap-3 max-sm:gap-3.5 font-medium">
-                      <Check className="h-5 w-5 max-sm:h-4 max-sm:w-4 text-moss shrink-0" /> {x}
-                    </li>
-                  ),
-                )}
+                {[
+                  "Tonte de pelouse",
+                  "Débroussaillage",
+                  "Ramassage de feuilles",
+                  "Nettoyage de fin de saison",
+                ].map((x) => (
+                  <li key={x} className="flex items-center gap-3 max-sm:gap-3.5 font-medium">
+                    <Check className="h-5 w-5 max-sm:h-4 max-sm:w-4 text-moss shrink-0" /> {x}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -442,13 +504,21 @@ function Index() {
           </Link>
           <div className="rounded-3xl bg-secondary p-8 max-sm:p-5">
             <Trees className="h-7 w-7 text-moss" strokeWidth={1.5} />
-            <h3 className="mt-6 max-sm:mt-4 font-display text-2xl max-sm:text-xl text-primary">Travaux saisonniers</h3>
-            <p className="mt-2 text-sm text-muted-foreground">Scarification, engrais, protection hivernale.</p>
+            <h3 className="mt-6 max-sm:mt-4 font-display text-2xl max-sm:text-xl text-primary">
+              Travaux saisonniers
+            </h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Scarification, engrais, protection hivernale.
+            </p>
           </div>
           <div className="rounded-3xl bg-primary p-8 max-sm:p-5 text-primary-foreground md:col-span-2 lg:col-span-1">
             <Leaf className="h-7 w-7" strokeWidth={1.5} />
-            <h3 className="mt-6 max-sm:mt-4 font-display text-2xl max-sm:text-xl">Déchets verts évacués</h3>
-            <p className="mt-2 text-sm opacity-80">Vous n'avez rien à gérer, le jardin est laissé propre.</p>
+            <h3 className="mt-6 max-sm:mt-4 font-display text-2xl max-sm:text-xl">
+              Déchets verts évacués
+            </h3>
+            <p className="mt-2 text-sm opacity-80">
+              Vous n'avez rien à gérer, le jardin est laissé propre.
+            </p>
           </div>
         </div>
       </section>
@@ -466,7 +536,9 @@ function Index() {
           <div className="mt-16 max-sm:mt-10 lg:mt-10 grid gap-px overflow-hidden rounded-3xl border border-border bg-border max-sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
             {etapes.map((e) => (
               <div key={e.n} className="bg-background p-8 max-sm:p-5 lg:p-7">
-                <span className="font-display text-5xl max-sm:text-4xl text-moss lg:text-4xl">{e.n}</span>
+                <span className="font-display text-5xl max-sm:text-4xl text-moss lg:text-4xl">
+                  {e.n}
+                </span>
                 <h3 className="mt-8 max-sm:mt-4 text-lg max-sm:text-base font-semibold text-primary lg:text-base lg:mt-6">
                   {e.t}
                 </h3>
@@ -518,19 +590,29 @@ function Index() {
       <section className="px-6 pb-24 max-sm:px-4 max-sm:pb-16">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 max-sm:gap-4 lg:grid-cols-2">
           <div className="relative overflow-hidden rounded-[2rem]">
-            <img src={jardin1024.url} srcSet={`${jardin640.url} 640w, ${jardin1024.url} 1024w`} sizes="(min-width: 1024px) 600px, calc(100vw - 48px)" width={1024} height={1024} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            <img
+              src={jardin1024.url}
+              srcSet={`${jardin640.url} 640w, ${jardin1024.url} 1024w`}
+              sizes="(min-width: 1024px) 600px, calc(100vw - 48px)"
+              width={1024}
+              height={1024}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
             <div className="hero-overlay absolute inset-0" />
             <div className="relative flex flex-col items-start gap-8 px-8 py-20 max-sm:px-6 max-sm:py-14 text-primary-foreground md:px-16 md:py-24">
               <h2 className="max-w-2xl font-display text-4xl leading-tight md:text-5xl">
                 Prêt à redonner vie à votre <em>jardin</em>&nbsp;?
               </h2>
-            <Link
-              to="/contact"
-              className="group inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-4 text-sm font-semibold text-primary transition-transform hover:-translate-y-0.5"
-            >
-              Obtenir mon devis gratuit
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
-            </Link>
+              <Link
+                to="/contact"
+                className="group inline-flex items-center gap-2 rounded-full bg-primary-foreground px-7 py-4 text-sm font-semibold text-primary transition-transform hover:-translate-y-0.5"
+              >
+                Obtenir mon devis gratuit
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
+              </Link>
             </div>
           </div>
           <div className="overflow-hidden rounded-[2rem] max-sm:aspect-square">
@@ -559,7 +641,13 @@ function Index() {
             </AccordionItem>
           ))}
         </Accordion>
-        <Link to="/conseils" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-moss">Tous les conseils jardinage<ArrowUpRight className="size-4" /></Link>
+        <Link
+          to="/conseils"
+          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-moss"
+        >
+          Tous les conseils jardinage
+          <ArrowUpRight className="size-4" />
+        </Link>
       </section>
     </>
   );

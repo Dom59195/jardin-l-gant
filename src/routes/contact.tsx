@@ -26,26 +26,43 @@ import { breadcrumbSchema } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
-  loader: async ({context}) => ({seo:await context.queryClient.ensureQueryData(seoQuery("/contact"))}),
-  head: ({loaderData}) => mergeSeoHead("/contact", {
-    meta: [
-      { title: "Contact et devis jardin à Valenciennes | Blondel Jardin" },
+  loader: async ({ context }) => ({
+    seo: await context.queryClient.ensureQueryData(seoQuery("/contact")),
+  }),
+  head: ({ loaderData }) =>
+    mergeSeoHead(
+      "/contact",
       {
-        name: "description",
-        content: "Contactez Blondel Jardin pour un devis gratuit : entretien, tonte, taille de haies et aménagement à Hérin et dans le Valenciennois.",
+        meta: [
+          { title: "Contact et devis jardin à Valenciennes | Blondel Jardin" },
+          {
+            name: "description",
+            content:
+              "Contactez Blondel Jardin pour un devis gratuit : entretien, tonte, taille de haies et aménagement à Hérin et dans le Valenciennois.",
+          },
+          {
+            property: "og:title",
+            content: "Contact et devis jardin à Valenciennes | Blondel Jardin",
+          },
+          { property: "og:url", content: "https://blondeljardin.com/contact" },
+          {
+            property: "og:description",
+            content:
+              "Contactez Blondel Jardin pour un devis gratuit : entretien, tonte, taille de haies et aménagement à Hérin et dans le Valenciennois.",
+          },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
+        ],
+        links: [{ rel: "canonical", href: "https://blondeljardin.com/contact" }],
+        scripts: [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify(breadcrumbSchema("/contact", "Contact")),
+          },
+        ],
       },
-      { property: "og:title", content: "Contact et devis jardin à Valenciennes | Blondel Jardin" },
-      { property: "og:url", content: "https://blondeljardin.com/contact" },
-      {
-        property: "og:description",
-        content: "Contactez Blondel Jardin pour un devis gratuit : entretien, tonte, taille de haies et aménagement à Hérin et dans le Valenciennois.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://blondeljardin.com/contact" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(breadcrumbSchema("/contact", "Contact")) }],
-  }, loaderData?.seo),
+      loaderData?.seo,
+    ),
 
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,
@@ -104,12 +121,7 @@ const VEGETAUX = [
 ];
 
 type InformationProjet =
-  | "pelouse"
-  | "haies"
-  | "plantation"
-  | "amenagement"
-  | "entretien"
-  | "entretienLongueur";
+  "pelouse" | "haies" | "plantation" | "amenagement" | "entretien" | "entretienLongueur";
 
 type Erreurs = {
   prestations?: string;
@@ -145,9 +157,7 @@ function ContactDevisTunnel() {
   const [telephone, setTelephone] = useState("");
   const [email, setEmail] = useState("");
   const [ville, setVille] = useState("");
-  const [informationsProjet, setInformationsProjet] = useState<
-    Record<InformationProjet, string>
-  >({
+  const [informationsProjet, setInformationsProjet] = useState<Record<InformationProjet, string>>({
     pelouse: "",
     haies: "",
     plantation: "",
@@ -215,18 +225,13 @@ function ContactDevisTunnel() {
 
   const togglePrestation = (id: string) =>
     setPrestations((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id],
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
 
   function handlePhotoUpload(event: ChangeEvent<HTMLInputElement>) {
     if (!event.target.files) return;
 
-    const fichiers = Array.from(event.target.files).slice(
-      0,
-      3 - photos.length,
-    );
+    const fichiers = Array.from(event.target.files).slice(0, 3 - photos.length);
 
     setPhotos((prev) => [
       ...prev,
@@ -273,8 +278,7 @@ function ContactDevisTunnel() {
     }
 
     if (message.trim().length > 900) {
-      next.message =
-        "Votre description est trop longue (900 caractères maximum).";
+      next.message = "Votre description est trop longue (900 caractères maximum).";
     }
 
     if (Object.keys(next).length) {
@@ -294,13 +298,9 @@ function ContactDevisTunnel() {
       ville && `Commune / secteur : ${ville.trim()}`,
       ...champsProjet
         .filter((champ) => informationsProjet[champ.id])
-        .map(
-          (champ) =>
-            `${champ.recap} : ${informationsProjet[champ.id]}`,
-        ),
+        .map((champ) => `${champ.recap} : ${informationsProjet[champ.id]}`),
       message && `Description du projet : ${message.trim()}`,
-      photos.length &&
-        `Photos sélectionnées pour l'aperçu : ${photos.length} (non transmises)`,
+      photos.length && `Photos sélectionnées pour l'aperçu : ${photos.length} (non transmises)`,
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -312,8 +312,7 @@ function ContactDevisTunnel() {
           nom: nom.trim(),
           email: email.trim() || "non-renseigne@client.fr",
           telephone: telephone.trim(),
-          message:
-            messageComplet || "Demande de devis via formulaire",
+          message: messageComplet || "Demande de devis via formulaire",
           prestations,
           prestationConfirmee: "",
           website: "",
@@ -328,9 +327,7 @@ function ContactDevisTunnel() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       setErreurServeur(
-        error instanceof Error
-          ? error.message
-          : "Une erreur est survenue lors de l'envoi.",
+        error instanceof Error ? error.message : "Une erreur est survenue lors de l'envoi.",
       );
     } finally {
       setEnvoi(false);
@@ -384,17 +381,15 @@ function ContactDevisTunnel() {
 
           <div className="relative flex h-full flex-col justify-center">
             <div className="w-full min-w-0">
-              <p className="text-xs font-semibold text-sage uppercase sm:text-sm">
-                Blondel Jardin
-              </p>
+              <p className="text-xs font-semibold text-sage uppercase sm:text-sm">Blondel Jardin</p>
               <h1 className="mt-5 font-display text-4xl sm:text-5xl lg:text-[2.75rem]">
                 Votre jardin,
                 <br />
                 notre savoir-faire.
               </h1>
               <p className="mt-6 max-w-[26rem] text-base leading-7 text-primary-foreground/80 sm:text-lg sm:leading-8">
-                Nous entretenons et aménageons vos espaces extérieurs avec
-                soin, passion et savoir-faire.
+                Nous entretenons et aménageons vos espaces extérieurs avec soin, passion et
+                savoir-faire.
               </p>
             </div>
           </div>
@@ -406,8 +401,7 @@ function ContactDevisTunnel() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const next: Erreurs = {};
-                if (!prestations.length)
-                  next.prestations = "Sélectionnez au moins une prestation.";
+                if (!prestations.length) next.prestations = "Sélectionnez au moins une prestation.";
                 if (!nom.trim()) next.nom = "Indiquez votre nom.";
                 if (telephone.replace(/\D/g, "").length < 10)
                   next.telephone = "Indiquez un numéro de téléphone valide.";
@@ -515,10 +509,7 @@ function ContactDevisTunnel() {
               </div>
 
               {erreurServeur && (
-                <p
-                  role="alert"
-                  className="mt-4 rounded-lg bg-[#FBE9E5] p-3 text-sm text-[#8F3024]"
-                >
+                <p role="alert" className="mt-4 rounded-lg bg-[#FBE9E5] p-3 text-sm text-[#8F3024]">
                   {erreurServeur}
                 </p>
               )}
@@ -543,26 +534,18 @@ function ContactDevisTunnel() {
                 DEMANDE ENREGISTRÉE
               </p>
 
-              <h2 className="mt-3 font-display text-3xl">
-                Merci, {nom}.
-              </h2>
+              <h2 className="mt-3 font-display text-3xl">Merci, {nom}.</h2>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#647064]">
-                Votre demande a bien été reçue. Blondel Jardin vous
-                recontactera au{" "}
-                <strong className="font-semibold text-[#183326]">
-                  {telephone}
-                </strong>{" "}
-                sous 24 h.
+                Votre demande a bien été reçue. Blondel Jardin vous recontactera au{" "}
+                <strong className="font-semibold text-[#183326]">{telephone}</strong> sous 24 h.
               </p>
 
               <div className="mx-auto mt-7 max-w-md rounded-xl border border-[#D8D5CA] bg-[#F8F6EE] p-4 text-left text-sm">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#647064]">
                   Prestations demandées
                 </p>
-                <p className="mt-1 font-semibold">
-                  {prestations.join(" · ")}
-                </p>
+                <p className="mt-1 font-semibold">{prestations.join(" · ")}</p>
               </div>
             </div>
           )}

@@ -10,8 +10,14 @@ import {
 import { localHead } from "@/lib/editorial-seo";
 export const Route = createFileRoute("/jardinier-herin")({
   staticData: { sitemap: true },
-  loader: async (args) => {const [,seo] = await Promise.all([editorialLoader(args),args.context.queryClient.ensureQueryData(seoQuery("/jardinier-herin"))]);return {seo};},
-  head: ({loaderData}) => mergeSeoHead("/jardinier-herin", localHead("herin"), loaderData?.seo),
+  loader: async (args) => {
+    const [, seo] = await Promise.all([
+      editorialLoader(args),
+      args.context.queryClient.ensureQueryData(seoQuery("/jardinier-herin")),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) => mergeSeoHead("/jardinier-herin", localHead("herin"), loaderData?.seo),
 
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,

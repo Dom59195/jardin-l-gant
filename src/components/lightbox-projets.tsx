@@ -1,3 +1,4 @@
+import { projectImageProps } from "@/lib/project-images";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -156,10 +157,8 @@ export function LightboxProjets({ projet, onClose }: Props) {
                 />
               ) : (
                 <img
-                  src={photos[index]}
+                  {...projectImageProps(photos[index] ?? "", projet.media_details)}
                   alt={mediaAlt(projet, photos[index] ?? "", index)}
-                  width={1200}
-                  height={900}
                   decoding="async"
                   className="aspect-[4/3] max-h-[62dvh] w-full bg-forest object-contain sm:aspect-[3/2] lg:aspect-[4/3]"
                 />
@@ -248,10 +247,8 @@ export function LightboxProjets({ projet, onClose }: Props) {
                       />
                     ) : (
                       <img
-                        src={photo}
+                        {...projectImageProps(photo, projet.media_details)}
                         alt=""
-                        width={240}
-                        height={180}
                         loading="lazy"
                         decoding="async"
                         className="aspect-[4/3] w-full object-cover"

@@ -1,3 +1,4 @@
+import { uploadImageRenditions } from "@/lib/project-image-upload";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type ChangeEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -240,6 +241,9 @@ function AdminPage() {
           data: { publicUrl },
         } = supabase.storage.from("projets").getPublicUrl(data.path);
         nouvellesUrls.push(publicUrl);
+        const renditions = await uploadImageRenditions(file);
+        if (renditions)
+          setMediaDetails((d) => ({ ...d, [publicUrl]: { alt: "", etat: "", renditions } }));
       }
     }
 
@@ -284,7 +288,9 @@ function AdminPage() {
           description,
           img: couverture,
           photos: photosUrls,
-          media_details: Object.fromEntries(photosUrls.map(url => [url, mediaDetails[url] ?? {alt:"",etat:""}])),
+          media_details: Object.fromEntries(
+            photosUrls.map((url) => [url, mediaDetails[url] ?? { alt: "", etat: "" }]),
+          ),
         })
         .eq("id", projetEnEdition.id);
 
@@ -311,7 +317,9 @@ function AdminPage() {
         etapes: [],
         img: couverture,
         photos: photosUrls,
-        media_details: Object.fromEntries(photosUrls.map(url => [url, mediaDetails[url] ?? {alt:"",etat:""}])),
+        media_details: Object.fromEntries(
+          photosUrls.map((url) => [url, mediaDetails[url] ?? { alt: "", etat: "" }]),
+        ),
         ordre: projets.length,
       };
 
@@ -419,11 +427,19 @@ function AdminPage() {
           >
             Demandes de devis
           </TabsTrigger>
-          <TabsTrigger value="conseils" className="h-10 rounded-full px-4">Conseils</TabsTrigger>
-          <TabsTrigger value="seo" className="h-10 rounded-full px-4">SEO</TabsTrigger>
+          <TabsTrigger value="conseils" className="h-10 rounded-full px-4">
+            Conseils
+          </TabsTrigger>
+          <TabsTrigger value="seo" className="h-10 rounded-full px-4">
+            SEO
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="conseils"><AdminConseils /></TabsContent>
-        <TabsContent value="seo"><AdminSeo /></TabsContent>
+        <TabsContent value="conseils">
+          <AdminConseils />
+        </TabsContent>
+        <TabsContent value="seo">
+          <AdminSeo />
+        </TabsContent>
         <TabsContent value="devis">
           <AdminDevis />
         </TabsContent>
@@ -612,7 +628,51 @@ function AdminPage() {
                     Plus de détails (facultatif)
                   </summary>
                   <div className="mt-4 space-y-4">
-                    {photosUrls.filter(url => !estVideo(url)).map((url,i) => <div key={url} className="space-y-2 rounded-xl border border-border p-3"><label className="block text-sm">Description de la photo {i+1} (ALT)<Input value={mediaDetails[url]?.alt ?? ""} maxLength={300} onChange={e=>setMediaDetails(d=>({...d,[url]:{alt:e.target.value,etat:d[url]?.etat ?? ""}}))} className="mt-2" /></label><label className="block text-sm">État de la photo {i+1}<select value={mediaDetails[url]?.etat ?? ""} onChange={e=>setMediaDetails(d=>({...d,[url]:{alt:d[url]?.alt ?? "",etat:e.target.value as ""|"avant"|"apres"}}))} className="mt-2 w-full rounded-xl border border-border bg-background p-2"><option value="">Non précisé</option><option value="avant">Avant les travaux</option><option value="apres">Après les travaux</option></select></label></div>)}
+                    {photosUrls
+                      .filter((url) => !estVideo(url))
+                      .map((url, i) => (
+                        <div key={url} className="space-y-2 rounded-xl border border-border p-3">
+                          <label className="block text-sm">
+                            Description de la photo {i + 1} (ALT)
+                            <Input
+                              value={mediaDetails[url]?.alt ?? ""}
+                              maxLength={300}
+                              onChange={(e) =>
+                                setMediaDetails((d) => ({
+                                  ...d,
+                                  [url]: {
+                                    ...d[url],
+                                    alt: e.target.value,
+                                    etat: d[url]?.etat ?? "",
+                                  },
+                                }))
+                              }
+                              className="mt-2"
+                            />
+                          </label>
+                          <label className="block text-sm">
+                            État de la photo {i + 1}
+                            <select
+                              value={mediaDetails[url]?.etat ?? ""}
+                              onChange={(e) =>
+                                setMediaDetails((d) => ({
+                                  ...d,
+                                  [url]: {
+                                    ...d[url],
+                                    alt: d[url]?.alt ?? "",
+                                    etat: e.target.value as "" | "avant" | "apres",
+                                  },
+                                }))
+                              }
+                              className="mt-2 w-full rounded-xl border border-border bg-background p-2"
+                            >
+                              <option value="">Non précisé</option>
+                              <option value="avant">Avant les travaux</option>
+                              <option value="apres">Après les travaux</option>
+                            </select>
+                          </label>
+                        </div>
+                      ))}
                     <CommuneInput value={lieu} onChange={setLieu} />
                     <div>
                       <label className="text-sm font-medium">

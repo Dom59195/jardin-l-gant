@@ -1,3 +1,4 @@
+import { projectImageProps } from "@/lib/project-images";
 import { seoQuery } from "@/lib/editorial-query";
 import { mergeSeoHead } from "@/lib/editorial-admin";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
@@ -21,8 +22,11 @@ export const Route = createFileRoute("/projets")({
   staticData: { sitemap: true },
   validateSearch: z.object({ categorie: z.string().optional().catch(undefined) }),
   loader: async ({ context }) => {
-    const [,seo] = await Promise.all([context.queryClient.ensureQueryData(projetsQuery),context.queryClient.ensureQueryData(seoQuery("/projets"))]);
-    return {seo};
+    const [, seo] = await Promise.all([
+      context.queryClient.ensureQueryData(projetsQuery),
+      context.queryClient.ensureQueryData(seoQuery("/projets")),
+    ]);
+    return { seo };
   },
   pendingMs: 120,
   pendingMinMs: 100,
@@ -35,32 +39,40 @@ export const Route = createFileRoute("/projets")({
     </section>
   ),
 
-  head: ({loaderData}) => mergeSeoHead("/projets", {
-    meta: [
-      { title: "Réalisations de jardins à Valenciennes | Blondel Jardin" },
+  head: ({ loaderData }) =>
+    mergeSeoHead(
+      "/projets",
       {
-        name: "description",
-        content:
-          "Découvrez les prestations de Blondel Jardin à Hérin et dans le Valenciennois : taille de haies, tonte et entretien de massifs.",
+        meta: [
+          { title: "Réalisations de jardins à Valenciennes | Blondel Jardin" },
+          {
+            name: "description",
+            content:
+              "Découvrez les prestations de Blondel Jardin à Hérin et dans le Valenciennois : taille de haies, tonte et entretien de massifs.",
+          },
+          {
+            property: "og:title",
+            content: "Réalisations de jardins à Valenciennes | Blondel Jardin",
+          },
+          { property: "og:url", content: "https://blondeljardin.com/projets" },
+          {
+            property: "og:description",
+            content:
+              "Taille de haies, tonte et entretien de massifs à Hérin et dans le Valenciennois : découvrez les projets de Blondel Jardin.",
+          },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
+        ],
+        links: [{ rel: "canonical", href: "https://blondeljardin.com/projets" }],
+        scripts: [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify(breadcrumbSchema("/projets", "Réalisations")),
+          },
+        ],
       },
-      { property: "og:title", content: "Réalisations de jardins à Valenciennes | Blondel Jardin" },
-      { property: "og:url", content: "https://blondeljardin.com/projets" },
-      {
-        property: "og:description",
-        content:
-          "Taille de haies, tonte et entretien de massifs à Hérin et dans le Valenciennois : découvrez les projets de Blondel Jardin.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://blondeljardin.com/projets" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(breadcrumbSchema("/projets", "Réalisations")),
-      },
-    ],
-  }, loaderData?.seo),
+      loaderData?.seo,
+    ),
   component: Projets,
 });
 
@@ -129,13 +141,11 @@ function Projets() {
             >
               <div className="relative overflow-hidden rounded-md">
                 <img
-                  src={p.img}
+                  {...projectImageProps(p.img, p.media_details)}
                   alt={mediaAlt(p, p.img)}
                   loading={i < 2 ? "eager" : "lazy"}
                   fetchPriority={i < 2 ? "high" : "auto"}
                   decoding="async"
-                  width={1200}
-                  height={900}
                   className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <span

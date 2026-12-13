@@ -5,8 +5,10 @@ import { EditorialHub, EditorialError, EditorialNotFound } from "@/components/ed
 import { hubHead } from "@/lib/editorial-seo";
 export const Route = createFileRoute("/prestations/")({
   staticData: { sitemap: true },
-  loader: async ({context}) => ({seo: await context.queryClient.ensureQueryData(seoQuery("/prestations"))}),
-  head: ({loaderData}) => mergeSeoHead("/prestations", hubHead("prestations"), loaderData?.seo),
+  loader: async ({ context }) => ({
+    seo: await context.queryClient.ensureQueryData(seoQuery("/prestations")),
+  }),
+  head: ({ loaderData }) => mergeSeoHead("/prestations", hubHead("prestations"), loaderData?.seo),
 
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,

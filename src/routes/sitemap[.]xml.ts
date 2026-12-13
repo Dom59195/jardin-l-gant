@@ -12,8 +12,22 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const router = await getRouterInstance();
-        const [advice,seo]=await Promise.all([publicEditorialRows("conseils",{select:"slug,titre,description,contenu,statut,published_at,updated_at",statut:"eq.publie",limit:"1000"}),publicEditorialRows("seo_pages",{select:"path",noindex:"eq.true",limit:"1000"})]);
-        const entries = editorialSitemapEntries(sitemapStaticPaths(router),z.array(conseilRowSchema).parse(advice),z.array(z.object({path:z.string()})).parse(seo).map(r=>r.path));
+        const [advice, seo] = await Promise.all([
+          publicEditorialRows("conseils", {
+            select: "slug,titre,description,contenu,statut,published_at,updated_at",
+            statut: "eq.publie",
+            limit: "1000",
+          }),
+          publicEditorialRows("seo_pages", { select: "path", noindex: "eq.true", limit: "1000" }),
+        ]);
+        const entries = editorialSitemapEntries(
+          sitemapStaticPaths(router),
+          z.array(conseilRowSchema).parse(advice),
+          z
+            .array(z.object({ path: z.string() }))
+            .parse(seo)
+            .map((r) => r.path),
+        );
         if (entries.length === 0) {
           return new Response("Aucune page publique dans le sitemap", {
             status: 404,

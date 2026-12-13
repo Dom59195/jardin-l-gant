@@ -10,8 +10,15 @@ import {
 import { serviceHead } from "@/lib/editorial-seo";
 export const Route = createFileRoute("/prestations/debroussaillage")({
   staticData: { sitemap: true },
-  loader: async (args) => {const [,seo] = await Promise.all([editorialLoader(args),args.context.queryClient.ensureQueryData(seoQuery("/prestations/debroussaillage"))]);return {seo};},
-  head: ({loaderData}) => mergeSeoHead("/prestations/debroussaillage", serviceHead("debroussaillage"), loaderData?.seo),
+  loader: async (args) => {
+    const [, seo] = await Promise.all([
+      editorialLoader(args),
+      args.context.queryClient.ensureQueryData(seoQuery("/prestations/debroussaillage")),
+    ]);
+    return { seo };
+  },
+  head: ({ loaderData }) =>
+    mergeSeoHead("/prestations/debroussaillage", serviceHead("debroussaillage"), loaderData?.seo),
 
   errorComponent: EditorialError,
   notFoundComponent: EditorialNotFound,
