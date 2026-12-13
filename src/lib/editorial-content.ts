@@ -1,9 +1,9 @@
 import stockHaies640 from "@/assets/prestation-haies-640.webp.asset.json";
 import stockHaies1280 from "@/assets/prestation-haies-1280.webp.asset.json";
 import stockHaiesPartage from "@/assets/prestation-haies-partage.webp.asset.json";
-import stockDebroussaillage640 from "@/assets/prestation-debroussaillage-640.webp.asset.json";
-import stockDebroussaillage1280 from "@/assets/prestation-debroussaillage-1280.webp.asset.json";
-import stockDebroussaillagePartage from "@/assets/prestation-debroussaillage-partage.webp.asset.json";
+import stockDebroussaillage640 from "@/assets/debroussaillage-jardin-640.webp.asset.json";
+import stockDebroussaillage1280 from "@/assets/debroussaillage-jardin-1280.webp.asset.json";
+import stockDebroussaillagePartage from "@/assets/debroussaillage-jardin-partage.webp.asset.json";
 import stockEntretien640 from "@/assets/prestation-entretien-640.webp.asset.json";
 import stockEntretien1280 from "@/assets/prestation-entretien-1280.webp.asset.json";
 import stockEntretienPartage from "@/assets/prestation-entretien-partage.webp.asset.json";
@@ -177,11 +177,11 @@ export const serviceImages = {
     width: 1280,
     height: 853,
     share: stockDebroussaillagePartage.url,
-    alt: "Débroussailleuse utilisée pour dégager la végétation sur un terrain boisé",
+    alt: "Débroussailleuse en action dans l’herbe d’un jardin",
     caption: "Débroussaillage · photo d’illustration",
     credit: {
-      label: "winter visual / Pexels",
-      url: "https://www.pexels.com/photo/forestry-worker-operating-brush-cutter-in-autumn-forest-40150597/",
+      label: "Pascal Küffer / Pexels",
+      url: "https://www.pexels.com/photo/a-person-in-orange-pants-cutting-grass-with-a-grass-cutter-11400234/",
       licenseLabel: "Licence Pexels",
       licenseUrl: "https://www.pexels.com/license/",
     },

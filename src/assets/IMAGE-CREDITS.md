@@ -35,7 +35,7 @@ La tonte reprend la photo de Vaan Photography ci-dessus. Les autres illustration
 
 - **Taille de haies** : Magda Ehlers, https://www.pexels.com/photo/gardener-trimming-hedges-with-shears-outdoors-38936334/ ; fichiers `prestation-haies-*.webp.asset.json`.
 
-- **Débroussaillage** : winter visual, https://www.pexels.com/photo/forestry-worker-operating-brush-cutter-in-autumn-forest-40150597/ ; fichiers `prestation-debroussaillage-*.webp.asset.json`.
+- **Débroussaillage** : Pascal Küffer, https://www.pexels.com/photo/a-person-in-orange-pants-cutting-grass-with-a-grass-cutter-11400234/ ; fichiers `debroussaillage-jardin-*.webp.asset.json`. Sujet : débroussailleuse en action dans l’herbe, sans décor forestier.
 
 - **Entretien de jardin** : Gustavo Fring, https://www.pexels.com/photo/a-person-using-shears-4975358/ ; fichiers `prestation-entretien-*.webp.asset.json`.
 
