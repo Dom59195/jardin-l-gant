@@ -69,7 +69,6 @@ export function manualEstimation(reason: string): EstimationResult {
 // Shared pure arithmetic, always invoked with database rules on the server.
 export function calculerEstimation(input: EstimationRequest, config: EstimationConfig, updatedAt: string): EstimationResult {
   if (!config.enabled) return manualEstimation("Le simulateur est désactivé. Blondel Jardin étudiera votre demande.");
-  if (input.prestations.some((service) => !estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]))) return manualEstimation("Cette prestation nécessite une étude personnalisée. Aucun calcul automatique n’est proposé pour cette demande.");
   const ch = input.caracteristiques;
   const lines: EstimationResult["lines"] = [];
   const exclusions = new Set<string>();
@@ -95,10 +94,10 @@ export function calculerEstimation(input: EstimationRequest, config: EstimationC
   }
   if (!config.travelIncluded && config.travelMax === 0) exclusions.add("Déplacement non chiffré : à confirmer dans le devis définitif.");
   if (ch.frequency === "regulier" || input.prestations.includes("Entretien annuel")) exclusions.add("Montants par intervention, pas un prix annuel ; fréquence à confirmer.");
-  const manual = lines.some((l) => l.min === null);
-  if (manual) return { status: "manual", min: null, max: null, lines: lines.map((l) => ({ ...l, min: null, max: null })), basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
+  const pricedLines = lines.filter((line) => line.min !== null && line.max !== null);
+  if (pricedLines.length === 0) return { status: "manual", min: null, max: null, lines, basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
   if (!config.travelIncluded && config.travelMax > 0) lines.push({ label: "Déplacement", min: config.travelMin, max: config.travelMax, reason: "Ajouté une seule fois pour la demande." });
-  return { status: "estimated", min: amount(lines.reduce((s, l) => s + cents(l.min ?? 0), 0)), max: amount(lines.reduce((s, l) => s + cents(l.max ?? 0), 0)), lines, basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
+  return { status: "estimated", min: amount(pricedLines.reduce((s, l) => s + cents(l.min ?? 0), 0)), max: amount(pricedLines.reduce((s, l) => s + cents(l.max ?? 0), 0)), lines, basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
 }
 const euroFormatter = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 export const estimationEuros = (n: number) => euroFormatter.format(n);
