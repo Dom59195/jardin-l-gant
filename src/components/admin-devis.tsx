@@ -30,7 +30,7 @@ export function AdminDevis() {
       const paths = demandes.flatMap((demande) => demande.photo_paths ?? []);
       if (paths.length) {
         const { data: signed, error: signedError } = await supabase.storage.from("devis-photos").createSignedUrls(paths, 3600);
-        if (signedError) setErreur("Les demandes sont chargées, mais certaines photos ne peuvent pas être ouvertes.");
+        if (signedError) setPhotosSignees({});
         else setPhotosSignees(Object.fromEntries((signed ?? []).filter((item) => item.path && item.signedUrl).map((item) => [item.path, item.signedUrl])));
       } else setPhotosSignees({});
     }
