@@ -10,7 +10,6 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import {
   ArrowLeft,
   ArrowRight,
@@ -91,7 +90,22 @@ const inputClass =
 
 type Erreurs = { prestations?: string; nom?: string; telephone?: string; email?: string; message?: string; photos?: string };
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
-const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_PHOTOS = 10;
+const MAX_TOTAL_PHOTO_SIZE = 15_000_000;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+function fichierEnBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== "string") return reject(new Error("Lecture de photo impossible."));
+      resolve(result.slice(result.indexOf(",") + 1));
+    };
+    reader.onerror = () => reject(new Error("Lecture de photo impossible."));
+    reader.readAsDataURL(file);
+  });
+}
 
 function Field({
   label,
@@ -126,7 +140,6 @@ function ContactDevisTunnel() {
   const [erreurServeur, setErreurServeur] = useState("");
   const [requestId, setRequestId] = useState<string | null>(null);
   const [photos, setPhotos] = useState<File[]>([]);
-  const [uploadedPhotoPaths, setUploadedPhotoPaths] = useState<string[]>([]);
   const [erreurPhotos, setErreurPhotos] = useState("");
   const options = Route.useLoaderData().estimationOptions;
   const envoyerFn = useServerFn(envoyerDevis);
@@ -138,31 +151,26 @@ function ContactDevisTunnel() {
   function choisirPhotos(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (selected.length + photos.length > 3) { setErreurPhotos("Vous pouvez joindre trois photos maximum."); return; }
-    const invalid = selected.find((file) => !PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_SIZE || file.size === 0);
+    if (selected.length + photos.length > MAX_PHOTOS) { setErreurPhotos("Vous pouvez joindre dix photos maximum."); return; }
+    const invalid = selected.find((file) => !PHOTO_TYPES.includes(file.type as (typeof PHOTO_TYPES)[number]) || file.size > MAX_PHOTO_SIZE || file.size === 0);
     if (invalid) { setErreurPhotos("Formats acceptés : JPG, PNG ou WebP, 5 Mo maximum par photo."); return; }
+    const total = [...photos, ...selected].reduce((sum, file) => sum + file.size, 0);
+    if (total > MAX_TOTAL_PHOTO_SIZE) { setErreurPhotos("La taille totale des photos ne peut pas dépasser 15 Mo."); return; }
     setErreurPhotos("");
     setPhotos((current) => [...current, ...selected]);
-    setUploadedPhotoPaths([]);
   }
 
   function retirerPhoto(index: number) {
     setPhotos((current) => current.filter((_, i) => i !== index));
-    setUploadedPhotoPaths([]);
   }
 
-  async function envoyerPhotos(id: string) {
-    if (uploadedPhotoPaths.length === photos.length) return uploadedPhotoPaths;
-    const paths: string[] = [];
-    for (const file of photos) {
-      const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
-      const path = id + "/" + crypto.randomUUID() + "." + extension;
-      const { error } = await supabase.storage.from("devis-photos").upload(path, file, { contentType: file.type, upsert: false });
-      if (error) throw new Error("Impossible d'envoyer les photos. Réessayez ou retirez les photos pour envoyer votre demande.");
-      paths.push(path);
-    }
-    setUploadedPhotoPaths(paths);
-    return paths;
+  async function encoderPhotos() {
+    return Promise.all(photos.map(async (file) => ({
+      filename: file.name.replace(/[\\/\\\\]/g, "_").slice(0, 200),
+      contentType: file.type,
+      size: file.size,
+      contentBase64: await fichierEnBase64(file),
+    })));
   }
 
   async function validerDevis() {
@@ -171,11 +179,11 @@ function ContactDevisTunnel() {
     setRequestId(id);
     const caracteristiques = { ...chantier, travaux: Object.fromEntries(Object.entries(chantier.travaux).filter(([service]) => prestations.includes(service))) };
     try {
-      const photoPaths = await envoyerPhotos(id);
+      const photosEncodees = await encoderPhotos();
       const response = await submission.mutateAsync({ data: {
         id, nom: nom.trim(), email: email.trim(), telephone: telephone.trim(),
         message: assemblerMessageDevis(ville, message) || "Demande de devis via formulaire",
-        prestations, prestationConfirmee: "", website: "", caracteristiques, photoPaths,
+        prestations, prestationConfirmee: "", website: "", caracteristiques, photos: photosEncodees,
       } });
       setSavedEstimate(prestationsAvecEstimation.length > 0 ? response.estimation : null);
       setRecapSent(response.recapSent);
@@ -255,7 +263,7 @@ function ContactDevisTunnel() {
                 e.preventDefault();
                 const next: Erreurs = {};
                 if (!prestations.length) next.prestations = "Sélectionnez au moins une prestation.";
-                if (photos.length > 3 || photos.some((file) => !PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_SIZE || file.size === 0)) next.photos = "Vérifiez les photos : JPG, PNG ou WebP, 5 Mo maximum chacune et trois au total.";
+                if (photos.length > MAX_PHOTOS || photos.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_PHOTO_SIZE || photos.some((file) => !PHOTO_TYPES.includes(file.type as (typeof PHOTO_TYPES)[number]) || file.size > MAX_PHOTO_SIZE || file.size === 0)) next.photos = "Vérifiez les photos : JPG, PNG ou WebP, 5 Mo maximum chacune, dix photos et 15 Mo au total."
                 if (!nom.trim()) next.nom = "Indiquez votre nom.";
                 if (telephone.replace(/\D/g, "").length < 10 || telephone.replace(/\D/g, "").length > 15)
                   next.telephone = "Indiquez un numéro de téléphone valide.";
@@ -361,9 +369,9 @@ function ContactDevisTunnel() {
                 </div>
                 <div className="sm:col-span-2">
                   <Field label="Photos de votre terrain (facultatif)">
-                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={choisirPhotos} disabled={photos.length >= 3 || envoi} className={inputClass} />
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={choisirPhotos} disabled={photos.length >= MAX_PHOTOS || envoi} className={inputClass} />
                   </Field>
-                  <p className="mt-1 text-xs text-[#647064]">Ajoutez jusqu'à 3 photos (JPG, PNG ou WebP, 5 Mo maximum chacune). Cela nous aidera à mieux comprendre votre besoin.</p>
+                  <p className="mt-1 text-xs text-[#647064]">Ajoutez jusqu'à 10 photos (JPG, PNG ou WebP, 5 Mo maximum chacune, 15 Mo au total). Cela nous aidera à mieux comprendre votre besoin.</p>
                   {photos.length > 0 && <ul className="mt-3 space-y-2">{photos.map((photo, index) => <li key={photo.name + index} className="flex items-center justify-between gap-3 rounded-lg border border-[#D8D5CA] px-3 py-2 text-sm"><span className="min-w-0 truncate">{photo.name} · {(photo.size / 1024 / 1024).toFixed(1)} Mo</span><button type="button" onClick={() => retirerPhoto(index)} disabled={envoi} className="shrink-0 font-semibold text-[#8F3024] underline">Retirer</button></li>)}</ul>}
                   {erreurPhotos && <p role="alert" className="mt-2 text-xs text-[#B84333]">{erreurPhotos}</p>}
                   {erreurs.photos && <p role="alert" className="mt-2 text-xs text-[#B84333]">{erreurs.photos}</p>}

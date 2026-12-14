@@ -23,7 +23,7 @@ export const envoyerDevis = createServerFn({ method: "POST" })
       _prestation_confirmee: data.prestationConfirmee,
       _caracteristiques: data.caracteristiques,
       _estimation: estimate,
-      _photo_paths: data.photoPaths,
+      _photo_paths: [],
     });
 
     if (error) {
@@ -34,8 +34,14 @@ export const envoyerDevis = createServerFn({ method: "POST" })
     const estimation = savedEstimate.success ? savedEstimate.data : manualEstimation("Cette demande existante ne contient pas d’estimation enregistrée.");
 
     try {
+      const attachments = data.photos.map((photo) => {
+        const content = Buffer.from(photo.contentBase64, "base64");
+        if (content.byteLength !== photo.size) throw new Error("Une photo est invalide ou incomplète.");
+        return { filename: photo.filename, content, content_type: photo.contentType };
+      });
       const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
       await sendTemplateEmail("nouveau-devis", "cblondel26@gmail.com", {
+        attachments,
         templateData: {
           nom: data.nom,
           email: data.email,
