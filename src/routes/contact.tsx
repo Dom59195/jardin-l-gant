@@ -10,6 +10,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   ArrowLeft,
   ArrowRight,
@@ -88,7 +89,9 @@ const PRESTATIONS = [
 const inputClass =
   "mt-2 w-full rounded-lg border border-[#D8D5CA] bg-[#FFFDF8] px-3.5 py-3 text-base text-[#0B2B1C] outline-none transition placeholder:text-[#778076] focus:border-[#0B2B1C] focus:ring-1 focus:ring-[#0B2B1C]";
 
-type Erreurs = { prestations?: string; nom?: string; telephone?: string; email?: string; message?: string };
+type Erreurs = { prestations?: string; nom?: string; telephone?: string; email?: string; message?: string; photos?: string };
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function Field({
   label,
@@ -122,6 +125,9 @@ function ContactDevisTunnel() {
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [erreurServeur, setErreurServeur] = useState("");
   const [requestId, setRequestId] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [uploadedPhotoPaths, setUploadedPhotoPaths] = useState<string[]>([]);
+  const [erreurPhotos, setErreurPhotos] = useState("");
   const options = Route.useLoaderData().estimationOptions;
   const envoyerFn = useServerFn(envoyerDevis);
   const submission = useMutation({ mutationFn: envoyerFn });
@@ -129,16 +135,47 @@ function ContactDevisTunnel() {
   const prestationsAvecEstimation = prestations.filter((service) => estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]));
   const togglePrestation = (id: string) => setPrestations((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
 
+  function choisirPhotos(event: ChangeEvent<HTMLInputElement>) {
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (selected.length + photos.length > 3) { setErreurPhotos("Vous pouvez joindre trois photos maximum."); return; }
+    const invalid = selected.find((file) => !PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_SIZE || file.size === 0);
+    if (invalid) { setErreurPhotos("Formats acceptés : JPG, PNG ou WebP, 5 Mo maximum par photo."); return; }
+    setErreurPhotos("");
+    setPhotos((current) => [...current, ...selected]);
+    setUploadedPhotoPaths([]);
+  }
+
+  function retirerPhoto(index: number) {
+    setPhotos((current) => current.filter((_, i) => i !== index));
+    setUploadedPhotoPaths([]);
+  }
+
+  async function envoyerPhotos(id: string) {
+    if (uploadedPhotoPaths.length === photos.length) return uploadedPhotoPaths;
+    const paths: string[] = [];
+    for (const file of photos) {
+      const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+      const path = id + "/" + crypto.randomUUID() + "." + extension;
+      const { error } = await supabase.storage.from("devis-photos").upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw new Error("Impossible d'envoyer les photos. Réessayez ou retirez les photos pour envoyer votre demande.");
+      paths.push(path);
+    }
+    setUploadedPhotoPaths(paths);
+    return paths;
+  }
+
   async function validerDevis() {
     setErreurServeur("");
     const id = requestId ?? crypto.randomUUID();
     setRequestId(id);
     const caracteristiques = { ...chantier, travaux: Object.fromEntries(Object.entries(chantier.travaux).filter(([service]) => prestations.includes(service))) };
     try {
+      const photoPaths = await envoyerPhotos(id);
       const response = await submission.mutateAsync({ data: {
         id, nom: nom.trim(), email: email.trim(), telephone: telephone.trim(),
         message: assemblerMessageDevis(ville, message) || "Demande de devis via formulaire",
-        prestations, prestationConfirmee: "", website: "", caracteristiques,
+        prestations, prestationConfirmee: "", website: "", caracteristiques, photoPaths,
       } });
       setSavedEstimate(prestationsAvecEstimation.length > 0 ? response.estimation : null);
       setRecapSent(response.recapSent);
@@ -218,6 +255,7 @@ function ContactDevisTunnel() {
                 e.preventDefault();
                 const next: Erreurs = {};
                 if (!prestations.length) next.prestations = "Sélectionnez au moins une prestation.";
+                if (photos.length > 3 || photos.some((file) => !PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_SIZE || file.size === 0)) next.photos = "Vérifiez les photos : JPG, PNG ou WebP, 5 Mo maximum chacune et trois au total.";
                 if (!nom.trim()) next.nom = "Indiquez votre nom.";
                 if (telephone.replace(/\D/g, "").length < 10 || telephone.replace(/\D/g, "").length > 15)
                   next.telephone = "Indiquez un numéro de téléphone valide.";
@@ -320,6 +358,15 @@ function ContactDevisTunnel() {
                     <input type="email" maxLength={255} autoComplete="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
                   </Field>
                   {erreurs.email && <p role="alert" className="mt-1 text-xs text-[#B84333]">{erreurs.email}</p>}
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="Photos de votre terrain (facultatif)">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={choisirPhotos} disabled={photos.length >= 3 || envoi} className={inputClass} />
+                  </Field>
+                  <p className="mt-1 text-xs text-[#647064]">Ajoutez jusqu'à 3 photos (JPG, PNG ou WebP, 5 Mo maximum chacune). Cela nous aidera à mieux comprendre votre besoin.</p>
+                  {photos.length > 0 && <ul className="mt-3 space-y-2">{photos.map((photo, index) => <li key={photo.name + index} className="flex items-center justify-between gap-3 rounded-lg border border-[#D8D5CA] px-3 py-2 text-sm"><span className="min-w-0 truncate">{photo.name} · {(photo.size / 1024 / 1024).toFixed(1)} Mo</span><button type="button" onClick={() => retirerPhoto(index)} disabled={envoi} className="shrink-0 font-semibold text-[#8F3024] underline">Retirer</button></li>)}</ul>}
+                  {erreurPhotos && <p role="alert" className="mt-2 text-xs text-[#B84333]">{erreurPhotos}</p>}
+                  {erreurs.photos && <p role="alert" className="mt-2 text-xs text-[#B84333]">{erreurs.photos}</p>}
                 </div>
                 <div className="sm:col-span-2">
                   <Field label="Votre message">
