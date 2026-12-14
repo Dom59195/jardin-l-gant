@@ -15,6 +15,15 @@ describe("Estimation indicative sourcée", () => {
     const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
     expect(calculate(input)).toMatchObject({ status: "estimated", min: 80, max: 180 });
   });
+  it("haie de grande longueur : aucune limite de longueur ne bloque le calcul", () => {
+    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 250, height: 1.5, nature: "", state: "" as const } } } };
+    expect(calculate(input)).toMatchObject({ status: "estimated", min: 1000, max: 2250 });
+  });
+  it("entretien annuel, plantation et aménagement restent en étude personnalisée", () => {
+    for (const service of ["Entretien annuel", "Plantation", "Aménagement", "Autre"] as const) {
+      expect(calculate({ ...tonteRequest, prestations: [service] }).status).toBe("manual");
+    }
+  });
   it("plusieurs prestations : somme distincte, déplacement une seule fois", () => {
     const input = { ...tonteRequest, prestations: ["Tonte" as const, "Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { ...tonteRequest.caracteristiques.travaux, "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
     expect(calculate(input, { ...estimationFixture, travelMin: 10, travelMax: 20 })).toMatchObject({ min: 165, max: 350 });
