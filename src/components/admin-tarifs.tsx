@@ -45,7 +45,6 @@ export function AdminTarifs() {
         <div className="grid gap-4 sm:grid-cols-2">{([
           ["min", "Prix unitaire minimum (€ TTC)"], ["max", "Prix unitaire maximum (€ TTC)"],
           ["minimumMin", "Minimum d’intervention bas (€ TTC)"], ["minimumMax", "Minimum d’intervention haut (€ TTC)"],
-          ["minQuantity", "Quantité minimale (en dessous : étude personnalisée)"],
           ["maxHeight", "Hauteur maximale exclue (m, 0 = sans limite)"],
           ["wasteMin", "Supplément évacuation minimum (€ TTC)"], ["wasteMax", "Supplément évacuation maximum (€ TTC)"],
         ] as const).map(([key, label]) => <label key={key} className="block text-sm">{label}<input type="number" min="0" step="any" className={inputClass} value={r[key]} onChange={(e) => rulePatch(r.service, { [key]: e.target.value === "" ? 0 : Number(e.target.value) })} /></label>)}</div>
