@@ -9,9 +9,10 @@ export const envoyerDevis = createServerFn({ method: "POST" })
     if (data.website) throw new Error("Demande refusée.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const request = estimationRequestSchema.safeParse(data);
+    const prestationsEstimables = data.prestations.filter((service) => estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]));
+    const request = estimationRequestSchema.safeParse({ ...data, prestations: prestationsEstimables });
     const { estimerChantier } = await import("./estimation.server");
-    const estimate = request.success ? await estimerChantier(request.data) : manualEstimation("Informations insuffisantes pour une estimation ; étude personnalisée nécessaire.");
+    const estimate = prestationsEstimables.length > 0 && request.success ? await estimerChantier(request.data) : manualEstimation("Demande de devis sans estimation automatique ; étude personnalisée nécessaire.");
     const { data: saved, error } = await supabaseAdmin.rpc("submit_quote_estimated", {
       _id: data.id,
       _nom: data.nom,
