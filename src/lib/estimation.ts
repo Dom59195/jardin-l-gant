@@ -10,7 +10,6 @@ export const estimationRuleSchema = z.object({
   service: z.enum(estimationServices),
   unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]),
   min: money, max: money, minimumMin: money, minimumMax: money,
-  maxQuantity: z.number().finite().min(0),
   minQuantity: z.number().finite().min(0).max(1000000).default(0),
   maxHeight: z.number().finite().min(0).max(20),
   wasteIncluded: z.boolean(), wasteMin: money, wasteMax: money,
@@ -21,7 +20,6 @@ export const estimationRuleSchema = z.object({
     if (r[a] > r[b]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [b], message: "Le maximum doit être au moins égal au minimum." });
   }
   if (!r.manual && r.min <= 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["min"], message: "Un calcul actif nécessite un prix positif." });
-  if (r.maxQuantity > 0 && r.minQuantity > r.maxQuantity) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["maxQuantity"], message: "Les limites de quantité sont incohérentes." });
 });
 export const estimationConfigSchema = z.object({
   enabled: z.boolean(), basis: z.enum(["reperes-france", "tarifs-entreprise"]),
