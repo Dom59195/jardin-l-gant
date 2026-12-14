@@ -42,10 +42,13 @@ describe("Estimation indicative sourcée", () => {
   it("aménagement : aucun forfait inventé", () => {
     expect(calculate({ ...tonteRequest, prestations: ["Aménagement"] })).toMatchObject({ status: "manual", min: null });
   });
-  it("une prestation inconnue ou manuelle ne produit pas un faux total partiel", () => {
+  it("tonte + autre prestation : chiffre la tonte et laisse l’autre en étude", () => {
     const result = calculate({ ...tonteRequest, prestations: ["Tonte", "Autre"] });
-    expect(result.status).toBe("manual");
-    expect(result.lines.every((l) => l.min === null && l.max === null)).toBe(true);
+    expect(result).toMatchObject({ status: "estimated", min: 75, max: 150 });
+    expect(result.lines).toEqual(expect.arrayContaining([
+      expect.objectContaining({ label: "Tonte", min: 75, max: 150 }),
+      expect.objectContaining({ label: "Autre", min: null, max: null }),
+    ]));
   });
   it("coordonnées incomplètes : demande d’estimation refusée", () => {
     expect(estimationRequestSchema.safeParse({ ...tonteRequest, nom: "" }).success).toBe(false);
