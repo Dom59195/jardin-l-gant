@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const estimationServices = ["Tonte", "Taille de haies", "Débroussaillage", "Entretien annuel", "Plantation", "Aménagement"] as const;
+export const estimationAutomatiqueServices = ["Tonte", "Débroussaillage", "Taille de haies"] as const;
 export type EstimationService = (typeof estimationServices)[number] | "Autre";
 export function isEstimationService(v: string): v is EstimationService { return v === "Autre" || estimationServices.some((s) => s === v); }
 export const estimationUnits = { m2: "m²", ml: "mètres linéaires", heure: "heures", unite: "végétaux", forfait: "forfait" } as const;
@@ -9,8 +10,6 @@ export const estimationRuleSchema = z.object({
   service: z.enum(estimationServices),
   unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]),
   min: money, max: money, minimumMin: money, minimumMax: money,
-  maxQuantity: z.number().finite().min(0).max(1000000),
-  minQuantity: z.number().finite().min(0).max(1000000).default(0),
   maxHeight: z.number().finite().min(0).max(20),
   wasteIncluded: z.boolean(), wasteMin: money, wasteMax: money,
   manual: z.boolean(), scope: z.string().max(500),
@@ -20,7 +19,6 @@ export const estimationRuleSchema = z.object({
     if (r[a] > r[b]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [b], message: "Le maximum doit être au moins égal au minimum." });
   }
   if (!r.manual && r.min <= 0) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["min"], message: "Un calcul actif nécessite un prix positif." });
-  if (r.maxQuantity > 0 && r.minQuantity > r.maxQuantity) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["maxQuantity"], message: "Les limites de quantité sont incohérentes." });
 });
 export const estimationConfigSchema = z.object({
   enabled: z.boolean(), basis: z.enum(["reperes-france", "tarifs-entreprise"]),
@@ -35,7 +33,7 @@ export type EstimationRule = z.infer<typeof estimationRuleSchema>;
 
 export const chantierSchema = z.object({
   travaux: z.record(z.enum([...estimationServices, "Autre"]), z.object({
-    quantity: z.number().finite().min(0).max(1000000).optional(),
+    quantity: z.number().finite().min(0).optional(),
     height: z.number().finite().min(0).max(20).optional(),
     unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]).optional(),
     nature: z.string().trim().max(300).default(""),
@@ -78,12 +76,11 @@ export function calculerEstimation(input: EstimationRequest, config: EstimationC
     const rule = config.rules.find((r) => r.service === service);
     const work = ch.travaux[service];
     let reason = "";
-    if (!rule || rule.manual) reason = "La nature et les conditions de ces travaux nécessitent une étude personnalisée.";
+    if (!estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number])) reason = "Cette prestation est traitée sur devis personnalisé, sans estimation automatique.";
+    else if (!rule || rule.manual) reason = "La nature et les conditions de ces travaux nécessitent une étude personnalisée.";
     else if (work?.unit && work.unit !== rule.unit) reason = "Les paramètres de cette prestation ont changé ; rechargez le formulaire pour vérifier l’unité.";
     else if (!work || (rule.unit !== "forfait" && (!work.quantity || work.quantity <= 0))) reason = "Précisez la quantité ou la surface concernée.";
     else if (rule.unit === "forfait" && !work.nature) reason = "Précisez la nature du projet.";
-    else if (rule.minQuantity > 0 && (work.quantity ?? 0) < rule.minQuantity) reason = "Cette petite intervention nécessite un chiffrage personnalisé.";
-    else if (rule.maxQuantity > 0 && (work.quantity ?? 0) > rule.maxQuantity) reason = "Cette quantité dépasse les limites du simulateur.";
     else if (service === "Taille de haies" && (!work.height || (rule.maxHeight > 0 && work.height >= rule.maxHeight))) reason = "La hauteur doit être précisée et rester dans les limites configurées.";
     else if ((service === "Tonte" || service === "Débroussaillage") && work.state !== "courant") reason = "L’état de la végétation nécessite des précisions ou une étude sur place.";
     else if (ch.access !== "simple") reason = "Précisez l’accès ; un terrain difficile nécessite une étude personnalisée.";
@@ -98,10 +95,11 @@ export function calculerEstimation(input: EstimationRequest, config: EstimationC
   }
   if (!config.travelIncluded && config.travelMax === 0) exclusions.add("Déplacement non chiffré : à confirmer dans le devis définitif.");
   if (ch.frequency === "regulier" || input.prestations.includes("Entretien annuel")) exclusions.add("Montants par intervention, pas un prix annuel ; fréquence à confirmer.");
-  const manual = lines.some((l) => l.min === null);
-  if (manual) return { status: "manual", min: null, max: null, lines: lines.map((l) => ({ ...l, min: null, max: null })), basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
+  const pricedLines = lines.filter((line) => line.min !== null && line.max !== null);
+  if (pricedLines.length === 0) return { status: "manual", min: null, max: null, lines, basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
   if (!config.travelIncluded && config.travelMax > 0) lines.push({ label: "Déplacement", min: config.travelMin, max: config.travelMax, reason: "Ajouté une seule fois pour la demande." });
-  return { status: "estimated", min: amount(lines.reduce((s, l) => s + cents(l.min ?? 0), 0)), max: amount(lines.reduce((s, l) => s + cents(l.max ?? 0), 0)), lines, basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
+  const totalLines = lines.filter((line) => line.min !== null && line.max !== null);
+  return { status: "estimated", min: amount(totalLines.reduce((s, l) => s + cents(l.min ?? 0), 0)), max: amount(totalLines.reduce((s, l) => s + cents(l.max ?? 0), 0)), lines, basis: config.basis, exclusions: [...exclusions], rulesUpdatedAt: updatedAt };
 }
 const euroFormatter = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 export const estimationEuros = (n: number) => euroFormatter.format(n);
