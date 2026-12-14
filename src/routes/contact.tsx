@@ -225,7 +225,7 @@ function ContactDevisTunnel() {
                   next.message = "Message trop long (900 caractères maximum).";
                 else if (!messageDevisSchema.safeParse(assemblerMessageDevis(ville, message)).success)
                   next.message = "Le message et la commune sont trop longs ensemble (1 000 caractères maximum).";
-                if (!chantierSchema.safeParse(chantier).success) next.message = "Vérifiez les quantités du chantier : utilisez des nombres positifs dans les limites indiquées.";
+                if (!chantierSchema.safeParse(chantier).success) next.message = "Vérifiez les quantités du chantier : utilisez des nombres positifs.";
                 setErreurs(next);
                 if (!Object.keys(next).length) void validerDevis();
               }}
