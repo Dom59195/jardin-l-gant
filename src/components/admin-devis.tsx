@@ -12,6 +12,7 @@ export function AdminDevis() {
   const [devis, setDevis] = useState<Devis[]>([]);
   const [erreur, setErreur] = useState("");
   const [loading, setLoading] = useState(true);
+  const [photosSignees, setPhotosSignees] = useState<Record<string, string>>({});
   async function charger() {
     setLoading(true);
     setErreur("");
@@ -23,7 +24,16 @@ export function AdminDevis() {
     }
     const { data, error } = await supabase.from("contact_submissions").select("*").order("created_at", { ascending: false });
     if (error) setErreur("Impossible de charger les demandes.");
-    else setDevis(data ?? []);
+    else {
+      const demandes = data ?? [];
+      setDevis(demandes);
+      const paths = demandes.flatMap((demande) => demande.photo_paths ?? []);
+      if (paths.length) {
+        const { data: signed, error: signedError } = await supabase.storage.from("devis-photos").createSignedUrls(paths, 3600);
+        if (signedError) setPhotosSignees({});
+        else setPhotosSignees(Object.fromEntries((signed ?? []).filter((item) => item.path && item.signedUrl).map((item) => [item.path, item.signedUrl])));
+      } else setPhotosSignees({});
+    }
     setLoading(false);
   }
   useEffect(() => { void charger(); }, []);
@@ -42,6 +52,7 @@ export function AdminDevis() {
             {d.prestations.length > 0 && <p className="mt-3 text-sm text-moss">{d.prestations.join(" · ")}</p>}
             {d.prestation_confirmee && <p className="mt-2 text-sm text-muted-foreground">Prestation confirmée : {d.prestation_confirmee}</p>}
             <p className="mt-3 whitespace-pre-wrap break-words text-foreground">{d.message}</p>
+            {d.photo_paths?.length > 0 && <div className="mt-4"><p className="mb-2 text-sm font-semibold text-primary">Photos du terrain ({d.photo_paths.length})</p><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{d.photo_paths.map((path) => photosSignees[path] ? <a key={path} href={photosSignees[path]} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border"><img src={photosSignees[path]} alt="Photo du terrain envoyée avec la demande" loading="lazy" className="aspect-[4/3] w-full object-cover" /><span className="block p-2 text-center text-xs text-moss underline">Ouvrir en grand</span></a> : <p key={path} className="text-xs text-muted-foreground">Photo non disponible</p>)}</div></div>}
             <DevisEstimation devis={d} />
           </article>)}
         </div>

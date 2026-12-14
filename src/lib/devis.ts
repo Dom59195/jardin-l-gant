@@ -21,6 +21,7 @@ export const devisSchema = z.object({
   prestationConfirmee: z.string().trim().max(200).default(""),
   website: z.string().max(200).default(""),
   caracteristiques: chantierSchema.default({}),
+  photoPaths: z.array(z.string().min(1).max(300)).max(3).default([]),
 });
 
 export type DevisPayload = z.infer<typeof devisSchema>;

@@ -23,6 +23,7 @@ export const envoyerDevis = createServerFn({ method: "POST" })
       _prestation_confirmee: data.prestationConfirmee,
       _caracteristiques: data.caracteristiques,
       _estimation: estimate,
+      _photo_paths: data.photoPaths,
     });
 
     if (error) {

@@ -84,6 +84,7 @@ export type Database = {
           nom: string
           prestation_confirmee: string
           prestations: string[]
+          photo_paths: string[]
           telephone: string
         }
         ComputedFields: never
@@ -97,6 +98,7 @@ export type Database = {
           nom: string
           prestation_confirmee?: string
           prestations?: string[]
+          photo_paths?: string[]
           telephone?: string
         }
         Update: {
@@ -109,6 +111,7 @@ export type Database = {
           nom?: string
           prestation_confirmee?: string
           prestations?: string[]
+          photo_paths?: string[]
           telephone?: string
         }
         Relationships: []
@@ -276,6 +279,7 @@ export type Database = {
           _prestation_confirmee: string
           _prestations: string[]
           _telephone: string
+          _photo_paths: string[]
         }
         Returns: Json
       }
