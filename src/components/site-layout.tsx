@@ -8,6 +8,7 @@ const nav = [
   { to: "/", label: "Accueil" },
   { to: "/prestations", label: "Prestations" },
   { to: "/projets", label: "Réalisations" },
+  { to: "/a-propos", label: "À propos" },
   { to: "/contact", label: "Contact / Devis" },
 ] as const;
 
@@ -167,7 +168,16 @@ export function SiteFooter() {
           className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs text-primary-foreground/80"
         >
           <Link to="/conseils" className="inline-flex min-h-11 items-center">
-            Conseils jardinage
+            Conseils
+          </Link>
+          <Link to="/" hash="faq" className="inline-flex min-h-11 items-center">
+            FAQ
+          </Link>
+          <Link to="/credit-impot" className="inline-flex min-h-11 items-center">
+            Crédit d’impôt
+          </Link>
+          <Link to="/mentions-legales" className="inline-flex min-h-11 items-center">
+            Mentions légales
           </Link>
         </nav>
 
@@ -221,12 +231,10 @@ export function SiteFooter() {
                   {n.label}
                 </Link>
               ))}
-              <Link
-                to="/conseils"
-                className="w-fit text-primary-foreground/75 hover:text-primary-foreground"
-              >
-                Conseils jardinage
-              </Link>
+              <Link to="/conseils" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Conseils</Link>
+              <Link to="/" hash="faq" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">FAQ</Link>
+              <Link to="/credit-impot" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Crédit d’impôt</Link>
+              <Link to="/mentions-legales" className="w-fit text-primary-foreground/75 hover:text-primary-foreground">Mentions légales</Link>
             </div>
           </div>
           <div>
@@ -266,6 +274,7 @@ export function SiteFooter() {
         {/* Mentions */}
         <div className="mt-12 flex flex-col gap-1.5 border-t border-primary-foreground/10 pt-6 text-xs text-primary-foreground/45 md:flex-row md:items-center md:justify-between">
           <span>© {new Date().getFullYear()} Blondel Jardin — SIREN 987 914 991</span>
+          <Link to="/mentions-legales" className="hover:text-primary-foreground">Mentions légales</Link>
         </div>
       </div>
     </footer>
