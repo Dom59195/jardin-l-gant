@@ -23,9 +23,9 @@ describe("Estimation indicative sourcée", () => {
     const input = { ...tonteRequest, prestations: ["Débroussaillage" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Débroussaillage": { quantity: 500, nature: "", state: "courant" as const } } } };
     expect(calculate(input)).toMatchObject({ min: 175, max: 400 });
   });
-  it("surface très importante : aucun prix extrapolé", () => {
+  it("surface importante : aucun plafond de quantité ne bloque le calcul", () => {
     const input = { ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 100000, state: "courant" as const, nature: "" } } } };
-    expect(calculate(input)).toMatchObject({ status: "manual", min: null, max: null });
+    expect(calculate(input)).toMatchObject({ status: "estimated", min: 25000, max: 50000 });
   });
   it("informations manquantes : étude personnalisée", () => {
     expect(calculate({ ...tonteRequest, caracteristiques: chantierSchema.parse({}) })).toMatchObject({ status: "manual", min: null, max: null });
@@ -67,7 +67,7 @@ describe("Estimation indicative sourcée", () => {
   });
   it("désactivation et valeurs invalides ne déclenchent aucun calcul", () => {
     expect(calculate(tonteRequest, { ...estimationFixture, enabled: false }).status).toBe("manual");
-    for (const quantity of [-1, Infinity, NaN, 1000001]) {
+    for (const quantity of [-1, Infinity, NaN]) {
       expect(estimationRequestSchema.safeParse({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity } } } }).success).toBe(false);
     }
   });
