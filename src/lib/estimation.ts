@@ -10,7 +10,6 @@ export const estimationRuleSchema = z.object({
   service: z.enum(estimationServices),
   unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]),
   min: money, max: money, minimumMin: money, minimumMax: money,
-  maxHeight: z.number().finite().min(0).max(20),
   wasteIncluded: z.boolean(), wasteMin: money, wasteMax: money,
   manual: z.boolean(), scope: z.string().max(500),
   source: z.string().max(1000).refine((v) => !v || /^https:\/\//.test(v), "Source HTTPS attendue"),
