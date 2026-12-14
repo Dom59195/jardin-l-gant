@@ -126,7 +126,8 @@ function ContactDevisTunnel() {
   const envoyerFn = useServerFn(envoyerDevis);
   const submission = useMutation({ mutationFn: envoyerFn });
   const envoi = submission.isPending;
-  const prestationsAvecEstimation = prestations.filter((service) => estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]));\n  const togglePrestation = (id: string) => setPrestations((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
+  const prestationsAvecEstimation = prestations.filter((service) => estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]));
+  const togglePrestation = (id: string) => setPrestations((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
 
   async function validerDevis() {
     setErreurServeur("");
