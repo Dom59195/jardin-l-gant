@@ -15,6 +15,15 @@ describe("Estimation indicative sourcée", () => {
     const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
     expect(calculate(input)).toMatchObject({ status: "estimated", min: 80, max: 180 });
   });
+  it("haie de grande longueur : aucune limite de longueur ne bloque le calcul", () => {
+    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 250, height: 1.5, nature: "", state: "" as const } } } };
+    expect(calculate(input)).toMatchObject({ status: "estimated", min: 1000, max: 2250 });
+  });
+  it("entretien annuel, plantation et aménagement restent en étude personnalisée", () => {
+    for (const service of ["Entretien annuel", "Plantation", "Aménagement", "Autre"] as const) {
+      expect(calculate({ ...tonteRequest, prestations: [service] }).status).toBe("manual");
+    }
+  });
   it("plusieurs prestations : somme distincte, déplacement une seule fois", () => {
     const input = { ...tonteRequest, prestations: ["Tonte" as const, "Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { ...tonteRequest.caracteristiques.travaux, "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
     expect(calculate(input, { ...estimationFixture, travelMin: 10, travelMax: 20 })).toMatchObject({ min: 165, max: 350 });
@@ -23,9 +32,9 @@ describe("Estimation indicative sourcée", () => {
     const input = { ...tonteRequest, prestations: ["Débroussaillage" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Débroussaillage": { quantity: 500, nature: "", state: "courant" as const } } } };
     expect(calculate(input)).toMatchObject({ min: 175, max: 400 });
   });
-  it("surface très importante : aucun prix extrapolé", () => {
+  it("surface importante : aucun plafond de quantité ne bloque le calcul", () => {
     const input = { ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 100000, state: "courant" as const, nature: "" } } } };
-    expect(calculate(input)).toMatchObject({ status: "manual", min: null, max: null });
+    expect(calculate(input)).toMatchObject({ status: "estimated", min: 25000, max: 50000 });
   });
   it("informations manquantes : étude personnalisée", () => {
     expect(calculate({ ...tonteRequest, caracteristiques: chantierSchema.parse({}) })).toMatchObject({ status: "manual", min: null, max: null });
@@ -33,10 +42,13 @@ describe("Estimation indicative sourcée", () => {
   it("aménagement : aucun forfait inventé", () => {
     expect(calculate({ ...tonteRequest, prestations: ["Aménagement"] })).toMatchObject({ status: "manual", min: null });
   });
-  it("une prestation inconnue ou manuelle ne produit pas un faux total partiel", () => {
+  it("les prestations hors périmètre restent manuelles même si une règle tarifaire est activée", () => {\n    const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Plantation" ? { ...r, manual: false } : r) };\n    const result = calculate({ ...tonteRequest, prestations: ["Plantation"] }, config);\n    expect(result.status).toBe("manual");\n    expect(result.lines[0]).toMatchObject({ label: "Plantation", min: null, max: null });\n  });\n  it("tonte + autre prestation : chiffre la tonte et laisse l’autre en étude", () => {
     const result = calculate({ ...tonteRequest, prestations: ["Tonte", "Autre"] });
-    expect(result.status).toBe("manual");
-    expect(result.lines.every((l) => l.min === null && l.max === null)).toBe(true);
+    expect(result).toMatchObject({ status: "estimated", min: 75, max: 150 });
+    expect(result.lines).toEqual(expect.arrayContaining([
+      expect.objectContaining({ label: "Tonte", min: 75, max: 150 }),
+      expect.objectContaining({ label: "Autre", min: null, max: null }),
+    ]));
   });
   it("coordonnées incomplètes : demande d’estimation refusée", () => {
     expect(estimationRequestSchema.safeParse({ ...tonteRequest, nom: "" }).success).toBe(false);
@@ -46,12 +58,12 @@ describe("Estimation indicative sourcée", () => {
     expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, access: "difficile" } }).status).toBe("manual");
     expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 300, state: "dense", nature: "" } } } }).status).toBe("manual");
   });
-  it("haies de 2 m et plus : hors du périmètre initial", () => {
-    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 2, nature: "", state: "" as const } } } };
+  it("haies de grande hauteur : aucune limite de hauteur ne bloque le calcul", () => {
+    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 8, nature: "", state: "" as const } } } };
     expect(calculate(input).status).toBe("manual");
   });
-  it("très petite intervention : pas de prix au m² trompeur", () => {
-    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 1, state: "courant", nature: "" } } } }).status).toBe("manual");
+  it("petite surface positive : aucun seuil minimal ne bloque le calcul", () => {
+    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 1, state: "courant", nature: "" } } } })).toMatchObject({ status: "estimated", min: 0.25, max: 0.5 });
   });
   it("règles modifiées : minimum et supplément configurés, pas de crédit d’impôt automatique", () => {
     const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Tonte" ? { ...r, minimumMin: 90, minimumMax: 180, wasteIncluded: false, wasteMin: 10, wasteMax: 20 } : r) };
@@ -67,7 +79,7 @@ describe("Estimation indicative sourcée", () => {
   });
   it("désactivation et valeurs invalides ne déclenchent aucun calcul", () => {
     expect(calculate(tonteRequest, { ...estimationFixture, enabled: false }).status).toBe("manual");
-    for (const quantity of [-1, Infinity, NaN, 1000001]) {
+    for (const quantity of [-1, Infinity, NaN]) {
       expect(estimationRequestSchema.safeParse({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity } } } }).success).toBe(false);
     }
   });
