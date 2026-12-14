@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { breadcrumbSchema, SITE_ORIGIN } from "@/lib/seo";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Leaf,
@@ -30,7 +29,7 @@ export const Route = createFileRoute("/a-propos")({
 function APropos() {
   const etapes = [
     { number: "01", title: "Échangeons", text: "Vous m’expliquez votre besoin, vos envies et les particularités de votre jardin." },
-    { number: "02", title: "Étudions le terrain", text: "Je définis la prestation en fonction de votre extérieur, de son état et du résultat attendu." },
+    { number: "02", title: "J’évalue votre terrain", text: "Je définis la prestation en fonction de votre extérieur, de son état et du résultat attendu." },
     { number: "03", title: "Recevez votre devis", text: "Je vous adresse une proposition claire avant toute intervention." },
     { number: "04", title: "Place à l’entretien", text: "Je réalise les travaux convenus en portant attention aux finitions et à la propreté du chantier." },
   ];
@@ -103,9 +102,8 @@ function APropos() {
                   <h3 className="mt-4 font-display text-2xl text-primary">{title}</h3>
                   <p className="mt-3 min-h-[3.5rem] text-sm leading-7 text-muted-foreground">{text}</p>
                   <Link to={href} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-moss">
-                    En savoir plus <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                    En savoir plus <ArrowRight className="size-4 transition-transform" />
                   </Link>
-                </div>
               </article>
             ))}
           </div>
