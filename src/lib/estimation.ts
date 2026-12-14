@@ -34,7 +34,7 @@ export type EstimationRule = z.infer<typeof estimationRuleSchema>;
 export const chantierSchema = z.object({
   travaux: z.record(z.enum([...estimationServices, "Autre"]), z.object({
     quantity: z.number().finite().min(0).optional(),
-    height: z.number().finite().min(0).max(20).optional(),
+    height: z.number().finite().min(0).optional(),
     unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]).optional(),
     nature: z.string().trim().max(300).default(""),
     state: z.enum(["", "courant", "dense"]).default(""),
@@ -81,7 +81,7 @@ export function calculerEstimation(input: EstimationRequest, config: EstimationC
     else if (work?.unit && work.unit !== rule.unit) reason = "Les paramètres de cette prestation ont changé ; rechargez le formulaire pour vérifier l’unité.";
     else if (!work || (rule.unit !== "forfait" && (!work.quantity || work.quantity <= 0))) reason = "Précisez la quantité ou la surface concernée.";
     else if (rule.unit === "forfait" && !work.nature) reason = "Précisez la nature du projet.";
-    else if (service === "Taille de haies" && (!work.height || (rule.maxHeight > 0 && work.height >= rule.maxHeight))) reason = "La hauteur doit être précisée et rester dans les limites configurées.";
+    else if (service === "Taille de haies" && (!work.height || work.height <= 0)) reason = "La hauteur doit être précisée.";
     else if ((service === "Tonte" || service === "Débroussaillage") && work.state !== "courant") reason = "L’état de la végétation nécessite des précisions ou une étude sur place.";
     else if (ch.access !== "simple") reason = "Précisez l’accès ; un terrain difficile nécessite une étude personnalisée.";
     else if (!ch.waste) reason = "Précisez si une évacuation des déchets est souhaitée.";
