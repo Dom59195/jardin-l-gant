@@ -19,7 +19,7 @@ export function AdminAvisClients() {
 
   async function charger() {
     setLoading(true); setError("");
-    const { data, error } = await supabase.from("clients_avis").select("*").order("created_at", { ascending: false });
+    const { data, error } = await (supabase as any).from("clients_avis").select("*").order("created_at", { ascending: false });
     if (error) setError("Impossible de charger les clients. Vérifiez que la migration SQL a été appliquée.");
     else setClients((data ?? []) as ClientAvis[]);
     setLoading(false);
@@ -28,7 +28,7 @@ export function AdminAvisClients() {
 
   async function ajouter(e: FormEvent) {
     e.preventDefault(); setSaving(true); setError(""); setSuccess("");
-    const { error } = await supabase.from("clients_avis").insert({ nom: nom.trim(), email: email.trim().toLowerCase() });
+    const { error } = await (supabase as any).from("clients_avis").insert({ nom: nom.trim(), email: email.trim().toLowerCase() });
     if (error) setError("Impossible d'ajouter ce client : " + error.message);
     else { setNom(""); setEmail(""); setSuccess("Client ajouté."); await charger(); }
     setSaving(false);
