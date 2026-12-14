@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const estimationServices = ["Tonte", "Taille de haies", "Débroussaillage", "Entretien annuel", "Plantation", "Aménagement"] as const;
+export const estimationAutomatiqueServices = ["Tonte", "Débroussaillage", "Taille de haies"] as const;
 export type EstimationService = (typeof estimationServices)[number] | "Autre";
 export function isEstimationService(v: string): v is EstimationService { return v === "Autre" || estimationServices.some((s) => s === v); }
 export const estimationUnits = { m2: "m²", ml: "mètres linéaires", heure: "heures", unite: "végétaux", forfait: "forfait" } as const;
@@ -9,7 +10,7 @@ export const estimationRuleSchema = z.object({
   service: z.enum(estimationServices),
   unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]),
   min: money, max: money, minimumMin: money, minimumMax: money,
-  maxQuantity: z.number().finite().min(0).max(1000000),
+  maxQuantity: z.number().finite().min(0),
   minQuantity: z.number().finite().min(0).max(1000000).default(0),
   maxHeight: z.number().finite().min(0).max(20),
   wasteIncluded: z.boolean(), wasteMin: money, wasteMax: money,
@@ -35,7 +36,7 @@ export type EstimationRule = z.infer<typeof estimationRuleSchema>;
 
 export const chantierSchema = z.object({
   travaux: z.record(z.enum([...estimationServices, "Autre"]), z.object({
-    quantity: z.number().finite().min(0).max(1000000).optional(),
+    quantity: z.number().finite().min(0).optional(),
     height: z.number().finite().min(0).max(20).optional(),
     unit: z.enum(["m2", "ml", "heure", "unite", "forfait"]).optional(),
     nature: z.string().trim().max(300).default(""),
@@ -71,6 +72,7 @@ export function manualEstimation(reason: string): EstimationResult {
 // Shared pure arithmetic, always invoked with database rules on the server.
 export function calculerEstimation(input: EstimationRequest, config: EstimationConfig, updatedAt: string): EstimationResult {
   if (!config.enabled) return manualEstimation("Le simulateur est désactivé. Blondel Jardin étudiera votre demande.");
+  if (input.prestations.some((service) => !estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]))) return manualEstimation("Cette prestation nécessite une étude personnalisée. Aucun calcul automatique n’est proposé pour cette demande.");
   const ch = input.caracteristiques;
   const lines: EstimationResult["lines"] = [];
   const exclusions = new Set<string>();
@@ -83,7 +85,6 @@ export function calculerEstimation(input: EstimationRequest, config: EstimationC
     else if (!work || (rule.unit !== "forfait" && (!work.quantity || work.quantity <= 0))) reason = "Précisez la quantité ou la surface concernée.";
     else if (rule.unit === "forfait" && !work.nature) reason = "Précisez la nature du projet.";
     else if (rule.minQuantity > 0 && (work.quantity ?? 0) < rule.minQuantity) reason = "Cette petite intervention nécessite un chiffrage personnalisé.";
-    else if (rule.maxQuantity > 0 && (work.quantity ?? 0) > rule.maxQuantity) reason = "Cette quantité dépasse les limites du simulateur.";
     else if (service === "Taille de haies" && (!work.height || (rule.maxHeight > 0 && work.height >= rule.maxHeight))) reason = "La hauteur doit être précisée et rester dans les limites configurées.";
     else if ((service === "Tonte" || service === "Débroussaillage") && work.state !== "courant") reason = "L’état de la végétation nécessite des précisions ou une étude sur place.";
     else if (ch.access !== "simple") reason = "Précisez l’accès ; un terrain difficile nécessite une étude personnalisée.";
