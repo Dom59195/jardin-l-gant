@@ -10,9 +10,9 @@ export function ChantierFields({ prestations, options, value, onChange }: { pres
     onChange({ ...value, travaux: { ...value.travaux, [service]: { nature: "", state: "", ...value.travaux[service], ...patch } } });
   }
   return <fieldset className="mt-6 space-y-4 rounded-2xl border border-border bg-muted/40 p-4">
-    <legend className="px-1 text-sm font-semibold text-primary">Votre chantier · pour une estimation</legend>
+    <legend className="px-1 text-sm font-semibold text-primary">Votre chantier · précisions pour le devis</legend>
     <p className="text-xs leading-5 text-muted-foreground">Renseignez ce que vous connaissez. Les informations manquantes n’empêchent pas l’envoi de votre demande.</p>
-    {prestations.filter(isEstimationService).filter((service) => estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number])).map((service) => {
+    {prestations.filter(isEstimationService).map((service) => {
       const option = options.find((r) => r.service === service);
       const v = value.travaux[service];
       return <div key={service} className="space-y-3">
