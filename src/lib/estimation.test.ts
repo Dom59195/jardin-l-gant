@@ -58,8 +58,8 @@ describe("Estimation indicative sourcée", () => {
     expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, access: "difficile" } }).status).toBe("manual");
     expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 300, state: "dense", nature: "" } } } }).status).toBe("manual");
   });
-  it("haies de 2 m et plus : hors du périmètre initial", () => {
-    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 2, nature: "", state: "" as const } } } };
+  it("haies de grande hauteur : aucune limite de hauteur ne bloque le calcul", () => {
+    const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 8, nature: "", state: "" as const } } } };
     expect(calculate(input).status).toBe("manual");
   });
   it("petite surface positive : aucun seuil minimal ne bloque le calcul", () => {
