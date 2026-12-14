@@ -1,7 +1,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { devisSchema } from "./devis";
-import { estimationRequestSchema, estimationResultSchema, estimationSummary, chantierSummary, manualEstimation } from "./estimation";
+import { estimationRequestSchema, estimationResultSchema, estimationSummary, chantierSummary, manualEstimation, estimationAutomatiqueServices } from "./estimation";
 
 export const envoyerDevis = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => devisSchema.parse(input))
