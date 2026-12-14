@@ -111,6 +111,7 @@ export type Database = {
           nom?: string
           prestation_confirmee?: string
           prestations?: string[]
+          photo_paths?: string[]
           telephone?: string
         }
         Relationships: []
