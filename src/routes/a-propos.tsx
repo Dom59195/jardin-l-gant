@@ -4,7 +4,6 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Check,
   Leaf,
   MapPin,
   Scissors,
@@ -130,7 +129,7 @@ function APropos() {
           <h2 className="mt-4 max-w-xl font-display text-4xl leading-tight text-primary sm:text-5xl">Un accompagnement simple, du premier échange au jardin terminé.</h2>
           <p className="mt-5 max-w-xl leading-8 text-muted-foreground">Nous prenons le temps de comprendre votre demande pour définir une intervention adaptée et vous permettre d’avancer sereinement.</p>
           <div className="mt-9 space-y-0">
-            {etapes.map((etape, index) => (
+            {etapes.map((etape) => (
               <div key={etape.number} className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-border py-5">
                 <span className="font-display text-2xl text-moss">{etape.number}</span>
                 <div>
