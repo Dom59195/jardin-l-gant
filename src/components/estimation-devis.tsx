@@ -21,7 +21,7 @@ export function ChantierFields({ prestations, options, value, onChange }: { pres
           <input type="number" min="0" step={option.unit === "unite" ? "1" : "any"} inputMode="decimal" className={fieldClass} value={v?.quantity ?? ""} onChange={(e) => work(service, { unit: option.unit, quantity: e.target.value === "" ? undefined : Number(e.target.value) })} />
         </label>}
         {service === "Taille de haies" && <label className="block text-sm text-primary">Hauteur de la haie (m)
-          <input type="number" min="0" max="20" step="any" inputMode="decimal" className={fieldClass} value={v?.height ?? ""} onChange={(e) => work(service, { height: e.target.value === "" ? undefined : Number(e.target.value) })} />
+          <input type="number" min="0" step="any" inputMode="decimal" className={fieldClass} value={v?.height ?? ""} onChange={(e) => work(service, { height: e.target.value === "" ? undefined : Number(e.target.value) })} />
         </label>}
         {(service === "Tonte" || service === "Débroussaillage") && <label className="block text-sm text-primary">{service} — état de la végétation
           <select className={fieldClass} value={v?.state ?? ""} onChange={(e) => work(service, { state: e.target.value as "" | "courant" | "dense" })}>
