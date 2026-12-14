@@ -8,7 +8,6 @@ export const estimationFixture = estimationConfigSchema.parse({
     min: service === "Tonte" ? 0.25 : service === "Taille de haies" ? 4 : service === "Débroussaillage" ? 0.35 : service === "Entretien annuel" ? 35 : service === "Plantation" ? 15 : 0,
     max: service === "Tonte" ? 0.5 : service === "Taille de haies" ? 9 : service === "Débroussaillage" ? 0.8 : service === "Entretien annuel" ? 55 : service === "Plantation" ? 60 : 0,
     minimumMin: 0, minimumMax: 0,
-    maxHeight: service === "Taille de haies" ? 2 : 0,
     wasteIncluded: ["Tonte", "Taille de haies", "Débroussaillage"].includes(service), wasteMin: 0, wasteMax: 0,
     manual: ["Entretien annuel", "Plantation", "Aménagement"].includes(service), scope: "Repère français par intervention.", source: "",
   })),
