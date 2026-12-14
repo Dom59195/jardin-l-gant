@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 const photos = {
-  hero: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=2000&q=85",
+  portrait: "/images/portrait-blondel-jardin.jpg",
   lawn: "https://images.pexels.com/photos/6728925/pexels-photo-6728925.jpeg?auto=compress&dpr=1&h=1200&w=1600",
   hedge: "https://images.pexels.com/photos/24595769/pexels-photo-24595769/free-photo-of-man-cutting-a-hedge-with-a-trimmer-in-the-garden.jpeg?auto=compress&dpr=1&h=1200&w=1600",
   planting: "https://images.pexels.com/photos/7728082/pexels-photo-7728082.jpeg?auto=compress&dpr=1&h=1200&w=1600",
@@ -50,28 +50,37 @@ function APropos() {
 
   return (
     <main>
-      <section className="relative isolate min-h-[620px] overflow-hidden bg-forest text-white sm:min-h-[680px]">
-        <img src={photos.hero} alt="Jardin verdoyant et végétation" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#10251d]/90 via-[#10251d]/65 to-[#10251d]/15" />
-        <div className="mx-auto flex min-h-[620px] max-w-7xl items-end px-6 pb-16 pt-28 sm:min-h-[680px] sm:pb-24">
-          <div className="max-w-3xl">
-            <p className="eyebrow text-white/75">Blondel Jardin · Hérin & Valenciennois</p>
-            <h1 className="mt-5 font-display text-5xl leading-[1.05] sm:text-6xl md:text-7xl">
-              Le soin du jardin,<br /><em className="text-[#d5dfc9]">dans chaque détail.</em>
+      <section className="bg-[#f8f7f2]">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 pb-16 pt-28 sm:gap-14 sm:pb-24 md:grid-cols-[0.9fr_1.1fr]">
+          <div className="overflow-hidden rounded-[2rem] border-[8px] border-white shadow-xl">
+            <img src={photos.portrait} alt="Le fondateur de Blondel Jardin lors d’une intervention de tonte" className="aspect-[4/5] w-full object-cover object-center" fetchPriority="high" />
+          </div>
+          <div className="max-w-2xl">
+            <p className="eyebrow text-moss">À propos · Hérin & Valenciennois</p>
+            <h1 className="mt-5 font-display text-5xl leading-[1.05] text-primary sm:text-6xl md:text-7xl">
+              Derrière <em className="text-moss">Blondel Jardin,</em><br />il y a moi.
             </h1>
-            <p className="mt-7 max-w-2xl text-base leading-8 text-white/85 sm:text-lg">
-              Un extérieur agréable commence par un entretien adapté. Blondel Jardin accompagne les particuliers et les professionnels pour prendre soin de leurs espaces verts, à chaque saison.
+            <p className="mt-7 text-base leading-8 text-muted-foreground sm:text-lg">
+              Je suis le fondateur de Blondel Jardin. J’interviens auprès des particuliers et des professionnels pour l’entretien et l’aménagement de leurs espaces extérieurs, avec le souci du travail bien fait et des finitions soignées.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button asChild className="h-12 w-fit rounded-full bg-white px-7 text-primary hover:bg-white/90">
+            <p className="mt-4 text-base leading-8 text-muted-foreground">
+              Basé à Hérin, je me déplace dans le Valenciennois et dans un rayon de 50 km autour de Valenciennes.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3 text-sm font-medium text-primary">
+              <span className="rounded-full border border-border bg-white px-4 py-2">Un interlocuteur unique</span>
+              <span className="rounded-full border border-border bg-white px-4 py-2">Travail soigné</span>
+              <span className="rounded-full border border-border bg-white px-4 py-2">Proximité</span>
+            </div>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild className="h-12 rounded-full px-7">
                 <Link to="/contact">Parler de mon jardin <ArrowUpRight className="ml-2" /></Link>
               </Button>
-              <Link to="/prestations" className="inline-flex min-h-12 w-fit items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+              <Link to="/prestations" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary/20 px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary/5">
                 Découvrir les prestations <ArrowRight className="size-4" />
               </Link>
             </div>
-            <a href="#notre-approche" className="mt-12 inline-flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-white/70 hover:text-white">
-              <ArrowDown className="size-4" /> Découvrir notre approche
+            <a href="#notre-approche" className="mt-10 inline-flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-moss hover:text-primary">
+              <ArrowDown className="size-4" /> Découvrir mon approche
             </a>
           </div>
         </div>
