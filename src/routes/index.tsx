@@ -622,7 +622,7 @@ function Index() {
       </section>
 
       {/* FAQ / conseils d'entretien */}
-      <section className="mx-auto max-w-4xl px-6 pb-28 max-sm:px-4 max-sm:pb-16">
+      <section id="faq" className="mx-auto max-w-4xl scroll-mt-28 px-6 pb-28 max-sm:px-4 max-sm:pb-16">
         <div className="text-center">
           <p className="eyebrow text-moss">Conseils de jardinier</p>
           <h2 className="mt-3 font-display text-4xl leading-tight text-primary md:text-5xl">
