@@ -1,16 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { breadcrumbSchema, SITE_ORIGIN } from "@/lib/seo";
-import { ArrowUpRight, Check, Leaf, MapPin } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Leaf,
+  MapPin,
+  Scissors,
+  Sprout,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const photos = {
+  hero: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=2000&q=85",
+  lawn: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1000&q=85",
+  hedge: "https://images.unsplash.com/photo-1599685315640-9ec8a2f4e3b2?auto=format&fit=crop&w=1000&q=85",
+  planting: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85",
+};
 
 export const Route = createFileRoute("/a-propos")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "À propos de Blondel Jardin | Jardinier paysagiste à Hérin" },
-      { name: "description", content: "Découvrez Blondel Jardin, votre entreprise d’entretien et d’aménagement de jardins à Hérin et dans le Valenciennois." },
+      { name: "description", content: "Découvrez l’approche de Blondel Jardin pour l’entretien et l’aménagement de vos extérieurs à Hérin, Valenciennes et dans les environs." },
       { property: "og:title", content: "À propos de Blondel Jardin" },
-      { property: "og:description", content: "Une approche soignée et adaptée pour l’entretien de vos espaces extérieurs à Hérin et dans le Valenciennois." },
+      { property: "og:description", content: "Un jardin entretenu avec soin, au rythme de vos besoins et des saisons." },
       { property: "og:type", content: "website" },
     ],
     links: [{ rel: "canonical", href: `${SITE_ORIGIN}/a-propos` }],
@@ -20,51 +35,145 @@ export const Route = createFileRoute("/a-propos")({
 });
 
 function APropos() {
-  return (
-    <article className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-      <nav aria-label="Fil d’Ariane" className="mb-8 flex flex-wrap gap-2 text-xs text-muted-foreground">
-        <Link to="/">Accueil</Link><span aria-hidden>/</span><span aria-current="page">À propos</span>
-      </nav>
-      <header className="max-w-4xl">
-        <p className="eyebrow text-moss">Blondel Jardin · Hérin et Valenciennois</p>
-        <h1 className="mt-4 font-display text-4xl leading-tight text-primary sm:text-5xl md:text-6xl">
-          Un jardin soigné, <em className="text-moss">pensé pour vous</em>
-        </h1>
-        <p className="mt-6 max-w-3xl text-base leading-8 text-muted-foreground sm:text-lg">
-          Blondel Jardin accompagne les particuliers et les professionnels dans l’entretien et
-          l’aménagement de leurs espaces extérieurs à Hérin et dans le Valenciennois. Chaque jardin
-          a ses particularités : les interventions sont définies selon vos besoins, votre terrain
-          et le rythme des saisons.
-        </p>
-      </header>
+  const etapes = [
+    { number: "01", title: "Échangeons", text: "Vous nous expliquez votre besoin, vos envies et les particularités de votre jardin." },
+    { number: "02", title: "Étudions le terrain", text: "La prestation est définie en fonction de votre extérieur, de son état et du résultat attendu." },
+    { number: "03", title: "Recevez votre devis", text: "Vous disposez d’une proposition claire avant toute intervention." },
+    { number: "04", title: "Place à l’entretien", text: "Nous réalisons les travaux convenus avec attention portée aux finitions et à la propreté." },
+  ];
 
-      <section className="mt-12 grid gap-6 md:grid-cols-3">
-        {[
-          { icon: Leaf, title: "Un entretien adapté", text: "Tonte, débroussaillage, taille de haies et entretien des espaces verts : des interventions choisies selon l’état du jardin et vos attentes." },
-          { icon: Check, title: "Un travail soigné", text: "Une attention portée aux finitions, au respect des végétaux et à la propreté du chantier après intervention." },
-          { icon: MapPin, title: "Un secteur de proximité", text: "Basée à Hérin, l’entreprise intervient dans le Valenciennois et étudie les demandes dans un rayon annoncé de 50 km autour de Valenciennes." },
-        ].map(({ icon: Icon, title, text }) => (
-          <section key={title} className="rounded-3xl border border-border bg-card p-6">
-            <Icon className="size-6 text-moss" aria-hidden />
-            <h2 className="mt-5 font-display text-2xl text-primary">{title}</h2>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">{text}</p>
-          </section>
-        ))}
+  const services = [
+    { icon: Scissors, title: "Tonte & entretien", text: "Une pelouse entretenue et des extérieurs nets au fil des saisons.", image: photos.lawn, alt: "Pelouse et jardin entretenus", href: "/prestations" },
+    { icon: Leaf, title: "Taille & débroussaillage", text: "Des haies, arbustes et espaces végétalisés maîtrisés.", image: photos.hedge, alt: "Haie végétale dans un jardin", href: "/prestations" },
+    { icon: Sprout, title: "Plantations & massifs", text: "Des végétaux et des massifs pour donner vie à vos espaces.", image: photos.planting, alt: "Fleurs et plantations de jardin", href: "/prestations" },
+  ];
+
+  return (
+    <main>
+      <section className="relative isolate min-h-[620px] overflow-hidden bg-forest text-white sm:min-h-[680px]">
+        <img src={photos.hero} alt="Jardin verdoyant et végétation" className="absolute inset-0 -z-20 h-full w-full object-cover" fetchPriority="high" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#10251d]/90 via-[#10251d]/65 to-[#10251d]/15" />
+        <div className="mx-auto flex min-h-[620px] max-w-7xl items-end px-6 pb-16 pt-28 sm:min-h-[680px] sm:pb-24">
+          <div className="max-w-3xl">
+            <p className="eyebrow text-white/75">Blondel Jardin · Hérin & Valenciennois</p>
+            <h1 className="mt-5 font-display text-5xl leading-[1.05] sm:text-6xl md:text-7xl">
+              Le soin du jardin,<br /><em className="text-[#d5dfc9]">dans chaque détail.</em>
+            </h1>
+            <p className="mt-7 max-w-2xl text-base leading-8 text-white/85 sm:text-lg">
+              Un extérieur agréable commence par un entretien adapté. Blondel Jardin accompagne les particuliers et les professionnels pour prendre soin de leurs espaces verts, à chaque saison.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Button asChild className="h-12 w-fit rounded-full bg-white px-7 text-primary hover:bg-white/90">
+                <Link to="/contact">Parler de mon jardin <ArrowUpRight className="ml-2" /></Link>
+              </Button>
+              <Link to="/prestations" className="inline-flex min-h-12 w-fit items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                Découvrir les prestations <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <a href="#notre-approche" className="mt-12 inline-flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-white/70 hover:text-white">
+              <ArrowDown className="size-4" /> Découvrir notre approche
+            </a>
+          </div>
+        </div>
       </section>
 
-      <section className="mt-14 grid gap-8 border-t border-border pt-10 md:grid-cols-[1fr_auto] md:items-center">
+      <section id="notre-approche" className="mx-auto grid max-w-7xl gap-12 px-6 py-20 sm:py-28 md:grid-cols-[0.9fr_1.1fr] md:items-center">
         <div>
-          <h2 className="font-display text-3xl text-primary">Parlons de votre projet</h2>
-          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">
-            Vous souhaitez entretenir votre jardin ou améliorer vos espaces extérieurs ?
-            Présentez-nous votre besoin : chaque demande est étudiée pour vous proposer une
-            intervention cohérente avec votre terrain.
-          </p>
+          <p className="eyebrow text-moss">Notre approche</p>
+          <h2 className="mt-4 font-display text-4xl leading-tight text-primary sm:text-5xl">
+            Chaque jardin mérite <em className="text-moss">une attention particulière.</em>
+          </h2>
         </div>
-        <Button asChild className="w-fit rounded-full px-6 py-3">
-          <Link to="/contact">Demander un devis gratuit <ArrowUpRight /></Link>
+        <div className="space-y-5 text-base leading-8 text-muted-foreground">
+          <p>Un jardin évolue avec le temps, la météo et les saisons. Il n’existe donc pas une seule façon de l’entretenir : les besoins d’une pelouse ne sont pas ceux d’une haie ou d’un massif.</p>
+          <p>Chez Blondel Jardin, nous privilégions une intervention pensée selon votre terrain et vos attentes. L’objectif : vous aider à profiter d’un extérieur propre, agréable et entretenu, sans vous imposer une solution standard.</p>
+          <p>Qu’il s’agisse d’un entretien ponctuel ou de passages réguliers, chaque demande commence par un échange pour comprendre ce qu’il vous faut.</p>
+        </div>
+      </section>
+
+      <section className="bg-[#f3f2eb] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="eyebrow text-moss">Nos savoir-faire</p>
+              <h2 className="mt-4 font-display text-4xl text-primary sm:text-5xl">Prendre soin de vos extérieurs</h2>
+            </div>
+            <Link to="/prestations" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-moss hover:underline">
+              Toutes les prestations <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {services.map(({ icon: Icon, title, text, image, alt, href }) => (
+              <article key={title} className="group overflow-hidden rounded-2xl bg-white">
+                <div className="overflow-hidden">
+                  <img src={image} alt={alt} loading="lazy" className="aspect-[5/4] w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                </div>
+                <div className="p-6 sm:p-7">
+                  <Icon className="size-6 text-moss" aria-hidden />
+                  <h3 className="mt-4 font-display text-2xl text-primary">{title}</h3>
+                  <p className="mt-3 min-h-[3.5rem] text-sm leading-7 text-muted-foreground">{text}</p>
+                  <Link to={href} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-moss">
+                    En savoir plus <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-muted-foreground">Photos d’illustration temporaires, en attendant les photos de vos propres réalisations.</p>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-20 sm:py-28 md:grid-cols-[1fr_0.85fr]">
+        <div>
+          <p className="eyebrow text-moss">Comment ça se passe ?</p>
+          <h2 className="mt-4 max-w-xl font-display text-4xl leading-tight text-primary sm:text-5xl">Un accompagnement simple, du premier échange au jardin terminé.</h2>
+          <p className="mt-5 max-w-xl leading-8 text-muted-foreground">Nous prenons le temps de comprendre votre demande pour définir une intervention adaptée et vous permettre d’avancer sereinement.</p>
+          <div className="mt-9 space-y-0">
+            {etapes.map((etape) => (
+              <div key={etape.number} className="grid grid-cols-[3.5rem_1fr] gap-4 border-t border-border py-5">
+                <span className="font-display text-2xl text-moss">{etape.number}</span>
+                <div>
+                  <h3 className="font-semibold text-primary">{etape.title}</h3>
+                  <p className="mt-1 text-sm leading-7 text-muted-foreground">{etape.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="relative min-h-[420px] overflow-hidden rounded-2xl bg-muted md:min-h-full">
+          <img src={photos.planting} alt="Végétation soignée dans un jardin" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#10251d]/85 to-transparent p-7 pt-24 text-white">
+            <p className="font-display text-3xl">Un jardin à votre image.</p>
+            <p className="mt-2 text-sm text-white/80">Une prestation définie selon votre terrain et vos besoins.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-forest py-20 text-white sm:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div className="max-w-3xl">
+            <p className="eyebrow text-white/55">Une entreprise de proximité</p>
+            <h2 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">À vos côtés dans le Valenciennois.</h2>
+            <p className="mt-5 max-w-2xl leading-8 text-white/75">Basé à Hérin, Blondel Jardin intervient dans le Valenciennois et étudie les demandes dans un rayon de 50 km autour de Valenciennes.</p>
+            <div className="mt-7 inline-flex items-center gap-3 text-sm text-white/85"><MapPin className="size-5 text-[#d5dfc9]" /> Hérin · Valenciennes · Environs</div>
+          </div>
+          <div className="rounded-2xl border border-white/20 p-7 md:min-w-64">
+            <MapPin className="size-7 text-[#d5dfc9]" />
+            <p className="mt-4 font-display text-4xl">50 km</p>
+            <p className="mt-1 text-sm text-white/65">Rayon d’intervention annoncé</p>
+            <Link to="/contact" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white underline underline-offset-4">Vérifier votre secteur <ArrowUpRight className="size-4" /></Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-6 py-20 text-center sm:py-28">
+        <p className="eyebrow text-moss">Votre projet commence ici</p>
+        <h2 className="mt-4 font-display text-4xl leading-tight text-primary sm:text-5xl">Et si on prenait soin de votre jardin ?</h2>
+        <p className="mx-auto mt-5 max-w-2xl leading-8 text-muted-foreground">Décrivez-nous votre besoin et les caractéristiques de votre extérieur. Nous reviendrons vers vous pour étudier votre demande.</p>
+        <Button asChild className="mt-8 h-12 rounded-full px-8">
+          <Link to="/contact">Demander un devis gratuit <ArrowUpRight className="ml-2" /></Link>
         </Button>
       </section>
-    </article>
+    </main>
   );
 }
