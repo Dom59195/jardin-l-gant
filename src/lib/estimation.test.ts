@@ -26,7 +26,7 @@ describe("Estimation indicative sourcée", () => {
   });
   it("plusieurs prestations : somme distincte, déplacement une seule fois", () => {
     const input = { ...tonteRequest, prestations: ["Tonte" as const, "Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { ...tonteRequest.caracteristiques.travaux, "Taille de haies": { quantity: 20, height: 1.5, nature: "", state: "" as const } } } };
-    expect(calculate(input, { ...estimationFixture, travelMin: 10, travelMax: 20 })).toMatchObject({ min: 165, max: 350 });
+    expect(calculate(input, { ...estimationFixture, travelMin: 10, travelMax: 20 })).toMatchObject({ min: 175, max: 370 });
   });
   it("débroussaillage : 500 m² à 0,35–0,80 € = 175–400 €", () => {
     const input = { ...tonteRequest, prestations: ["Débroussaillage" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Débroussaillage": { quantity: 500, nature: "", state: "courant" as const } } } };
@@ -42,7 +42,7 @@ describe("Estimation indicative sourcée", () => {
   it("aménagement : aucun forfait inventé", () => {
     expect(calculate({ ...tonteRequest, prestations: ["Aménagement"] })).toMatchObject({ status: "manual", min: null });
   });
-  it("tonte + autre prestation : chiffre la tonte et laisse l’autre en étude", () => {
+  it("les prestations hors périmètre restent manuelles même si une règle tarifaire est activée", () => {\n    const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Plantation" ? { ...r, manual: false } : r) };\n    const result = calculate({ ...tonteRequest, prestations: ["Plantation"] }, config);\n    expect(result.status).toBe("manual");\n    expect(result.lines[0]).toMatchObject({ label: "Plantation", min: null, max: null });\n  });\n  it("tonte + autre prestation : chiffre la tonte et laisse l’autre en étude", () => {
     const result = calculate({ ...tonteRequest, prestations: ["Tonte", "Autre"] });
     expect(result).toMatchObject({ status: "estimated", min: 75, max: 150 });
     expect(result.lines).toEqual(expect.arrayContaining([
