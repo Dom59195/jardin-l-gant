@@ -56,15 +56,15 @@ export function EstimationResultView({ result }: { result: EstimationResult }) {
   return <section aria-label="Votre estimation de travaux" className="mt-6 rounded-2xl border border-moss/25 bg-moss/5 p-5">
     <h3 className="font-display text-xl text-primary">Votre estimation de travaux</h3>
     {result.status === "estimated" && result.min !== null && result.max !== null ? <>
-      <p className="mt-3 text-sm text-muted-foreground">Estimation indicative TTC, par intervention</p>
+      <p className="mt-3 text-sm font-medium text-muted-foreground">Montant estimé TTC</p>
       <p className="mt-1 font-display text-3xl font-semibold text-moss" data-testid="estimation-total">{estimationEuros(result.min)} – {estimationEuros(result.max)}</p>
       <div className="mt-4 rounded-xl bg-background/70 p-4">
-        <p className="text-xs font-medium text-muted-foreground">Coût indicatif après avantage fiscal potentiel de 50 %</p>
+        <p className="text-sm font-medium text-muted-foreground">Après crédit d’impôt de 50 %*</p>
         <p className="mt-1 font-display text-2xl font-semibold text-primary" data-testid="estimation-apres-credit">{estimationEuros(result.min / 2)} – {estimationEuros(result.max / 2)}</p>
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">Simulation indicative uniquement : sous réserve que la prestation soit réalisée dans le cadre des services à la personne, de l’éligibilité du client et du respect des plafonds applicables (dont 5 000 € par an pour les petits travaux de jardinage). Ce montant ne garantit pas l’accès à l’avance immédiate.</p>
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">*Montant indicatif, sous réserve de l’éligibilité de la prestation et de votre situation fiscale, ainsi que des plafonds légaux applicables. Le crédit d’impôt n’est pas automatiquement déduit du prix facturé.</p>
         <a className="mt-2 inline-block text-xs underline" href="https://www.impots.gouv.fr/particulier/emploi-domicile" target="_blank" rel="noreferrer">Consulter les conditions officielles</a>
       </div>
-    </> : <p className="mt-3 text-sm font-medium text-primary">Une étude personnalisée est nécessaire. Aucun prix n’est avancé pour cette demande.</p>}
+    </> : <p className="mt-3 text-sm font-medium text-primary">Une étude personnalisée est nécessaire. Aucun montant automatique n’est disponible pour ces prestations.</p>}
     <ul className="mt-4 space-y-2 text-sm text-primary">{result.lines.map((l, i) => <li key={`${l.label}-${i}`}><strong>{l.label}</strong>{l.min !== null && l.max !== null ? ` : ${estimationEuros(l.min)} – ${estimationEuros(l.max)}` : ` : ${l.reason}`}</li>)}</ul>
     {result.basis === "reperes-france" && <p className="mt-4 text-xs leading-5 text-muted-foreground">Repères issus de fourchettes françaises : ils ne représentent pas les tarifs définitifs de Blondel Jardin.</p>}
     {result.exclusions.map((e) => <p key={e} className="mt-2 text-xs leading-5 text-muted-foreground">{e}</p>)}
