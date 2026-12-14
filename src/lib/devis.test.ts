@@ -27,4 +27,11 @@ describe("Données des demandes de devis", () => {
   it("refuse une demande sans adresse e-mail valide", () => {
     expect(devisSchema.safeParse({ id: "11000000-0000-4000-8000-000000000001", nom: "Test", email: "invalide", telephone: "07 83 55 19 69", message: "Mon jardin", prestations: [], prestationConfirmee: "" }).success).toBe(false);
   });
+
+  it("accepte au maximum trois chemins de photos et refuse un quatrième", () => {
+    const base = { id: "11000000-0000-4000-8000-000000000001", nom: "Test", telephone: "0600000000", prestations: ["Tonte"] };
+    const paths = [1, 2, 3].map((n) => base.id + "/" + String(n).padStart(8, "0") + "-0000-4000-8000-000000000001.jpg");
+    expect(devisSchema.safeParse({ ...base, photoPaths: paths }).success).toBe(true);
+    expect(devisSchema.safeParse({ ...base, photoPaths: [...paths, paths[0]] }).success).toBe(false);
+  });
 });
