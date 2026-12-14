@@ -23,6 +23,7 @@ import { AdminSeo } from "@/components/admin-seo";
 import { AdminTarifs } from "@/components/admin-tarifs";
 import { mediaDetailsSchema, type MediaDetails } from "@/lib/editorial-admin";
 import { AdminDevis } from "@/components/admin-devis";
+import { AdminAvisClients } from "@/components/admin-avis-clients";
 import { estVideo } from "@/lib/media";
 import { CommuneInput } from "@/components/commune-input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -428,6 +429,7 @@ function AdminPage() {
           >
             Demandes de devis
           </TabsTrigger>
+          <TabsTrigger value="avis" className="h-10 rounded-full px-4">Avis Google</TabsTrigger>
           <TabsTrigger value="conseils" className="h-10 rounded-full px-4">
             Conseils
           </TabsTrigger>
@@ -449,6 +451,9 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="devis">
           <AdminDevis />
+        </TabsContent>
+        <TabsContent value="avis">
+          <AdminAvisClients />
         </TabsContent>
         <TabsContent value="projets">
           {/* Formulaire d'ajout avec lecteur de montage */}
