@@ -59,8 +59,8 @@ describe("Estimation indicative sourcée", () => {
     const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 2, nature: "", state: "" as const } } } };
     expect(calculate(input).status).toBe("manual");
   });
-  it("très petite intervention : pas de prix au m² trompeur", () => {
-    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 1, state: "courant", nature: "" } } } }).status).toBe("manual");
+  it("petite surface positive : aucun seuil minimal ne bloque le calcul", () => {
+    expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 1, state: "courant", nature: "" } } } })).toMatchObject({ status: "estimated", min: 0.25, max: 0.5 });
   });
   it("règles modifiées : minimum et supplément configurés, pas de crédit d’impôt automatique", () => {
     const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Tonte" ? { ...r, minimumMin: 90, minimumMax: 180, wasteIncluded: false, wasteMin: 10, wasteMax: 20 } : r) };
