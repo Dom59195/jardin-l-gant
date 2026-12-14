@@ -5,11 +5,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  CheckCircle2,
   Leaf,
   MapPin,
   Scissors,
-  Shovel,
   Sprout,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
