@@ -3,7 +3,7 @@ import { seoQuery } from "@/lib/editorial-query";
 import { mergeSeoHead } from "@/lib/editorial-admin";
 
 import { AutoEstimation, ChantierFields, EstimationResultView } from "@/components/estimation-devis";
-import { chantierSchema, type EstimationResult } from "@/lib/estimation";
+import { chantierSchema, estimationAutomatiqueServices, type EstimationResult } from "@/lib/estimation";
 import { estimationOptionsQuery } from "@/lib/estimation-query";
 import { assemblerMessageDevis, messageDevisSchema } from "@/lib/devis";
 import { useMutation } from "@tanstack/react-query";
@@ -126,6 +126,7 @@ function ContactDevisTunnel() {
   const envoyerFn = useServerFn(envoyerDevis);
   const submission = useMutation({ mutationFn: envoyerFn });
   const envoi = submission.isPending;
+  const prestationsAvecEstimation = prestations.filter((service) => estimationAutomatiqueServices.includes(service as (typeof estimationAutomatiqueServices)[number]));
   const togglePrestation = (id: string) => setPrestations((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
 
   async function validerDevis() {
@@ -139,7 +140,7 @@ function ContactDevisTunnel() {
         message: assemblerMessageDevis(ville, message) || "Demande de devis via formulaire",
         prestations, prestationConfirmee: "", website: "", caracteristiques,
       } });
-      setSavedEstimate(response.estimation);
+      setSavedEstimate(prestationsAvecEstimation.length > 0 ? response.estimation : null);
       setRecapSent(response.recapSent);
       trackMetaLead();
       setEtape("confirmation");
@@ -265,7 +266,7 @@ function ContactDevisTunnel() {
                 </p>
               )}
 
-              {prestations.length > 0 && <ChantierFields prestations={prestations} options={options} value={chantier} onChange={setChantier} />}
+              {prestationsAvecEstimation.length > 0 && <ChantierFields prestations={prestationsAvecEstimation} options={options} value={chantier} onChange={setChantier} />}
 
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>
@@ -338,7 +339,7 @@ function ContactDevisTunnel() {
                 </div>
               </div>
 
-              <AutoEstimation nom={nom} telephone={telephone} prestations={prestations} caracteristiques={chantier} />
+              {prestationsAvecEstimation.length > 0 && <AutoEstimation nom={nom} telephone={telephone} prestations={prestationsAvecEstimation} caracteristiques={chantier} />}
 
               {erreurServeur && (
                 <p role="alert" className="mt-4 rounded-lg bg-[#FBE9E5] p-3 text-sm text-[#8F3024]">
