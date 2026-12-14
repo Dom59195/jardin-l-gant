@@ -13,9 +13,9 @@ import { Button } from "@/components/ui/button";
 
 const photos = {
   hero: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=2000&q=85",
-  lawn: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1000&q=85",
-  hedge: "https://images.unsplash.com/photo-1599685315640-9ec8a2f4e3b2?auto=format&fit=crop&w=1000&q=85",
-  planting: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85",
+  lawn: "https://images.pexels.com/photos/6728925/pexels-photo-6728925.jpeg?auto=compress&dpr=1&h=1200&w=1600",
+  hedge: "https://images.pexels.com/photos/24595769/pexels-photo-24595769/free-photo-of-man-cutting-a-hedge-with-a-trimmer-in-the-garden.jpeg?auto=compress&dpr=1&h=1200&w=1600",
+  planting: "https://images.pexels.com/photos/7728082/pexels-photo-7728082.jpeg?auto=compress&dpr=1&h=1200&w=1600",
 };
 
 export const Route = createFileRoute("/a-propos")({
@@ -43,9 +43,9 @@ function APropos() {
   ];
 
   const services = [
-    { icon: Scissors, title: "Tonte & entretien", text: "Une pelouse entretenue et des extérieurs nets au fil des saisons.", image: photos.lawn, alt: "Pelouse et jardin entretenus", href: "/prestations" },
-    { icon: Leaf, title: "Taille & débroussaillage", text: "Des haies, arbustes et espaces végétalisés maîtrisés.", image: photos.hedge, alt: "Haie végétale dans un jardin", href: "/prestations" },
-    { icon: Sprout, title: "Plantations & massifs", text: "Des végétaux et des massifs pour donner vie à vos espaces.", image: photos.planting, alt: "Fleurs et plantations de jardin", href: "/prestations" },
+    { icon: Scissors, title: "Tonte & entretien", text: "Une pelouse entretenue et des extérieurs nets au fil des saisons.", image: photos.lawn, alt: "Une personne en train de tondre une pelouse avec une tondeuse", href: "/prestations" },
+    { icon: Leaf, title: "Taille & débroussaillage", text: "Des haies, arbustes et espaces végétalisés maîtrisés.", image: photos.hedge, alt: "Un jardinier en train de tailler une haie au taille-haie", href: "/prestations" },
+    { icon: Sprout, title: "Plantations & massifs", text: "Des végétaux et des massifs pour donner vie à vos espaces.", image: photos.planting, alt: "Un jardinier qui plante des végétaux dans un massif", href: "/prestations" },
   ];
 
   return (
@@ -141,7 +141,7 @@ function APropos() {
           </div>
         </div>
         <div className="relative min-h-[420px] overflow-hidden rounded-2xl bg-muted md:min-h-full">
-          <img src={photos.planting} alt="Végétation soignée dans un jardin" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={photos.planting} alt="Plantation de jeunes végétaux dans la terre d’un jardin" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#10251d]/85 to-transparent p-7 pt-24 text-white">
             <p className="font-display text-3xl">Un jardin à votre image.</p>
             <p className="mt-2 text-sm text-white/80">Une prestation définie selon votre terrain et vos besoins.</p>
