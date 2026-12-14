@@ -81,7 +81,6 @@ export function calculerEstimation(input: EstimationRequest, config: EstimationC
     else if (work?.unit && work.unit !== rule.unit) reason = "Les paramètres de cette prestation ont changé ; rechargez le formulaire pour vérifier l’unité.";
     else if (!work || (rule.unit !== "forfait" && (!work.quantity || work.quantity <= 0))) reason = "Précisez la quantité ou la surface concernée.";
     else if (rule.unit === "forfait" && !work.nature) reason = "Précisez la nature du projet.";
-    else if (rule.minQuantity > 0 && (work.quantity ?? 0) < rule.minQuantity) reason = "Cette petite intervention nécessite un chiffrage personnalisé.";
     else if (service === "Taille de haies" && (!work.height || (rule.maxHeight > 0 && work.height >= rule.maxHeight))) reason = "La hauteur doit être précisée et rester dans les limites configurées.";
     else if ((service === "Tonte" || service === "Débroussaillage") && work.state !== "courant") reason = "L’état de la végétation nécessite des précisions ou une étude sur place.";
     else if (ch.access !== "simple") reason = "Précisez l’accès ; un terrain difficile nécessite une étude personnalisée.";
