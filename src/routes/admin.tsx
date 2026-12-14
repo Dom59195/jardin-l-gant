@@ -452,6 +452,9 @@ function AdminPage() {
         <TabsContent value="devis">
           <AdminDevis />
         </TabsContent>
+        <TabsContent value="avis">
+          <AdminAvisClients />
+        </TabsContent>
         <TabsContent value="projets">
           {/* Formulaire d'ajout avec lecteur de montage */}
           <div
