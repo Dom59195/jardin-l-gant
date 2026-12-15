@@ -9,14 +9,17 @@ describe("Public sitemap", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(sitemapStaticPaths(router)).toEqual([
       "/",
+      "/a-propos",
       "/conseils",
       "/conseils/premiere-tonte-annee",
       "/conseils/quand-scarifier-pelouse",
       "/conseils/quand-tailler-haie-laurier",
       "/contact",
+      "/credit-impot",
       "/jardinier-denain",
       "/jardinier-herin",
       "/jardinier-valenciennes",
+      "/mentions-legales",
       "/prestations",
       "/prestations/debroussaillage",
       "/prestations/entretien-jardin",

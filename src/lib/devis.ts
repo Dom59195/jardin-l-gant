@@ -16,8 +16,8 @@ const photoSchema = z.object({
 export const devisSchema = z.object({
   id: z.string().uuid(),
   nom: z.string().trim().min(1, "Indiquez votre nom.").max(100).default("Client"),
-  email: z.string().trim().max(255).default("").refine((v) => v === "" || /^\\S+@\\S+\\.\\S+$/.test(v), "Indiquez une adresse e-mail valide"),
-  telephone: z.string().trim().min(10, "Indiquez un numéro de téléphone valide").max(30).refine((v) => { const n = v.replace(/\\D/g, "").length; return n >= 10 && n <= 15; }, "Indiquez un numéro de téléphone valide"),
+  email: z.string().trim().max(255).default("").refine((v) => v === "" || /^\S+@\S+\.\S+$/.test(v), "Indiquez une adresse e-mail valide"),
+  telephone: z.string().trim().min(10, "Indiquez un numéro de téléphone valide").max(30).refine((v) => { const n = v.replace(/\D/g, "").length; return n >= 10 && n <= 15; }, "Indiquez un numéro de téléphone valide"),
   message: messageDevisSchema.default(""),
   prestations: z.array(z.string()).min(1, "Sélectionnez au moins une prestation.").max(10),
   prestationConfirmee: z.string().trim().max(200).default(""),

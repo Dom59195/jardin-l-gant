@@ -10,12 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ConseilsRouteImport } from './routes/conseils'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CreditImpotRouteImport } from './routes/credit-impot'
 import { Route as JardinierDenainRouteImport } from './routes/jardinier-denain'
 import { Route as JardinierHerinRouteImport } from './routes/jardinier-herin'
 import { Route as JardinierValenciennesRouteImport } from './routes/jardinier-valenciennes'
+import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as PrestationsRouteImport } from './routes/prestations'
 import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -39,6 +42,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AProposRoute = AProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -54,6 +62,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreditImpotRoute = CreditImpotRouteImport.update({
+  id: '/credit-impot',
+  path: '/credit-impot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JardinierDenainRoute = JardinierDenainRouteImport.update({
   id: '/jardinier-denain',
   path: '/jardinier-denain',
@@ -67,6 +80,11 @@ const JardinierHerinRoute = JardinierHerinRouteImport.update({
 const JardinierValenciennesRoute = JardinierValenciennesRouteImport.update({
   id: '/jardinier-valenciennes',
   path: '/jardinier-valenciennes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
+  id: '/mentions-legales',
+  path: '/mentions-legales',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrestationsRoute = PrestationsRouteImport.update({
@@ -164,12 +182,15 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
   '/admin': typeof AdminRoute
   '/conseils': typeof ConseilsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/credit-impot': typeof CreditImpotRoute
   '/jardinier-denain': typeof JardinierDenainRoute
   '/jardinier-herin': typeof JardinierHerinRoute
   '/jardinier-valenciennes': typeof JardinierValenciennesRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/prestations': typeof PrestationsRouteWithChildren
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -190,11 +211,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
   '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
+  '/credit-impot': typeof CreditImpotRoute
   '/jardinier-denain': typeof JardinierDenainRoute
   '/jardinier-herin': typeof JardinierHerinRoute
   '/jardinier-valenciennes': typeof JardinierValenciennesRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/conseils/$slug': typeof ConseilsSlugRoute
@@ -215,12 +239,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
   '/admin': typeof AdminRoute
   '/conseils': typeof ConseilsRouteWithChildren
   '/contact': typeof ContactRoute
+  '/credit-impot': typeof CreditImpotRoute
   '/jardinier-denain': typeof JardinierDenainRoute
   '/jardinier-herin': typeof JardinierHerinRoute
   '/jardinier-valenciennes': typeof JardinierValenciennesRoute
+  '/mentions-legales': typeof MentionsLegalesRoute
   '/prestations': typeof PrestationsRouteWithChildren
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -243,12 +270,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/a-propos'
     | '/admin'
     | '/conseils'
     | '/contact'
+    | '/credit-impot'
     | '/jardinier-denain'
     | '/jardinier-herin'
     | '/jardinier-valenciennes'
+    | '/mentions-legales'
     | '/prestations'
     | '/projets'
     | '/sitemap.xml'
@@ -269,11 +299,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/a-propos'
     | '/admin'
     | '/contact'
+    | '/credit-impot'
     | '/jardinier-denain'
     | '/jardinier-herin'
     | '/jardinier-valenciennes'
+    | '/mentions-legales'
     | '/projets'
     | '/sitemap.xml'
     | '/conseils/$slug'
@@ -293,12 +326,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/a-propos'
     | '/admin'
     | '/conseils'
     | '/contact'
+    | '/credit-impot'
     | '/jardinier-denain'
     | '/jardinier-herin'
     | '/jardinier-valenciennes'
+    | '/mentions-legales'
     | '/prestations'
     | '/projets'
     | '/sitemap.xml'
@@ -320,12 +356,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AProposRoute: typeof AProposRoute
   AdminRoute: typeof AdminRoute
   ConseilsRoute: typeof ConseilsRouteWithChildren
   ContactRoute: typeof ContactRoute
+  CreditImpotRoute: typeof CreditImpotRoute
   JardinierDenainRoute: typeof JardinierDenainRoute
   JardinierHerinRoute: typeof JardinierHerinRoute
   JardinierValenciennesRoute: typeof JardinierValenciennesRoute
+  MentionsLegalesRoute: typeof MentionsLegalesRoute
   PrestationsRoute: typeof PrestationsRouteWithChildren
   ProjetsRoute: typeof ProjetsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -340,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/a-propos': {
+      id: '/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof AProposRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -363,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/credit-impot': {
+      id: '/credit-impot'
+      path: '/credit-impot'
+      fullPath: '/credit-impot'
+      preLoaderRoute: typeof CreditImpotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jardinier-denain': {
       id: '/jardinier-denain'
       path: '/jardinier-denain'
@@ -382,6 +435,13 @@ declare module '@tanstack/react-router' {
       path: '/jardinier-valenciennes'
       fullPath: '/jardinier-valenciennes'
       preLoaderRoute: typeof JardinierValenciennesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentions-legales': {
+      id: '/mentions-legales'
+      path: '/mentions-legales'
+      fullPath: '/mentions-legales'
+      preLoaderRoute: typeof MentionsLegalesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/prestations': {
@@ -552,12 +612,15 @@ const PrestationsRouteWithChildren = PrestationsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AProposRoute: AProposRoute,
   AdminRoute: AdminRoute,
   ConseilsRoute: ConseilsRouteWithChildren,
   ContactRoute: ContactRoute,
+  CreditImpotRoute: CreditImpotRoute,
   JardinierDenainRoute: JardinierDenainRoute,
   JardinierHerinRoute: JardinierHerinRoute,
   JardinierValenciennesRoute: JardinierValenciennesRoute,
+  MentionsLegalesRoute: MentionsLegalesRoute,
   PrestationsRoute: PrestationsRouteWithChildren,
   ProjetsRoute: ProjetsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

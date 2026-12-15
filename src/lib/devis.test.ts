@@ -28,10 +28,17 @@ describe("Données des demandes de devis", () => {
     expect(devisSchema.safeParse({ id: "11000000-0000-4000-8000-000000000001", nom: "Test", email: "invalide", telephone: "07 83 55 19 69", message: "Mon jardin", prestations: [], prestationConfirmee: "" }).success).toBe(false);
   });
 
-  it("accepte au maximum trois chemins de photos et refuse un quatrième", () => {
+  it("accepte au maximum dix photos et refuse une onzième", () => {
     const base = { id: "11000000-0000-4000-8000-000000000001", nom: "Test", telephone: "0600000000", prestations: ["Tonte"] };
-    const paths = [1, 2, 3].map((n) => base.id + "/" + String(n).padStart(8, "0") + "-0000-4000-8000-000000000001.jpg");
-    expect(devisSchema.safeParse({ ...base, photoPaths: paths }).success).toBe(true);
-    expect(devisSchema.safeParse({ ...base, photoPaths: [...paths, paths[0]] }).success).toBe(false);
+    const photo = { filename: "jardin.jpg", contentType: "image/jpeg" as const, size: 1000, contentBase64: "AAAA" };
+    expect(devisSchema.safeParse({ ...base, photos: Array.from({ length: 10 }, () => photo) }).success).toBe(true);
+    expect(devisSchema.safeParse({ ...base, photos: Array.from({ length: 11 }, () => photo) }).success).toBe(false);
+  });
+  it("accepte une adresse e-mail valide et un téléphone au format international", () => {
+    const base = { id: "11000000-0000-4000-8000-000000000001", nom: "Test", prestations: ["Tonte"] };
+    expect(devisSchema.safeParse({ ...base, email: "jean@exemple.fr", telephone: "+33 6 12 34 56 78" }).success).toBe(true);
+    expect(devisSchema.safeParse({ ...base, email: "", telephone: "06.12.34.56.78" }).success).toBe(true);
+    expect(devisSchema.safeParse({ ...base, email: "jean@exemple", telephone: "0612345678" }).success).toBe(false);
+    expect(devisSchema.safeParse({ ...base, telephone: "06 12 34" + " ".repeat(8) }).success).toBe(false);
   });
 });

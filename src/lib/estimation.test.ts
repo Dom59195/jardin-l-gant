@@ -42,7 +42,13 @@ describe("Estimation indicative sourcée", () => {
   it("aménagement : aucun forfait inventé", () => {
     expect(calculate({ ...tonteRequest, prestations: ["Aménagement"] })).toMatchObject({ status: "manual", min: null });
   });
-  it("les prestations hors périmètre restent manuelles même si une règle tarifaire est activée", () => {\n    const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Plantation" ? { ...r, manual: false } : r) };\n    const result = calculate({ ...tonteRequest, prestations: ["Plantation"] }, config);\n    expect(result.status).toBe("manual");\n    expect(result.lines[0]).toMatchObject({ label: "Plantation", min: null, max: null });\n  });\n  it("tonte + autre prestation : chiffre la tonte et laisse l’autre en étude", () => {
+  it("les prestations hors périmètre restent manuelles même si une règle tarifaire est activée", () => {
+    const config = { ...estimationFixture, rules: estimationFixture.rules.map((r) => r.service === "Plantation" ? { ...r, manual: false } : r) };
+    const result = calculate({ ...tonteRequest, prestations: ["Plantation"] }, config);
+    expect(result.status).toBe("manual");
+    expect(result.lines[0]).toMatchObject({ label: "Plantation", min: null, max: null });
+  });
+  it("tonte + autre prestation : chiffre la tonte et laisse l’autre en étude", () => {
     const result = calculate({ ...tonteRequest, prestations: ["Tonte", "Autre"] });
     expect(result).toMatchObject({ status: "estimated", min: 75, max: 150 });
     expect(result.lines).toEqual(expect.arrayContaining([
@@ -60,7 +66,7 @@ describe("Estimation indicative sourcée", () => {
   });
   it("haies de grande hauteur : aucune limite de hauteur ne bloque le calcul", () => {
     const input = { ...tonteRequest, prestations: ["Taille de haies" as const], caracteristiques: { ...tonteRequest.caracteristiques, travaux: { "Taille de haies": { quantity: 20, height: 8, nature: "", state: "" as const } } } };
-    expect(calculate(input).status).toBe("manual");
+    expect(calculate(input)).toMatchObject({ status: "estimated", min: 80, max: 180 });
   });
   it("petite surface positive : aucun seuil minimal ne bloque le calcul", () => {
     expect(calculate({ ...tonteRequest, caracteristiques: { ...tonteRequest.caracteristiques, travaux: { Tonte: { quantity: 1, state: "courant", nature: "" } } } })).toMatchObject({ status: "estimated", min: 0.25, max: 0.5 });
