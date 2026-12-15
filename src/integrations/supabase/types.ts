@@ -39,6 +39,34 @@ export type Database = {
         }
         Relationships: []
       }
+      clients_avis: {
+        Row: {
+          avis_en_cours: boolean
+          avis_envoye_at: string | null
+          created_at: string
+          email: string
+          id: string
+          nom: string
+        }
+        ComputedFields: never
+        Insert: {
+          avis_en_cours?: boolean
+          avis_envoye_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          nom: string
+        }
+        Update: {
+          avis_en_cours?: boolean
+          avis_envoye_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          nom?: string
+        }
+        Relationships: []
+      }
       conseils: {
         Row: {
           contenu: NonNullable<Json>
@@ -82,9 +110,9 @@ export type Database = {
           id: string
           message: string
           nom: string
+          photo_paths: string[]
           prestation_confirmee: string
           prestations: string[]
-          photo_paths: string[]
           telephone: string
         }
         ComputedFields: never
@@ -96,9 +124,9 @@ export type Database = {
           id: string
           message: string
           nom: string
+          photo_paths?: string[]
           prestation_confirmee?: string
           prestations?: string[]
-          photo_paths?: string[]
           telephone?: string
         }
         Update: {
@@ -109,9 +137,9 @@ export type Database = {
           id?: string
           message?: string
           nom?: string
+          photo_paths?: string[]
           prestation_confirmee?: string
           prestations?: string[]
-          photo_paths?: string[]
           telephone?: string
         }
         Relationships: []
@@ -276,10 +304,10 @@ export type Database = {
           _id: string
           _message: string
           _nom: string
+          _photo_paths: string[]
           _prestation_confirmee: string
           _prestations: string[]
           _telephone: string
-          _photo_paths: string[]
         }
         Returns: Json
       }
