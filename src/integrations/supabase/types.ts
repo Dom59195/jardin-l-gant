@@ -47,6 +47,7 @@ export type Database = {
           email: string
           id: string
           nom: string
+          quote_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -56,6 +57,7 @@ export type Database = {
           email: string
           id?: string
           nom: string
+          quote_id?: string | null
         }
         Update: {
           avis_en_cours?: boolean
@@ -64,8 +66,17 @@ export type Database = {
           email?: string
           id?: string
           nom?: string
+          quote_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "clients_avis_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: true
+            referencedRelation: "contact_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conseils: {
         Row: {

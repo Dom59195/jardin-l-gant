@@ -50,7 +50,7 @@ export function AdminAvisClients() {
 
   return <section className="mt-10 border-b border-border pb-10">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="font-display text-2xl text-primary">Suivi clients & avis Google</h2><p className="mt-1 text-sm text-muted-foreground">Ajoutez un client, puis cliquez sur « Chantier terminé » à la fin de l’intervention.</p></div>
+      <div><h2 className="font-display text-2xl text-primary">Suivi clients & avis Google</h2><p className="mt-1 text-sm text-muted-foreground">Les devis avec une adresse e-mail apparaissent automatiquement ici. À la fin du chantier, cliquez sur « Envoyer la demande d’avis ».</p></div>
       <Button variant="outline" size="icon" onClick={() => void charger()} disabled={loading} aria-label="Actualiser"><RefreshCw /></Button>
     </div>
     <form onSubmit={ajouter} className="mt-5 grid gap-3 rounded-2xl border border-border p-4 sm:grid-cols-[1fr_1fr_auto]">
@@ -67,7 +67,7 @@ export function AdminAvisClients() {
         </div>
         <Button onClick={() => void terminer(client)} disabled={!!client.avis_envoye_at || client.avis_en_cours || sending === client.id} className="shrink-0 rounded-full">
           {sending === client.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Star className="mr-2 h-4 w-4" />}
-          {client.avis_envoye_at ? "Demande déjà envoyée" : client.avis_en_cours ? "Envoi en cours…" : "Chantier terminé"}
+          {client.avis_envoye_at ? "Demande déjà envoyée" : client.avis_en_cours ? "Envoi en cours…" : "Envoyer la demande d’avis"}
         </Button>
       </article>)}</div>}
   </section>;

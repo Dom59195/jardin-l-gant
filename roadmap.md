@@ -1,3 +1,9 @@
+# Ajout automatique dans Avis Google
+- [ ] Relier chaque demande de devis avec e-mail à une fiche unique dans le suivi des avis.
+- [ ] Reprendre les demandes existantes sans créer de doublon.
+- [ ] Expliquer dans l’admin que l’ajout est automatique et que l’envoi reste manuel.
+- [ ] Vérifier l’ajout, les nouvelles demandes et l’absence d’envoi automatique.
+
 # Mission SEO avancée
 - [x] Audit préalable et validation de la mission complète, sans publication automatique.
 - [x] Conseils administrables, brouillons protégés, anciennes adresses conservées et sitemap à jour.
