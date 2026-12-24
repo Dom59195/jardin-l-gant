@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
-import { Instagram, Menu, X } from "lucide-react";
+import { Instagram, Menu, X, Phone, Mail, MapPin } from "lucide-react";
 import logoMenu from "@/assets/logo-menu-160.webp.asset.json";
 import logoFooter from "@/assets/logo-blondel-192.webp.asset.json";
 
@@ -111,18 +111,19 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="mb-4 text-xs font-semibold tracking-[0.12em] text-white/55">CONTACT</h2>
-            <div className="flex flex-col items-start gap-3 text-sm text-white/80">
-              <Link to="/contact" className="transition-colors hover:text-white">
-                Demander un devis
-              </Link>
-              <Link to="/contact" className="transition-colors hover:text-white">
-                Nous écrire
-              </Link>
-              <span className="leading-6 text-white/65">
-                Hérin et le Valenciennois
-                <br />
-                Rayon d’intervention de 50 km
+            <h2 className="mb-4 text-sm font-semibold text-white">Contact</h2>
+            <div className="flex flex-col items-start gap-3 text-sm text-white/75">
+              <a href="tel:+33783551969" className="inline-flex items-center gap-3 transition-colors hover:text-white">
+                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>07 83 55 19 69</span>
+              </a>
+              <a href="mailto:cblondel26@gmail.com" className="inline-flex items-center gap-3 transition-colors hover:text-white">
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>cblondel26@gmail.com</span>
+              </a>
+              <span className="inline-flex items-center gap-3">
+                <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Hérin 59195, France</span>
               </span>
             </div>
           </div>
