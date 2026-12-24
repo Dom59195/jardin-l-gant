@@ -71,8 +71,8 @@ function APropos() {
         </div>
       </section>
 
-      <section id="notre-approche" className="px-5 py-16 sm:px-6 sm:py-24 md:py-28">
-        <div className="mx-auto max-w-7xl border-0 bg-transparent px-0 py-0 md:rounded-[2rem] md:border md:border-primary/10 md:bg-[#EAE2CC] md:px-12 md:py-14 lg:px-16">
+      <section id="notre-approche" className="px-5 py-12 sm:px-6 sm:py-24 md:py-28">
+        <div className="mx-auto max-w-7xl rounded-2xl bg-[#EAE2CC] px-6 py-7 md:rounded-[2rem] md:border md:border-primary/10 md:px-12 md:py-14 lg:px-16">
           <div className="grid gap-8 md:grid-cols-[0.85fr_1.15fr] md:items-start md:gap-16">
             <div>
               <p className="eyebrow text-moss">Ma façon de travailler</p>
@@ -87,7 +87,7 @@ function APropos() {
         </div>
       </section>
 
-      <section className="px-5 pb-20 sm:px-6 sm:pb-28">
+      <section className="px-5 pb-14 sm:px-6 sm:pb-28">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
@@ -101,11 +101,11 @@ function APropos() {
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {services.map(({ icon: Icon, title, text, image, alt, href }, index) => (
-              <article key={title} className="group overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none transition-transform duration-300 md:rounded-[1.5rem] md:border md:border-primary/10 md:bg-[#F8F3E7] md:p-3 md:shadow-sm md:hover:-translate-y-1">
+              <article key={title} className="group overflow-hidden rounded-2xl border border-primary/10 bg-[#EAE2CC] p-3 shadow-sm transition-transform duration-300 md:rounded-[1.5rem] md:bg-[#F8F3E7] md:hover:-translate-y-1">
                 <Link to={href} className="block overflow-hidden rounded-[1.15rem]">
                   <img src={image} alt={alt} loading="lazy" decoding="async" className="aspect-[5/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
                 </Link>
-                <div className="px-0 pb-4 pt-4 md:px-3 md:pb-4 md:pt-5">
+                <div className="px-2 pb-3 pt-4 md:px-3 md:pb-4 md:pt-5">
                   <div className="flex items-center gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#EAE2CC] text-moss"><Icon className="size-5" aria-hidden /></span>
                     <div>
@@ -124,23 +124,23 @@ function APropos() {
         </div>
       </section>
 
-      <section className="px-5 py-20 sm:px-6 sm:py-28">
-        <div className="mx-auto max-w-7xl overflow-visible rounded-none bg-transparent px-0 py-0 text-primary md:overflow-hidden md:rounded-[2rem] md:bg-forest md:px-12 md:py-14 md:text-primary-foreground lg:px-16">
+      <section className="px-5 py-14 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-2xl bg-forest px-6 py-7 text-primary-foreground md:rounded-[2rem] md:px-12 md:py-14 lg:px-16">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
-              <p className="eyebrow text-moss md:text-primary-foreground/65">Comment ça se passe ?</p>
+              <p className="eyebrow text-primary-foreground/65">Comment ça se passe ?</p>
               <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Du premier contact à l’intervention.</h2>
-              <p className="mt-5 max-w-md text-base leading-8 text-muted-foreground md:text-primary-foreground/75">Un accompagnement simple et clair, avec une proposition adaptée à votre jardin avant de commencer.</p>
-              <Button asChild className="mt-8 h-12 rounded-full px-7 md:bg-[#F3ECD9] md:text-forest md:hover:bg-white">
+              <p className="mt-4 max-w-md text-sm leading-7 text-primary-foreground/75 md:mt-5 md:text-base md:leading-8">Un accompagnement simple et clair, avec une proposition adaptée à votre jardin avant de commencer.</p>
+              <Button asChild className="mt-6 h-11 rounded-full bg-[#F3ECD9] px-6 text-forest hover:bg-white md:mt-8 md:h-12 md:px-7">
                 <Link to="/contact">Échanger sur mon projet <ArrowUpRight className="ml-2" /></Link>
               </Button>
             </div>
-            <div className="grid gap-0 sm:grid-cols-2 sm:gap-3">
+            <div className="mt-2 grid gap-2 sm:mt-0 sm:grid-cols-2 sm:gap-3">
               {etapes.map((etape) => (
-                <div key={etape.number} className="border-t border-border py-5 first:border-t sm:rounded-2xl sm:border sm:border-primary-foreground/15 sm:bg-primary-foreground/[0.06] sm:p-6">
-                  <span className="font-display text-2xl text-moss sm:text-3xl sm:text-[#C6D0B8]">{etape.number}</span>
+                <div key={etape.number} className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.07] p-4 sm:rounded-2xl sm:p-6">
+                  <span className="font-display text-2xl text-[#C6D0B8] sm:text-3xl">{etape.number}</span>
                   <h3 className="mt-5 font-display text-xl">{etape.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground sm:mt-3 sm:text-primary-foreground/70">{etape.text}</p>
+                  <p className="mt-2 text-xs leading-6 text-primary-foreground/75 sm:mt-3 sm:text-sm sm:leading-7">{etape.text}</p>
                 </div>
               ))}
             </div>
@@ -148,19 +148,19 @@ function APropos() {
         </div>
       </section>
 
-      <section className="px-5 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto grid max-w-7xl overflow-visible rounded-none border-0 bg-transparent md:overflow-hidden md:rounded-[2rem] md:border md:border-primary/10 md:bg-[#EAE2CC] md:grid-cols-[1.15fr_0.85fr]">
-          <div className="px-0 py-0 sm:px-0 sm:py-0 md:px-12 md:py-14 lg:px-16">
+      <section className="px-5 py-14 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl bg-[#EAE2CC] md:rounded-[2rem] md:border md:border-primary/10 md:grid-cols-[1.15fr_0.85fr]">
+          <div className="px-6 py-7 sm:px-8 sm:py-10 md:px-12 md:py-14 lg:px-16">
             <p className="eyebrow text-moss">Zone d’intervention</p>
             <h2 className="mt-4 max-w-xl font-display text-3xl leading-tight sm:text-5xl">Un jardinier près de chez vous.</h2>
             <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground">Installé à Hérin, j’interviens dans le Valenciennois et j’étudie les demandes dans un rayon de 50 km autour de Valenciennes.</p>
             <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold"><MapPin className="size-5 text-moss" /> Hérin 59195 · Valenciennes et environs</p>
           </div>
-          <div className="mt-7 flex flex-row items-center justify-between gap-5 border-t border-border bg-transparent px-0 py-6 text-primary sm:mt-8 md:mt-0 md:flex-col md:items-stretch md:justify-between md:bg-forest md:p-12 md:text-primary-foreground">
-            <p className="eyebrow text-moss md:text-primary-foreground/65">Un secteur de proximité</p>
+          <div className="flex flex-row items-center justify-between gap-4 bg-forest px-6 py-6 text-primary-foreground sm:px-8 md:mt-0 md:flex-col md:items-stretch md:justify-between md:p-12">
+            <p className="eyebrow text-primary-foreground/65">Un secteur de proximité</p>
             <div className="my-0 md:my-8">
-              <p className="font-display text-4xl sm:text-5xl md:text-7xl">50<span className="text-[#C6D0B8]"> km</span></p>
-              <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground md:mt-3 md:text-primary-foreground/75">Autour de Valenciennes, selon la nature et les conditions de votre demande.</p>
+              <p className="font-display text-4xl text-primary-foreground sm:text-5xl md:text-7xl">50<span className="text-[#C6D0B8]"> km</span></p>
+              <p className="mt-2 max-w-xs text-xs leading-6 text-primary-foreground/75 md:mt-3 md:text-sm">Autour de Valenciennes, selon la nature et les conditions de votre demande.</p>
             </div>
             <Link to="/contact" className="hidden w-fit items-center gap-2 border-b border-primary-foreground/40 pb-2 text-sm font-semibold md:inline-flex">
               Vérifier ma zone <ArrowUpRight className="size-4" />
@@ -169,12 +169,12 @@ function APropos() {
         </div>
       </section>
 
-      <section className="px-5 pb-24 pt-12 sm:px-6 sm:pb-32 sm:pt-16">
-        <div className="mx-auto max-w-7xl rounded-none border-0 bg-transparent px-0 py-8 text-center sm:px-0 sm:py-10 md:rounded-[2rem] md:border md:border-primary/10 md:bg-[#F8F3E7] md:px-12 md:py-16">
-          <p className="eyebrow text-moss">Blondel Jardin · Parlons-en</p>
+      <section className="px-5 pb-20 pt-10 sm:px-6 sm:pb-32 sm:pt-16">
+        <div className="mx-auto max-w-7xl rounded-2xl bg-forest px-6 py-9 text-center text-primary-foreground md:rounded-[2rem] md:border md:border-primary/10 md:bg-[#F8F3E7] md:px-12 md:py-16 md:text-primary">
+          <p className="eyebrow text-primary-foreground/65 md:text-moss">Blondel Jardin · Parlons-en</p>
           <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Votre jardin mérite un peu d’attention.</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground">Une tonte, une haie à reprendre ou un projet d’aménagement ? Présentez-moi votre besoin et échangeons sur la meilleure façon d’y répondre.</p>
-          <Button asChild className="mt-8 h-12 rounded-full px-8">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-primary-foreground/75 md:mt-5 md:text-base md:leading-8 md:text-muted-foreground">Une tonte, une haie à reprendre ou un projet d’aménagement ? Présentez-moi votre besoin et échangeons sur la meilleure façon d’y répondre.</p>
+          <Button asChild className="mt-6 h-11 rounded-full bg-[#F3ECD9] px-7 text-forest hover:bg-white md:mt-8 md:h-12 md:bg-primary md:px-8 md:text-primary-foreground md:hover:bg-primary/90">
             <Link to="/contact">Demander un devis <ArrowUpRight className="ml-2" /></Link>
           </Button>
         </div>
