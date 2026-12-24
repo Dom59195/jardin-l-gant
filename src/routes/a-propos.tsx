@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { breadcrumbSchema, SITE_ORIGIN } from "@/lib/seo";
 import { ArrowRight, ArrowUpRight, MapPin, Scissors, Leaf, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import heroPhoto from "@/assets/chantier-couverture-1-1280.webp.asset.json";
 
 const photos = {
   lawn: "https://images.pexels.com/photos/6728925/pexels-photo-6728925.jpeg?auto=compress&dpr=1&h=1200&w=1600",
@@ -40,8 +41,8 @@ function APropos() {
   ];
 
   return (
-    <main className="bg-background text-primary">
-      <section className="bg-[#f8f7f2]">
+    <main className="bg-[#F3ECD9] text-primary">
+      <section>
         <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-14 sm:px-6 sm:pb-20 sm:pt-20 md:grid-cols-[0.92fr_1.08fr] md:items-center md:gap-14 lg:gap-20">
           <div className="max-w-2xl">
             <p className="eyebrow text-moss">À propos · Blondel Jardin</p>
@@ -64,7 +65,7 @@ function APropos() {
             </div>
           </div>
           <div className="relative">
-            <img src={photos.lawn} alt="Pelouse entretenue dans un jardin" fetchPriority="high" decoding="async" className="aspect-[5/4] w-full object-cover sm:aspect-[6/5]" />
+            <img src={heroPhoto.url} alt="Réalisation de jardin par Blondel Jardin" fetchPriority="high" decoding="async" className="aspect-[5/4] w-full object-cover sm:aspect-[6/5]" />
             <p className="mt-3 text-xs tracking-wide text-muted-foreground">Blondel Jardin · Hérin et le Valenciennois</p>
           </div>
         </div>
@@ -84,7 +85,7 @@ function APropos() {
         </div>
       </section>
 
-      <section className="bg-[#f8f7f2] py-16 sm:py-24">
+      <section className="py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
@@ -134,7 +135,7 @@ function APropos() {
         </div>
       </section>
 
-      <section className="bg-[#f8f7f2] py-16 sm:py-20">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-6 md:grid-cols-[1fr_auto] md:items-center">
           <div className="max-w-3xl">
             <p className="eyebrow text-moss">Zone d’intervention</p>
