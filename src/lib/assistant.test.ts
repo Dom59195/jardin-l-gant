@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantRequestSchema } from "./assistant";
+import { assistantRequestSchema, getAssistantSuggestions, ASSISTANT_SUGGESTIONS } from "./assistant";
 
 const question = (text: string) => ({ id: "q", role: "user", parts: [{ type: "text", text }] });
 describe("assistant input protection", () => {
@@ -25,5 +25,25 @@ describe("assistant input protection", () => {
       question("Et en décembre ?"),
     ];
     expect(assistantRequestSchema.parse({ messages }).messages).toEqual(messages);
+  });
+});
+
+
+describe("assistant suggested follow-up questions", () => {
+  it("offers several starting questions", () => {
+    expect(ASSISTANT_SUGGESTIONS.length).toBeGreaterThanOrEqual(6);
+  });
+  it("keeps suggestions relevant to the latest user topic", () => {
+    const suggestions = getAssistantSuggestions([
+      { role: "user", parts: [{ type: "text", text: "Ma haie de photinia jaunit" }] },
+      { role: "assistant", parts: [{ type: "text", text: "Vérifiez l’arrosage." }] },
+    ]);
+    expect(suggestions).toContain("Que faire si ma haie jaunit ?");
+    expect(suggestions).toHaveLength(4);
+  });
+  it("returns general follow-ups for an unclassified topic", () => {
+    expect(getAssistantSuggestions([
+      { role: "user", parts: [{ type: "text", text: "J’ai une question" }] },
+    ])).toHaveLength(4);
   });
 });
