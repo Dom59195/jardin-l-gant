@@ -71,92 +71,113 @@ function APropos() {
         </div>
       </section>
 
-      <section id="notre-approche" className="mx-auto grid max-w-7xl gap-7 px-5 py-16 sm:px-6 sm:py-24 md:grid-cols-[0.85fr_1.15fr] md:gap-20">
-        <div>
-          <p className="eyebrow text-moss">Ma façon de travailler</p>
-          <h2 className="mt-4 max-w-lg font-display text-3xl leading-tight sm:text-5xl">
-            Un travail adapté à votre jardin.
-          </h2>
-        </div>
-        <div className="max-w-2xl space-y-5 text-base leading-8 text-muted-foreground">
-          <p>Chaque extérieur est différent. La surface, les végétaux, l’exposition et la fréquence d’entretien influencent le travail à prévoir.</p>
-          <p>C’est pourquoi je prends le temps de comprendre votre demande avant de proposer une intervention. Qu’il s’agisse d’un passage ponctuel ou d’un entretien régulier, l’objectif reste le même : un jardin propre et agréable à vivre.</p>
-          <p>Vous avez un seul interlocuteur, du premier échange jusqu’à la réalisation des travaux.</p>
+      <section id="notre-approche" className="px-5 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-7xl rounded-[2rem] border border-primary/10 bg-[#EAE2CC] px-7 py-10 sm:px-12 sm:py-14 lg:px-16">
+          <div className="grid gap-8 md:grid-cols-[0.85fr_1.15fr] md:items-start md:gap-16">
+            <div>
+              <p className="eyebrow text-moss">Ma façon de travailler</p>
+              <h2 className="mt-4 max-w-lg font-display text-3xl leading-tight sm:text-5xl">Un travail adapté à votre jardin.</h2>
+            </div>
+            <div className="space-y-5 text-base leading-8 text-muted-foreground">
+              <p>Chaque extérieur est différent. La surface, les végétaux, l’exposition et la fréquence d’entretien influencent le travail à prévoir.</p>
+              <p>C’est pourquoi je prends le temps de comprendre votre demande avant de proposer une intervention. Qu’il s’agisse d’un passage ponctuel ou d’un entretien régulier, l’objectif reste le même : un jardin propre et agréable à vivre.</p>
+              <p className="font-medium text-primary">Vous avez un seul interlocuteur, du premier échange jusqu’à la réalisation des travaux.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+      <section className="px-5 pb-20 sm:px-6 sm:pb-28">
+        <div className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
+            <div className="max-w-2xl">
               <p className="eyebrow text-moss">Les prestations</p>
               <h2 className="mt-4 font-display text-3xl sm:text-5xl">Prendre soin de vos extérieurs.</h2>
+              <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">Des interventions pensées pour garder un jardin soigné, agréable et adapté à votre quotidien.</p>
             </div>
-            <Link to="/prestations" className="inline-flex w-fit items-center gap-2 pb-1 text-sm font-semibold text-moss hover:underline">
+            <Link to="/prestations" className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5">
               Toutes les prestations <ArrowUpRight className="size-4" />
             </Link>
           </div>
-          <div className="mt-9 grid gap-8 md:grid-cols-3 md:gap-6 lg:gap-8">
-            {services.map(({ icon: Icon, title, text, image, alt, href }) => (
-              <article key={title} className="group">
-                <Link to={href} className="block overflow-hidden rounded-2xl">
-                  <img src={image} alt={alt} loading="lazy" decoding="async" className="aspect-[5/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {services.map(({ icon: Icon, title, text, image, alt, href }, index) => (
+              <article key={title} className="group overflow-hidden rounded-[1.5rem] border border-primary/10 bg-[#F8F3E7] p-3 shadow-sm transition-transform duration-300 hover:-translate-y-1">
+                <Link to={href} className="block overflow-hidden rounded-[1.15rem]">
+                  <img src={image} alt={alt} loading="lazy" decoding="async" className="aspect-[5/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
                 </Link>
-                <div className="mt-5 flex items-center gap-3">
-                  <Icon className="size-5 shrink-0 text-moss" aria-hidden />
-                  <h3 className="font-display text-xl sm:text-2xl">{title}</h3>
+                <div className="px-3 pb-4 pt-5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#EAE2CC] text-moss"><Icon className="size-5" aria-hidden /></span>
+                    <div>
+                      <p className="text-[10px] font-semibold tracking-[0.18em] text-moss">0{index + 1} · SERVICE</p>
+                      <h3 className="mt-1 font-display text-xl sm:text-2xl">{title}</h3>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm leading-7 text-muted-foreground">{text}</p>
+                  <Link to={href} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-moss">
+                    En savoir plus <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
                 </div>
-                <p className="mt-3 max-w-sm text-sm leading-7 text-muted-foreground">{text}</p>
-                <Link to={href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-moss">
-                  En savoir plus <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                </Link>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-6 sm:py-24">
-        <div className="max-w-3xl">
-          <p className="eyebrow text-moss">Comment ça se passe ?</p>
-          <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Du premier contact à l’intervention.</h2>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">Les étapes sont simples : nous échangeons sur votre besoin, puis je vous propose une intervention adaptée.</p>
-        </div>
-        <div className="mt-9 grid gap-x-10 sm:grid-cols-2">
-          {etapes.map((etape) => (
-            <div key={etape.number} className="grid grid-cols-[2.8rem_1fr] gap-4 border-t border-border py-6">
-              <span className="font-display text-2xl text-moss">{etape.number}</span>
-              <div>
-                <h3 className="font-semibold">{etape.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-muted-foreground">{etape.text}</p>
-              </div>
+      <section className="px-5 py-20 sm:px-6 sm:py-28">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-forest px-7 py-10 text-primary-foreground sm:px-12 sm:py-14 lg:px-16">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <p className="eyebrow text-primary-foreground/65">Comment ça se passe ?</p>
+              <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Du premier contact à l’intervention.</h2>
+              <p className="mt-5 max-w-md text-base leading-8 text-primary-foreground/75">Un accompagnement simple et clair, avec une proposition adaptée à votre jardin avant de commencer.</p>
+              <Button asChild className="mt-8 h-12 rounded-full bg-[#F3ECD9] px-7 text-forest hover:bg-white">
+                <Link to="/contact">Échanger sur mon projet <ArrowUpRight className="ml-2" /></Link>
+              </Button>
             </div>
-          ))}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {etapes.map((etape) => (
+                <div key={etape.number} className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-6">
+                  <span className="font-display text-3xl text-[#C6D0B8]">{etape.number}</span>
+                  <h3 className="mt-5 font-display text-xl">{etape.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-primary-foreground/70">{etape.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="py-16 sm:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-6 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="max-w-3xl">
+      <section className="px-5 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] border border-primary/10 bg-[#EAE2CC] md:grid-cols-[1.15fr_0.85fr]">
+          <div className="px-7 py-10 sm:px-12 sm:py-14 lg:px-16">
             <p className="eyebrow text-moss">Zone d’intervention</p>
-            <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Un jardinier près de chez vous.</h2>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">Installé à Hérin, j’interviens dans le Valenciennois et j’étudie les demandes dans un rayon de 50 km autour de Valenciennes.</p>
-            <p className="mt-5 inline-flex items-center gap-2 text-sm font-medium"><MapPin className="size-5 text-moss" /> Hérin 59195 · Valenciennes et environs</p>
+            <h2 className="mt-4 max-w-xl font-display text-3xl leading-tight sm:text-5xl">Un jardinier près de chez vous.</h2>
+            <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground">Installé à Hérin, j’interviens dans le Valenciennois et j’étudie les demandes dans un rayon de 50 km autour de Valenciennes.</p>
+            <p className="mt-6 inline-flex items-center gap-2 text-sm font-semibold"><MapPin className="size-5 text-moss" /> Hérin 59195 · Valenciennes et environs</p>
           </div>
-          <div className="border-l border-border pl-7 md:min-w-52">
-            <p className="font-display text-5xl text-moss">50 km</p>
-            <p className="mt-2 text-sm text-muted-foreground">Autour de Valenciennes</p>
+          <div className="flex flex-col justify-between bg-forest p-8 text-primary-foreground sm:p-12">
+            <p className="eyebrow text-primary-foreground/65">Un secteur de proximité</p>
+            <div className="my-8">
+              <p className="font-display text-6xl sm:text-7xl">50<span className="text-[#C6D0B8]"> km</span></p>
+              <p className="mt-3 max-w-xs text-sm leading-6 text-primary-foreground/75">Autour de Valenciennes, selon la nature et les conditions de votre demande.</p>
+            </div>
+            <Link to="/contact" className="inline-flex w-fit items-center gap-2 border-b border-primary-foreground/40 pb-2 text-sm font-semibold">
+              Vérifier ma zone <ArrowUpRight className="size-4" />
+            </Link>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-5 py-16 text-center sm:px-6 sm:py-24">
-        <p className="eyebrow text-moss">Blondel Jardin</p>
-        <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Parlons de votre jardin.</h2>
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground">Vous avez un projet ou besoin d’un entretien régulier ? Présentez-moi votre demande et je reviendrai vers vous.</p>
-        <Button asChild className="mt-8 h-12 rounded-full px-8">
-          <Link to="/contact">Demander un devis <ArrowUpRight className="ml-2" /></Link>
-        </Button>
+      <section className="px-5 pb-24 pt-12 sm:px-6 sm:pb-32 sm:pt-16">
+        <div className="mx-auto max-w-7xl rounded-[2rem] border border-primary/10 bg-[#F8F3E7] px-7 py-12 text-center sm:px-12 sm:py-16">
+          <p className="eyebrow text-moss">Blondel Jardin · Parlons-en</p>
+          <h2 className="mt-4 font-display text-3xl leading-tight sm:text-5xl">Votre jardin mérite un peu d’attention.</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground">Une tonte, une haie à reprendre ou un projet d’aménagement ? Présentez-moi votre besoin et échangeons sur la meilleure façon d’y répondre.</p>
+          <Button asChild className="mt-8 h-12 rounded-full px-8">
+            <Link to="/contact">Demander un devis <ArrowUpRight className="ml-2" /></Link>
+          </Button>
+        </div>
       </section>
     </main>
   );
