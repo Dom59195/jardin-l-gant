@@ -391,6 +391,23 @@ export function LocalPage({ slug }: { slug: LocalSlug }) {
         </Link>
       </section>
       <Zone />
+      {local.questions && (
+        <section className="mt-12 max-w-3xl">
+          <h2 className="font-display text-3xl text-primary">Vos questions</h2>
+          <div className="mt-5">
+            {local.questions.map((question) => (
+              <details key={question.question} className="border-b border-border py-4">
+                <summary className="cursor-pointer text-base font-medium text-primary">
+                  {question.question}
+                </summary>
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                  {question.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
       <Closing />
     </article>
   );

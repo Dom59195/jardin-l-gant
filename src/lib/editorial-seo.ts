@@ -75,7 +75,24 @@ export function serviceHead(slug: ServiceSlug) {
 
 export function localHead(slug: LocalSlug) {
   const local = localPages[slug];
-  return pageHead(`/jardinier-${slug}`, local.title, local.description, local.image);
+  const head = pageHead(`/jardinier-${slug}`, local.title, local.description, local.image);
+  if (slug === "valenciennes") {
+    head.scripts.push({
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "@id": `${SITE_ORIGIN}/jardinier-valenciennes#service`,
+        name: "Entretien de jardin à Valenciennes",
+        serviceType: local.priorities.map((service) => services[service].label),
+        description: local.description,
+        url: `${SITE_ORIGIN}/jardinier-valenciennes`,
+        provider: { "@id": BUSINESS_ID },
+        areaServed: { "@type": "City", name: "Valenciennes" },
+      }),
+    });
+  }
+  return head;
 }
 
 export function articleHead(slug: ArticleSlug) {

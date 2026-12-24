@@ -479,26 +479,41 @@ export type LocalContent = {
   sections: Section[];
   image: EditorialImage;
   priorities: ServiceSlug[];
+  questions?: Question[];
 };
 export const localPages: Record<LocalSlug, LocalContent> = {
   valenciennes: {
     slug: "valenciennes",
     name: "Valenciennes",
-    title: "Jardinier à Valenciennes",
+    title: "Jardinier paysagiste à Valenciennes",
     description:
-      "Blondel Jardin intervient à Valenciennes pour la tonte, la taille de haies, le débroussaillage et l’entretien des jardins. Entreprise basée à Hérin.",
+      "Tonte, taille de haies, débroussaillage et entretien de jardin à Valenciennes. Blondel Jardin, basée à Hérin : particuliers, professionnels et devis gratuit.",
     intro:
-      "Pour remettre un terrain en état ou garder un jardin agréable toute l’année, Blondel Jardin se déplace à Valenciennes depuis Hérin. Particuliers et professionnels peuvent demander un devis adapté à leurs espaces extérieurs.",
+      "Vous cherchez un jardinier pour entretenir votre jardin à Valenciennes ? Blondel Jardin intervient depuis Hérin pour la tonte de pelouse, la taille de haies, le débroussaillage et l’entretien de vos extérieurs. Un passage ponctuel ou un suivi régulier, pour les particuliers comme pour les professionnels, avec un devis gratuit adapté au terrain.",
     image: images.debroussaillage,
-    priorities: ["debroussaillage", "tonte-pelouse", "taille-haies"],
+    priorities: ["tonte-pelouse", "taille-haies", "debroussaillage", "entretien-jardin"],
     sections: [
       {
-        title: "D’un terrain envahi à un entretien suivi",
-        text: "Un chantier de débroussaillage à Valenciennes figure dans les réalisations de Blondel Jardin. Cette remise en état peut ensuite être complétée par des passages adaptés à la repousse : tonte, abords et entretien des massifs selon le terrain.",
+        title: "Quel entretien pour votre jardin à Valenciennes ?",
+        text: "Pour une pelouse qui pousse régulièrement, la tonte et les finitions des bordures permettent de garder un extérieur net. Une haie qui déborde demande une taille adaptée à son espèce et à son état. Si les herbes hautes ou les broussailles ont envahi le terrain, un débroussaillage prépare la reprise de l’entretien. Blondel Jardin définit avec vous les zones à traiter et les végétaux à préserver.",
       },
       {
-        title: "Organiser l’accès avant l’intervention",
-        text: "Pour préparer le devis, indiquez l’adresse du jardin, l’accès disponible pour le matériel et les zones à traiter. La présence d’obstacles, de marches ou d’un passage étroit peut modifier l’organisation. Les travaux sont confirmés après évaluation, pas à partir de la commune seule.",
+        title: "Un devis gratuit, organisé depuis Hérin",
+        text: "Blondel Jardin est basée à Hérin, et non dans une agence à Valenciennes. Pour préparer le déplacement, précisez l’adresse du jardin, la surface approximative ou la longueur des haies, l’accès pour le matériel et les travaux souhaités. Le prix dépend aussi de la végétation, des obstacles et du volume de déchets à évacuer. Le contenu du devis et la date d’intervention sont convenus avec vous avant les travaux.",
+      },
+    ],
+    questions: [
+      {
+        question: "Proposez-vous un entretien régulier à Valenciennes ?",
+        answer: "Oui, un suivi peut être convenu pour la tonte, les haies et les massifs. La fréquence dépend de la pousse, des saisons et de vos besoins. Vous pouvez aussi demander une intervention ponctuelle pour remettre le jardin en état.",
+      },
+      {
+        question: "Combien coûte une intervention de jardinage ?",
+        answer: "Il n’y a pas de prix unique par jardin : la surface, la hauteur et la longueur des haies, l’état du terrain et les accès influencent le travail. Demandez un devis gratuit en précisant vos besoins. Une éventuelle estimation reste indicative ; le devis confirme les prestations et leur prix.",
+      },
+      {
+        question: "Les travaux donnent-ils droit au crédit d’impôt de 50 % ?",
+        answer: "Pour les particuliers, les petits travaux de jardinage éligibles peuvent ouvrir droit à un crédit d’impôt de 50 %, sous conditions et dans les plafonds légaux. Cela ne concerne pas automatiquement tout aménagement paysager ni les interventions pour les professionnels. Le périmètre éligible doit être précisé pour votre demande.",
       },
     ],
   },

@@ -1,3 +1,8 @@
+# Page Valenciennes
+- [x] Préciser les prestations, l’organisation du devis et les réponses aux questions locales, sans agence fictive.
+- [x] Renforcer le titre, la description, les données structurées et le lien public vers la page.
+- [x] Vérifier la page sur téléphone et ordinateur et les tests existants.
+
 # Ajout automatique dans Avis Google
 - [x] Relier chaque demande de devis avec e-mail à une fiche unique dans le suivi des avis.
 - [x] Reprendre les demandes existantes sans créer de doublon.

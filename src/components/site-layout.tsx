@@ -125,6 +125,12 @@ export function SiteFooter() {
             <br />
             dans un rayon de 50 km autour de Valenciennes.
           </p>
+          <Link
+            to="/jardinier-valenciennes"
+            className="mt-3 inline-block text-xs text-primary-foreground/75 underline underline-offset-4"
+          >
+            Jardinier à Valenciennes
+          </Link>
         </div>
 
         <div className="mt-7 grid grid-cols-2 gap-3">
@@ -268,6 +274,12 @@ export function SiteFooter() {
             <p className="text-primary-foreground/75">
               Hérin et le Valenciennois, dans un rayon de 50 km autour de Valenciennes.
             </p>
+            <Link
+              to="/jardinier-valenciennes"
+              className="mt-4 inline-block text-sm text-primary-foreground/75 underline underline-offset-4 hover:text-primary-foreground"
+            >
+              Jardinier à Valenciennes
+            </Link>
           </div>
         </div>
 
