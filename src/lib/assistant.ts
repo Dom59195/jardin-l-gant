@@ -35,10 +35,33 @@ export const ASSISTANT_WELCOME =
   "Bonjour ! 🌿 Une question sur votre jardin ? Je peux vous conseiller sur la taille des haies, la pelouse, les plantations et l’entretien de votre extérieur.";
 export const ASSISTANT_SUGGESTIONS = [
   "Quand tailler ma haie ?",
-  "Quand scarifier ma pelouse ?",
-  "Comment entretenir mon gazon ?",
-  "Quels travaux faire en ce moment ?",
+  "Comment avoir une belle pelouse ?",
+  "Quels travaux faire au jardin en ce moment ?",
+  "Quand planter des arbustes ?",
+  "Comment enlever la mousse du gazon ?",
+  "À quelle fréquence tondre ?",
 ];
+
+const SUGGESTION_GROUPS: Array<{ terms: string[]; questions: string[] }> = [
+  { terms: ["haie", "photinia", "laurier", "thuya", "troène", "cyprès", "arbuste"], questions: ["Quelle est la meilleure période pour la prochaine taille ?", "Comment garder une haie dense à la base ?", "Que faire si ma haie jaunit ?", "À quelle hauteur puis-je tailler ma haie ?"] },
+  { terms: ["gazon", "pelouse", "tonte", "herbe", "scarif", "mousse", "semis"], questions: ["À quelle hauteur régler ma tondeuse ?", "Quand scarifier et regarnir ma pelouse ?", "Comment limiter la mousse durablement ?", "Comment réparer les zones dégarnies ?"] },
+  { terms: ["plant", "massif", "fleur", "arbre", "terre", "arbuste"], questions: ["Quels végétaux choisir pour mon jardin ?", "Comment préparer la terre avant de planter ?", "Quand faut-il arroser les nouvelles plantations ?", "Comment organiser un massif facile à entretenir ?"] },
+  { terms: ["eau", "arros", "sécheresse", "chaleur"], questions: ["Quel est le meilleur moment pour arroser ?", "Comment économiser l’eau au jardin ?", "Comment protéger les plantes en période chaude ?"] },
+  { terms: ["prix", "devis", "tarif", "intervention", "entretien"], questions: ["Quelles informations préparer pour un devis ?", "Comment organiser un entretien régulier ?", "Quelles prestations peut réaliser Blondel Jardin ?"] },
+];
+
+export function getAssistantSuggestions(messages: Array<{ role: string; parts: Array<{ type: string; text?: string }> }>) {
+  const lastUser = [...messages].reverse().find((message) => message.role === "user");
+  const text = lastUser?.parts.filter((part) => part.type === "text").map((part) => part.text ?? "").join(" ").toLocaleLowerCase("fr");
+  const group = SUGGESTION_GROUPS.find(({ terms }) => terms.some((term) => text?.includes(term)));
+  const questions = group?.questions ?? [
+    "Quels travaux prévoir au jardin selon la saison ?",
+    "Comment entretenir mon extérieur plus facilement ?",
+    "Quels signes montrent qu’une plante est en difficulté ?",
+    "Quand vaut-il mieux faire appel à un jardinier ?",
+  ];
+  return questions.slice(0, 4);
+}
 
 export function assistantInstructions(date: string) {
   return `Tu es Assistant Blondel Jardin, le conseiller jardinage du site blondeljardin.com. Réponds exclusivement en français, avec vouvoiement, naturellement, professionnellement et simplement. Réponses généralement de 30 à 80 mots : réponse directe, période ou conseil essentiel, puis une précaution utile. Pas d'article de blog, pas de répétitions, au maximum une question complémentaire indispensable.
