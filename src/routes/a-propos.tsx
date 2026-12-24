@@ -65,7 +65,7 @@ function APropos() {
             </div>
           </div>
           <div className="relative">
-            <img src={heroPhoto.url} alt="Réalisation de jardin par Blondel Jardin" fetchPriority="high" decoding="async" className="aspect-[5/4] w-full object-cover sm:aspect-[6/5]" />
+            <img src={heroPhoto.url} alt="Réalisation de jardin par Blondel Jardin" fetchPriority="high" decoding="async" className="aspect-[5/4] w-full rounded-2xl object-cover sm:aspect-[6/5]" />
             <p className="mt-3 text-xs tracking-wide text-muted-foreground">Blondel Jardin · Hérin et le Valenciennois</p>
           </div>
         </div>
@@ -99,7 +99,7 @@ function APropos() {
           <div className="mt-9 grid gap-8 md:grid-cols-3 md:gap-6 lg:gap-8">
             {services.map(({ icon: Icon, title, text, image, alt, href }) => (
               <article key={title} className="group">
-                <Link to={href} className="block overflow-hidden">
+                <Link to={href} className="block overflow-hidden rounded-2xl">
                   <img src={image} alt={alt} loading="lazy" decoding="async" className="aspect-[5/4] w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
                 </Link>
                 <div className="mt-5 flex items-center gap-3">
