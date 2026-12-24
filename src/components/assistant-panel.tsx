@@ -22,7 +22,7 @@ import {
   PromptInputSubmit,
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import { ASSISTANT_MAX_MESSAGE, ASSISTANT_SUGGESTIONS, ASSISTANT_WELCOME } from "@/lib/assistant";
+import { ASSISTANT_MAX_MESSAGE, ASSISTANT_SUGGESTIONS, ASSISTANT_WELCOME, getAssistantSuggestions } from "@/lib/assistant";
 import logo from "@/assets/logo-blondel-jardin-detoure.png.asset.json";
 
 const welcome = (): UIMessage[] => [
@@ -48,6 +48,7 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
     },
   });
   const busy = status === "submitted" || status === "streaming";
+  const suggestions = messages.length === 1 ? ASSISTANT_SUGGESTIONS : getAssistantSuggestions(messages);
   useEffect(() => {
     if (open) textarea.current?.focus({ preventScroll: true });
   }, [open]);
@@ -161,19 +162,24 @@ export default function AssistantPanel({ open, onClose }: { open: boolean; onClo
               )}
             </Message>
           ))}
-          {messages.length === 1 && (
-            <div className="flex flex-col items-start gap-2">
-              {ASSISTANT_SUGGESTIONS.map((suggestion) => (
-                <Button
-                  key={suggestion}
-                  variant="outline"
-                  size="sm"
-                  className="h-auto max-w-full whitespace-normal rounded-full py-2 text-left text-xs"
-                  onClick={() => send(suggestion)}
-                >
-                  {suggestion}
-                </Button>
-              ))}
+          {!busy && messages.at(-1)?.role === "assistant" && (
+            <div className="mt-1 rounded-2xl border border-border/70 bg-muted/35 p-3">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                {messages.length === 1 ? "Quelques questions pour commencer" : "Pour continuer"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((suggestion) => (
+                  <Button
+                    key={suggestion}
+                    variant="outline"
+                    size="sm"
+                    className="h-auto max-w-full whitespace-normal rounded-full border-primary/15 bg-background px-3 py-2 text-left text-xs leading-snug hover:border-moss hover:bg-moss/5"
+                    onClick={() => send(suggestion)}
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
             </div>
           )}
           {status === "submitted" && (
